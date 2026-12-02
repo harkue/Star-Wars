@@ -1878,7 +1878,8 @@ export class BattleWorld {
     }
 
     p.noDamageTimer = 0.001;
-    p.timeSinceDamage = 0;
+    // 护盾吸收不算“脱战中断”，只有装甲受损才重置回复延迟
+    if (dmg > 0) p.timeSinceDamage = 0;
     p.invincibleTimer = GLOBAL.hitInvincibleDuration;
     p.stats.combo = 0;
     this.events.push({ type: 'playerHit', x: p.x, y: p.y, damage });

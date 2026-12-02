@@ -272,4 +272,31 @@ describe('能量系统（PRD 附录 A.6）', () => {
     }
     expect(w.player.energy).toBe(50);
   });
+
+  it('护盾吸收伤害不重置脱战计时', () => {
+    const w = makeWorld();
+    w.player.shield = 10;
+    w.player.hp = 100;
+    w.player.timeSinceDamage = 0;
+    (w as unknown as { damagePlayer: (damage: number) => void }).damagePlayer(5);
+    w.player.invincibleTimer = 999;
+    expect(w.player.shield).toBe(5);
+    expect(w.player.hp).toBe(100);
+    expect(w.player.timeSinceDamage).toBe(0);
+    // 越过 3s 脱战延迟后护盾恢复
+    for (let i = 0; i < 200; i++) {
+      w.update(1 / 60, { moveX: 0, moveY: 0, skillPressed: false });
+    }
+    expect(w.player.shield).toBeGreaterThan(5);
+  });
+
+  it('装甲受损会重置脱战计时', () => {
+    const w = makeWorld();
+    w.player.shield = 0;
+    w.player.hp = 100;
+    w.player.timeSinceDamage = 10;
+    (w as unknown as { damagePlayer: (damage: number) => void }).damagePlayer(5);
+    expect(w.player.hp).toBe(95);
+    expect(w.player.timeSinceDamage).toBe(0);
+  });
 });

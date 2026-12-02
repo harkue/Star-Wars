@@ -50,9 +50,10 @@ describe('商店配置（PRD §12.2）', () => {
 });
 
 describe('皮肤购买与装备（PRD §12）', () => {
-  it('星币不足时购买失败', () => {
+  it('星币与碎片均不足时购买失败', () => {
     const save = makeSave();
     save.currencies.starCoin = 10;
+    save.currencies.skinShard = 0;
     const r = purchase(save, 'falcon_blue_white');
     expect(r.success).toBe(false);
     expect(r.error).toContain('不足');
@@ -60,6 +61,7 @@ describe('皮肤购买与装备（PRD §12）', () => {
 
   it('星币充足时购买成功并扣除货币', () => {
     const save = makeSave();
+    save.currencies.skinShard = 0;
     const before = save.currencies.starCoin;
     const r = purchase(save, 'falcon_blue_white');
     expect(r.success).toBe(true);

@@ -42,6 +42,16 @@ interface SimResult {
   failReason?: string;
 }
 
+/** 当前分段的闸门守卫是否仍存活 */
+function gateBlocked(world: BattleWorld, segments: number): boolean {
+  const current = Math.floor(world.traverseProgress * segments);
+  let blocked = false;
+  world.enemies.forEach((e) => {
+    if (e.alive && e.gateSegment === current) blocked = true;
+  });
+  return blocked;
+}
+
 function simulate(
   stageId: string,
   shipId: string,
@@ -50,6 +60,7 @@ function simulate(
   const stage = config.stages.get(stageId)!;
   const diff = config.difficulty.get(stage.difficultyKey)!;
   const ship = config.ships.get(shipId)!;
+  const segments = Math.max(1, Number(stage.objective.params.segments ?? 1));
 
   // 目标单位
   let targetUnit: TargetUnit | undefined;
@@ -149,12 +160,29 @@ function simulate(
 
     let dy = targetY - world.player.y;
 
-    // 纵向推进类关卡：纵向优先，横向对位让位
+    // 纵向推进类关卡：闸门未清时退回战斗站位，清掉守卫后再推进
     if (isVerticalStage) {
-      input.moveX = Math.max(-1, Math.min(1, dx * 0.3));
-      // 未达成通关目标前持续向上推进（移速慢的舰种也需要足够时间）
       const done = world.traverseProgress >= 1;
-      input.moveY = done ? 0 : -1;
+      const blocked = !done && gateBlocked(world, segments);
+      if (blocked) {
+        // 与守卫保持输出距离，避免贴脸碰撞
+        targetY = Math.max(
+          SCREEN.playerAreaTop + 80,
+          Math.min(SCREEN.playerAreaBottom, nearestY + 300),
+        );
+        const combatY = targetY - world.player.y;
+        const len = Math.hypot(dx, combatY);
+        if (len > 12) {
+          input.moveX = Math.max(-1, Math.min(1, dx / len));
+          input.moveY = Math.max(-1, Math.min(1, combatY / len));
+        } else {
+          input.moveX = 0;
+          input.moveY = 0;
+        }
+      } else {
+        input.moveX = Math.max(-1, Math.min(1, dx * 0.3));
+        input.moveY = done ? 0 : -1;
+      }
       input.skillPressed = false;
       if (world.player.skillCooldown <= 0 && bestDist < 400) {
         world.activateSkill();
