@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config/index.ts';
 import { StageRunner } from '../src/core/stage/runner.ts';
 import {
+  calculateLiveScore,
   calculateStageScore,
   calculateTotalScore,
   evaluateStars,
@@ -30,6 +31,17 @@ describe('关卡状态机', () => {
     runner.skipBriefing();
     expect(runner.currentPhase).toBe('combat');
     expect(runner.battleWorld).not.toBeNull();
+  });
+
+  it('波次进度初始指向第一波', () => {
+    const runner = new StageRunner('1-1', 'falcon');
+    runner.skipBriefing();
+    const total = config.stages.get('1-1')!.waves.length;
+    expect(runner.battleWorld!.waveProgress).toEqual({
+      current: 1,
+      total,
+      remaining: total,
+    });
   });
 
   it('可跳过过场', () => {
@@ -97,6 +109,20 @@ describe('得分计算（PRD §6.4）', () => {
     expect(s.total).toBe(
       s.killScore + s.grazeScore + s.comboScore + s.timeScore + s.starBonus,
     );
+  });
+
+  it('实时得分与结算口径一致且不含星级奖励', () => {
+    const live = calculateLiveScore(
+      {
+        kills: outcome.kills,
+        eliteKills: outcome.eliteKills,
+        bossKills: outcome.bossKills,
+        graze: outcome.graze,
+        maxCombo: outcome.maxCombo,
+      },
+      outcome.elapsed,
+    );
+    expect(live).toBe(calculateStageScore(outcome, 0).total);
   });
 
   it('累计总分取各关最高分之和', () => {

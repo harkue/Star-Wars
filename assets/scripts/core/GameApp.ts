@@ -15,6 +15,7 @@ import { loadConfig } from '../../../src/config/index.ts';
 import { buildStageSummary } from '../../../src/ui/view-models.ts';
 import { BattleWorld } from '../../../src/core/battle/world.ts';
 import type { BattleInput } from '../../../src/core/battle/world.ts';
+import { calculateLiveScore } from '../../../src/core/score/index.ts';
 import { BattleView } from '../battle/BattleView.ts';
 import { HudView } from '../ui/HudView.ts';
 import { MainMenuView } from '../ui/MainMenuView.ts';
@@ -193,6 +194,7 @@ export class GameApp extends Component {
   /** 构建 HUD 状态 */
   private buildHudState(world: BattleWorld) {
     const p = world.player;
+    const wave = world.waveProgress;
     return {
       hp: p.hp,
       maxHp: p.maxHp,
@@ -202,8 +204,8 @@ export class GameApp extends Component {
       maxEnergy: p.maxEnergy,
       ammo: p.ammo,
       skillCooldown: p.skillCooldown,
-      wavesRemaining: 0,
-      wavesTotal: 0,
+      wavesRemaining: wave.remaining,
+      wavesTotal: wave.total,
       timeRemaining: world.timeRemaining,
       objectiveProgress: world.traverseProgress,
       targetHpRatio: world.targetUnit
@@ -211,7 +213,7 @@ export class GameApp extends Component {
         : null,
       kills: p.stats.kills,
       graze: p.stats.graze,
-      score: 0,
+      score: calculateLiveScore(p.stats, world.elapsed),
     };
   }
 

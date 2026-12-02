@@ -216,6 +216,16 @@ export class BattleWorld {
   finished = false;
   outcome: BattleOutcome | null = null;
 
+  /** 波次进度（供 HUD 实时显示） */
+  get waveProgress(): { current: number; total: number; remaining: number } {
+    const total = this.stage.waves.length;
+    return {
+      current: total > 0 ? Math.min(this.waveIndex + 1, total) : 0,
+      total,
+      remaining: Math.max(0, total - this.waveIndex),
+    };
+  }
+
   /** 命中停顿剩余时间 */
   private hitStopTimer = 0;
 

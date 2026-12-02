@@ -100,6 +100,19 @@ html, body {
   text-shadow: 0 1px 2px #000;
 }
 
+.hud-chip {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(4, 12, 28, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #000;
+}
+
 #timer {
   min-width: 56px;
   text-align: right;
@@ -144,6 +157,61 @@ html, body {
 #skill:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* ── 新手引导 ────────────────────────────────── */
+
+#tutorial-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+#tutorial-highlight {
+  position: absolute;
+  display: none;
+  border: 2px solid var(--cyan);
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 18, 0.72), 0 0 24px rgba(76, 224, 255, 0.35);
+}
+
+#tutorial-card {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: min(80%, 420px);
+  transform: translateX(-50%);
+  padding: 14px 16px;
+  border: 1px solid var(--cyan);
+  border-radius: 12px;
+  background: rgba(8, 20, 42, 0.96);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+#tutorial-text {
+  margin-bottom: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#tutorial-skip {
+  display: block;
+  margin: 0 auto;
+  padding: 5px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#tutorial-skip:hover {
+  color: var(--text);
+  border-color: var(--cyan);
 }
 
 /* ── 控制面板 ────────────────────────────────── */

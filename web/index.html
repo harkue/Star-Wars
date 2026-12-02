@@ -19,6 +19,8 @@
         <div id="hp-fill"></div>
         <span id="hp">—</span>
       </div>
+      <div id="wave" class="hud-chip">波次 —</div>
+      <div id="score" class="hud-chip">得分 0</div>
       <div id="timer"></div>
     </div>
 
@@ -32,6 +34,15 @@
 
     <!-- 技能按钮 -->
     <button id="skill" type="button">技能 (空格)</button>
+
+    <!-- 新手引导 -->
+    <div id="tutorial-overlay" class="hidden">
+      <div id="tutorial-highlight"></div>
+      <div id="tutorial-card">
+        <p id="tutorial-text"></p>
+        <button id="tutorial-skip" type="button">跳过引导</button>
+      </div>
+    </div>
 
     <!-- 结算覆盖层 -->
     <div id="result-overlay" class="hidden">

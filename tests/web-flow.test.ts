@@ -120,6 +120,15 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       // 战斗真的在跑
       const info = await page.locator('#info').textContent();
       expect(info).toContain('击杀');
+      expect(await page.locator('#wave').textContent()).toContain('波次');
+      expect(await page.locator('#score').textContent()).toContain('得分');
+
+      // 新手引导可见且可跳过
+      expect(await isVisible(page, 'tutorial-overlay'), '战斗开始应显示引导').toBe(true);
+      expect((await page.locator('#tutorial-text').textContent())?.trim()).toBeTruthy();
+      await page.locator('#tutorial-skip').click();
+      await page.waitForTimeout(120);
+      expect(await isVisible(page, 'tutorial-overlay'), '跳过引导后应隐藏').toBe(false);
 
       // ── 5. 战斗中可返回主菜单 ──
       await page.locator('#btn-quit').click();

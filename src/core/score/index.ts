@@ -7,6 +7,7 @@
  * - 累计总分取各关历史最高分之和（防重复刷分）
  */
 import type { BattleOutcome } from '../battle/world.ts';
+import type { PlayerStats } from '../battle/entities.ts';
 import type { StarCondition, StageConfig } from '../types.ts';
 
 /** 击杀分系数（PRD §6.4） */
@@ -99,6 +100,33 @@ export function calculateStageScore(
     starBonus,
     total: killScore + grazeScore + comboScore + timeScore + starBonus,
   };
+}
+
+/**
+ * 战斗中的实时得分（PRD §6.4 HUD 展示）
+ *
+ * 与结算口径一致，但尚未通关，因此不计星级奖励。
+ */
+export function calculateLiveScore(
+  stats: Pick<
+    PlayerStats,
+    'kills' | 'eliteKills' | 'bossKills' | 'graze' | 'maxCombo'
+  >,
+  elapsed: number,
+): number {
+  return calculateStageScore(
+    {
+      victory: false,
+      elapsed,
+      kills: stats.kills,
+      eliteKills: stats.eliteKills,
+      bossKills: stats.bossKills,
+      graze: stats.graze,
+      maxCombo: stats.maxCombo,
+      damageTaken: 0,
+    },
+    0,
+  ).total;
 }
 
 /**

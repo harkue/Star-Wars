@@ -16,6 +16,7 @@ import type { ShipId } from '../src/core/types.ts';
 import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
+import { calculateLiveScore } from '../src/core/score/index.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
 
@@ -81,6 +82,17 @@ const skillBtn = document.getElementById('skill') as HTMLButtonElement;
 skillBtn.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   input.skillPressed = true;
+});
+
+// 新手引导
+const tutorialOverlay = document.getElementById('tutorial-overlay') as HTMLElement;
+const tutorialHighlight = document.getElementById('tutorial-highlight') as HTMLElement;
+const tutorialText = document.getElementById('tutorial-text') as HTMLElement;
+const tutorialSkip = document.getElementById('tutorial-skip') as HTMLButtonElement;
+tutorialSkip.addEventListener('click', (e) => {
+  e.preventDefault();
+  session.tutorial.skip();
+  tutorialOverlay.classList.add('hidden');
 });
 
 // 键盘辅助（桌面端调试）
@@ -578,6 +590,8 @@ function updateHud(world: BattleWorld | null): void {
   const hpFill = document.getElementById('hp-fill') as HTMLElement;
   const info = document.getElementById('info') as HTMLElement;
   const timer = document.getElementById('timer') as HTMLElement;
+  const wave = document.getElementById('wave') as HTMLElement;
+  const score = document.getElementById('score') as HTMLElement;
   const skill = document.getElementById('skill') as HTMLButtonElement;
 
   if (!world) {
@@ -585,6 +599,8 @@ function updateHud(world: BattleWorld | null): void {
     hpFill.style.width = '0%';
     info.textContent = '点击「开始战斗」进入';
     timer.textContent = '';
+    wave.textContent = '波次 —';
+    score.textContent = '得分 0';
     return;
   }
 
@@ -594,6 +610,10 @@ function updateHud(world: BattleWorld | null): void {
   hpFill.style.width = `${ratio * 100}%`;
   hpFill.style.background =
     ratio > 0.5 ? '#4ade80' : ratio > 0.25 ? '#fbbf24' : '#ef4444';
+
+  const waveProgress = world.waveProgress;
+  wave.textContent = `波次 ${waveProgress.remaining}/${waveProgress.total}`;
+  score.textContent = `得分 ${calculateLiveScore(p.stats, world.elapsed).toLocaleString()}`;
 
   const parts = [
     `击杀 ${p.stats.kills}`,
@@ -613,6 +633,27 @@ function updateHud(world: BattleWorld | null): void {
   const ready = p.skillCooldown <= 0;
   skill.disabled = !ready;
   skill.textContent = ready ? '技能 (空格)' : `技能 ${p.skillCooldown.toFixed(1)}s`;
+}
+
+function updateTutorial(world: BattleWorld | null): void {
+  const step = session.tutorial.currentStep;
+  if (!world || !session.tutorial.active || !step) {
+    tutorialOverlay.classList.add('hidden');
+    return;
+  }
+  tutorialOverlay.classList.remove('hidden');
+  tutorialText.textContent = step.text;
+
+  const box = step.highlight;
+  if (!box) {
+    tutorialHighlight.style.display = 'none';
+    return;
+  }
+  tutorialHighlight.style.display = 'block';
+  tutorialHighlight.style.left = `${box.x * 100}%`;
+  tutorialHighlight.style.top = `${box.y * 100}%`;
+  tutorialHighlight.style.width = `${box.w * 100}%`;
+  tutorialHighlight.style.height = `${box.h * 100}%`;
 }
 
 function frame(now: number): void {
@@ -645,6 +686,7 @@ function frame(now: number): void {
   const world = session.currentRunner?.battleWorld ?? null;
   render(world, now / 1000);
   updateHud(world);
+  updateTutorial(world);
 
   requestAnimationFrame(frame);
 }
