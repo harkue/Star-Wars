@@ -78,6 +78,9 @@ export class StageRunner {
 
   private readonly rngSeed?: number;
 
+  /** 拾取物回调（皮肤碎片等入账） */
+  onPickup?: (item: string, amount: number) => void;
+
   /** 当前阶段 */
   get currentPhase(): StagePhase {
     return this.phase;
@@ -153,6 +156,7 @@ export class StageRunner {
         pathT: 0,
         unitType: this.stage.objective.type === 'escort' ? 'escort' : 'hold',
         noDamageTimer: 0,
+      timeSinceDamage: 99,
         shieldRegen: unitCfg.shieldRegen,
         shieldRegenDelay: 2,
       };
@@ -170,6 +174,13 @@ export class StageRunner {
       enemyCountMultiplier: diff.countMultiplier,
       targetUnit,
       targetUnitAttack: config.targetUnitAttack,
+      energyMax: config.energy.max,
+      energyRegen: config.energy.regenPerSecond,
+      energyRegenDelay: config.energy.regenDelay,
+      ammoInitial: config.ammo.initial,
+      ammoMax: config.ammo.max,
+      ammoPickup: config.ammo.pickupAmount,
+      onPickup: this.onPickup,
       timeLimit: this.stage.timeLimit,
       windPush: Number(this.stage.objective.params.windPushSpeed ?? 0),
       eliteKillTimeBonus: Number(

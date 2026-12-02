@@ -35,6 +35,7 @@ const FILES = [
   'economy.json',
   'modifications.json',
   'shop.json',
+  'events.json',
 ];
 
 const parts: string[] = [];

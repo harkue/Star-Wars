@@ -16,6 +16,13 @@ import { SaveManager } from '../core/save/index.ts';
 import type { SaveData } from '../core/save/index.ts';
 import type { ShipId } from '../core/types.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
+import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
+import {
+  applyBattleToWeekly,
+  claimWeeklyChallenge,
+  ensureWeeklyChallenge,
+} from '../core/stage/daily-challenge.ts';
+import type { WeeklyChallengeState } from '../core/stage/daily-challenge.ts';
 import type { Loadout } from '../core/ship/loadout.ts';
 import {
   ScreenManager,
@@ -54,6 +61,14 @@ export class GameSession {
   readonly tutorial: Tutorial;
   /** 当前出战舰型（用于成绩上报） */
   shipId: ShipId = 'falcon';
+  /** 周挑战状态（PRD §18.2） */
+  readonly weekly: WeeklyChallengeState = {
+    weekStart: '',
+    task: null,
+    claimed: false,
+    streak: 0,
+    lastWeekCompleted: false,
+  };
 
   private runner: StageRunner | null = null;
   private pendingResult: ResultViewModel | null = null;
@@ -66,6 +81,26 @@ export class GameSession {
     // 界面切换 → 派发事件
     this.screens.subscribe((screen, context) => {
       this.emit({ type: 'screenChanged', screen, context });
+      // 界面曝光埋点（PRD §16.3）
+      switch (screen) {
+        case 'main_menu':
+          track(EVENTS.MAIN_MENU_SHOW);
+          break;
+        case 'stage_map':
+          track(EVENTS.STAGE_MAP_SHOW);
+          break;
+        case 'shipyard':
+          track(EVENTS.SHIPYARD_SHOW);
+          break;
+        case 'collection':
+          track(EVENTS.COLLECTION_SHOW);
+          break;
+        case 'result':
+          track(EVENTS.RESULT_SHOW, { stageId: context.stageId });
+          break;
+        default:
+          break;
+      }
     });
   }
 
@@ -190,8 +225,28 @@ export class GameSession {
     this.shipId = ship;
 
     this.runner = new StageRunner(stageId, ship, undefined, this.currentLoadout(ship));
+    // 拾取物入账（皮肤碎片等，PRD §12.4）
+    this.runner.onPickup = (item, amount) => {
+      this.save.addCurrency({ [item]: amount } as Record<string, number>);
+    };
     this.screens.navigate('battle', { stageId, shipId: ship });
+    trackBattleStart(stageId, ship);
     return true;
+  }
+
+  /** 已通关的关卡数 */
+  clearedStageCount(): number {
+    return Object.values(this.save.snapshot.stages).filter((p) => p.cleared).length;
+  }
+
+  /** 领取周挑战奖励 */
+  claimWeekly(): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const r = claimWeeklyChallenge(this.weekly);
+    if (r.success && r.rewards) {
+      this.save.addCurrency(r.rewards);
+      track(EVENTS.DAILY_TASK_CLAIM, { type: 'weekly' });
+    }
+    return r;
   }
 
   /**
@@ -416,6 +471,28 @@ export class GameSession {
     if (granted) {
       this.emit({ type: 'rewardGranted', rewards: granted });
     }
+    // 周挑战进度推进（PRD §18.2）
+    ensureWeeklyChallenge(this.weekly, undefined, this.clearedStageCount());
+    applyBattleToWeekly(this.weekly, {
+      stageId: result.stageId,
+      victory: result.outcome.victory,
+      damageTaken: result.outcome.damageTaken,
+      kills: result.outcome.kills,
+      graze: result.outcome.graze,
+      maxCombo: result.outcome.maxCombo,
+    });
+
+    // 埋点：关卡结束（PRD §16.3）
+    trackBattleEnd(result.stageId, this.shipId, {
+      victory: result.outcome.victory,
+      elapsed: result.outcome.elapsed,
+      kills: result.outcome.kills,
+      graze: result.outcome.graze,
+      stars: result.stars.stars,
+      score: result.score.total,
+      failReason: result.outcome.failReason,
+    });
+
     // 排行榜上报（PRD §11.3：结算后异步上报，失败本地缓存）
     void this.reportScore(result.stageId, {
       score: result.score.total,

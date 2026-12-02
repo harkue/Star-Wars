@@ -9,6 +9,7 @@
 import { loadConfig } from '../../config/index.ts';
 import type { SaveData } from '../save/index.ts';
 import { shopData } from '../../config/data.ts';
+import { EVENTS, track, trackRedeem } from '../analytics/index.ts';
 
 /** 皮肤配置 */
 export interface SkinConfig {
@@ -18,6 +19,10 @@ export interface SkinConfig {
   rarity: 'common' | 'rare' | 'epic';
   price: number;
   currency: 'free' | 'starCoin' | 'skinShard';
+  /** 备用货币（碎片），用于免费获取路径 PRD §12.4 */
+  altCurrency?: Currency;
+  /** 备用货币价格 */
+  altPrice?: number;
   unlockCondition: string;
   image: string;
 }
@@ -181,6 +186,7 @@ export function listShop(save: SaveData, shipId?: string): ShopEntry[] {
  */
 export function purchase(save: SaveData, itemId: string): PurchaseResult {
   const cfg = getShopConfig();
+  track(EVENTS.SHOP_PURCHASE_CLICK, { itemId });
 
   // ── 皮肤 ──
   const skin = cfg.skins.find((s) => s.id === itemId);
@@ -194,11 +200,21 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
     if (skin.currency === 'free') {
       return { success: false, error: '该皮肤为默认拥有' };
     }
-    const currency = skin.currency as Currency;
-    if (save.currencies[currency] < skin.price) {
+    // 优先使用碎片（免费获取路径，PRD §12.4），不足时用主货币
+    let currency = skin.currency as Currency;
+    let price = skin.price;
+    if (
+      skin.altCurrency &&
+      skin.altPrice !== undefined &&
+      save.currencies[skin.altCurrency] >= skin.altPrice
+    ) {
+      currency = skin.altCurrency;
+      price = skin.altPrice;
+    }
+    if (save.currencies[currency] < price) {
       return { success: false, error: '货币不足' };
     }
-    save.currencies[currency] -= skin.price;
+    save.currencies[currency] -= price;
     // 记录为已装备（首次购买直接装备）
     const record = save.ships[skin.shipId] ?? {
       unlocked: true,
@@ -208,7 +224,8 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
     };
     record.equippedSkin = skin.id;
     save.ships[skin.shipId] = record;
-    return { success: true, spent: { [currency]: skin.price } };
+    track(EVENTS.SHOP_PURCHASE_RESULT, { itemId, success: true, currency, price });
+    return { success: true, spent: { [currency]: price } };
   }
 
   // ── 主题包 ──
@@ -297,8 +314,14 @@ export function redeemCode(
 ): PurchaseResult {
   const cfg = getShopConfig();
   const normalized = code.trim().toUpperCase();
+
+  // 埋点（PRD §13.7）：输入字数、请求次数
+  trackRedeem('input', { length: normalized.length });
+  trackRedeem('request', { code: normalized });
+
   const spec = cfg.redeemCodes.find((c) => c.code === normalized);
   if (!spec) {
+    trackRedeem('result', { code: normalized, success: false, reason: 'invalid' });
     return { success: false, error: '兑换码无效' };
   }
 
@@ -306,6 +329,7 @@ export function redeemCode(
   if (spec.type === 'once') {
     const used = save.redeemHistory.some((r) => r.code === normalized);
     if (used) {
+      trackRedeem('result', { code: normalized, success: false, reason: 'already_used' });
       return { success: false, error: '该兑换码已使用' };
     }
   } else {
@@ -316,6 +340,7 @@ export function redeemCode(
         r.code === normalized && new Date(r.timestamp).toISOString().slice(0, 10) === today,
     );
     if (used) {
+      trackRedeem('result', { code: normalized, success: false, reason: 'daily_used' });
       return { success: false, error: '今日已兑换该码' };
     }
   }
@@ -333,6 +358,7 @@ export function redeemCode(
     timestamp: now.getTime(),
   });
 
+  trackRedeem('result', { code: normalized, success: true });
   return { success: true };
 }
 

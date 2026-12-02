@@ -69,6 +69,7 @@ function simulate(
       pathT: 0,
       unitType: stage.objective.type === 'escort' ? 'escort' : 'hold',
       noDamageTimer: 0,
+      timeSinceDamage: 99,
       shieldRegen: unitCfg.shieldRegen,
       shieldRegenDelay: 2,
     };

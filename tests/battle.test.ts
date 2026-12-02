@@ -59,6 +59,7 @@ function makeTarget(unitType: 'escort' | 'hold', hp = 500, shield = 200): Target
     pathT: 0,
     unitType,
     noDamageTimer: 0,
+      timeSinceDamage: 99,
     shieldRegen: 5,
     shieldRegenDelay: 2,
   };

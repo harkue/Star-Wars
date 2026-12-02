@@ -1,0 +1,115 @@
+{
+  "events": [
+    {
+      "id": "new_year_2027",
+      "name": "星际庆典",
+      "description": "跨年特别活动，限定涂装与专属敌人配色",
+      "startDate": "2027-01-01",
+      "endDate": "2027-02-10",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "neptune",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "festival",
+        "playerSkin": "festival"
+      },
+      "stages": [
+        {
+          "id": "event_new_year_1",
+          "name": "庆典特别关 · 上",
+          "baseStage": "1-7",
+          "limitMaterial": "festival_token",
+          "limitMaterialAmount": 10
+        },
+        {
+          "id": "event_new_year_2",
+          "name": "庆典特别关 · 下",
+          "baseStage": "1-9",
+          "limitMaterial": "festival_token",
+          "limitMaterialAmount": 20
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_new_year_falcon",
+          "shipId": "falcon",
+          "name": "猎隼 · 庆典限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_falcon_victory_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "falcon",
+        "skinId": "skin_event_new_year_falcon",
+        "materials": {
+          "festival_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_new_year_falcon",
+          "shipId": "falcon",
+          "name": "猎隼 · 庆典限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_falcon_victory_01"
+        }
+      ]
+    },
+    {
+      "id": "spring_festival_2027",
+      "name": "新春贺岁",
+      "description": "春节限定活动，红金配色主题",
+      "startDate": "2027-02-17",
+      "endDate": "2027-03-17",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "jupiter",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "newyear",
+        "playerSkin": "newyear"
+      },
+      "stages": [
+        {
+          "id": "event_spring_1",
+          "name": "贺岁特别关",
+          "baseStage": "1-10",
+          "limitMaterial": "spring_token",
+          "limitMaterialAmount": 15
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_spring_anvil",
+          "shipId": "anvil",
+          "name": "铁砧 · 新春限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_anvil_victory_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "anvil",
+        "skinId": "skin_event_spring_anvil",
+        "materials": {
+          "spring_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_spring_anvil",
+          "shipId": "anvil",
+          "name": "铁砧 · 新春限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_anvil_victory_01"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-02T12:20:45.428Z
+ * 生成时间：2026-12-02T13:23:50.750Z
  */
 
 /** 来自 config/ships.json */
@@ -1628,7 +1628,9 @@ export const shopData = {
       "price": 6000,
       "currency": "starCoin",
       "unlockCondition": "星币兑换",
-      "image": "player_falcon_blue_01"
+      "image": "player_falcon_blue_01",
+      "altCurrency": "skinShard",
+      "altPrice": 12
     },
     {
       "id": "falcon_victory",
@@ -1658,7 +1660,9 @@ export const shopData = {
       "price": 6000,
       "currency": "starCoin",
       "unlockCondition": "星币兑换",
-      "image": "player_anvil_dark_01"
+      "image": "player_anvil_dark_01",
+      "altCurrency": "skinShard",
+      "altPrice": 12
     },
     {
       "id": "anvil_victory",
@@ -1719,7 +1723,11 @@ export const shopData = {
       "rarity": "rare",
       "price": 3800,
       "currency": "starCoin",
-      "contents": ["skin_falcon_blue_white", "engine_solar", "hit_fx_solar"]
+      "contents": [
+        "skin_falcon_blue_white",
+        "engine_solar",
+        "hit_fx_solar"
+      ]
     },
     {
       "id": "theme_pack_galaxy",
@@ -1728,7 +1736,11 @@ export const shopData = {
       "rarity": "epic",
       "price": 8800,
       "currency": "starCoin",
-      "contents": ["skin_falcon_victory", "engine_galaxy", "hit_fx_galaxy"]
+      "contents": [
+        "skin_falcon_victory",
+        "engine_galaxy",
+        "hit_fx_galaxy"
+      ]
     }
   ],
   "convenience": [
@@ -1770,31 +1782,172 @@ export const shopData = {
       "code": "VIP666",
       "label": "星际新兵礼包",
       "type": "once",
-      "rewards": { "starCoin": 30000, "alloy": 500, "skinShard": 20, "sweepTicket": 3 }
+      "rewards": {
+        "starCoin": 30000,
+        "alloy": 500,
+        "skinShard": 20,
+        "sweepTicket": 3
+      }
     },
     {
       "code": "VIP888",
       "label": "精英指挥官礼包",
       "type": "once",
-      "rewards": { "starCoin": 88000, "alloy": 2000, "crystal": 30, "skinShard": 50, "sweepTicket": 5 }
+      "rewards": {
+        "starCoin": 88000,
+        "alloy": 2000,
+        "crystal": 30,
+        "skinShard": 50,
+        "sweepTicket": 5
+      }
     },
     {
       "code": "VIP999",
       "label": "银河统帅礼包",
       "type": "once",
-      "rewards": { "starCoin": 199000, "alloy": 5000, "crystal": 80, "skinShard": 100 }
+      "rewards": {
+        "starCoin": 199000,
+        "alloy": 5000,
+        "crystal": 80,
+        "skinShard": 100
+      }
     },
     {
       "code": "SVIP666",
       "label": "至尊战略礼包",
       "type": "once",
-      "rewards": { "starCoin": 666000, "alloy": 20000, "crystal": 200, "skinShard": 300 }
+      "rewards": {
+        "starCoin": 666000,
+        "alloy": 20000,
+        "crystal": 200,
+        "skinShard": 300
+      }
     },
     {
       "code": "DAILY888",
       "label": "每日补给",
       "type": "daily",
-      "rewards": { "starCoin": 5000, "alloy": 200 }
+      "rewards": {
+        "starCoin": 5000,
+        "alloy": 200
+      }
+    }
+  ]
+} as const;
+
+/** 来自 config/events.json */
+export const eventsData = {
+  "events": [
+    {
+      "id": "new_year_2027",
+      "name": "星际庆典",
+      "description": "跨年特别活动，限定涂装与专属敌人配色",
+      "startDate": "2027-01-01",
+      "endDate": "2027-02-10",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "neptune",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "festival",
+        "playerSkin": "festival"
+      },
+      "stages": [
+        {
+          "id": "event_new_year_1",
+          "name": "庆典特别关 · 上",
+          "baseStage": "1-7",
+          "limitMaterial": "festival_token",
+          "limitMaterialAmount": 10
+        },
+        {
+          "id": "event_new_year_2",
+          "name": "庆典特别关 · 下",
+          "baseStage": "1-9",
+          "limitMaterial": "festival_token",
+          "limitMaterialAmount": 20
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_new_year_falcon",
+          "shipId": "falcon",
+          "name": "猎隼 · 庆典限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_falcon_victory_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "falcon",
+        "skinId": "skin_event_new_year_falcon",
+        "materials": {
+          "festival_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_new_year_falcon",
+          "shipId": "falcon",
+          "name": "猎隼 · 庆典限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_falcon_victory_01"
+        }
+      ]
+    },
+    {
+      "id": "spring_festival_2027",
+      "name": "新春贺岁",
+      "description": "春节限定活动，红金配色主题",
+      "startDate": "2027-02-17",
+      "endDate": "2027-03-17",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "jupiter",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "newyear",
+        "playerSkin": "newyear"
+      },
+      "stages": [
+        {
+          "id": "event_spring_1",
+          "name": "贺岁特别关",
+          "baseStage": "1-10",
+          "limitMaterial": "spring_token",
+          "limitMaterialAmount": 15
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_spring_anvil",
+          "shipId": "anvil",
+          "name": "铁砧 · 新春限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_anvil_victory_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "anvil",
+        "skinId": "skin_event_spring_anvil",
+        "materials": {
+          "spring_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_spring_anvil",
+          "shipId": "anvil",
+          "name": "铁砧 · 新春限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_anvil_victory_01"
+        }
+      ]
     }
   ]
 } as const;
@@ -1809,4 +1962,5 @@ export const ALL_CONFIG_DATA = {
   'economy.json': economyData,
   'modifications.json': modificationsData,
   'shop.json': shopData,
+  'events.json': eventsData,
 } as const;

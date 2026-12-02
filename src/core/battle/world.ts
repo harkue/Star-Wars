@@ -106,6 +106,20 @@ export interface BattleWorldOptions {
   eliteKillTimeBonus?: number;
   /** 敌人攻击目标单位的参数 */
   targetUnitAttack?: { interval: number; damage: number };
+  /** 拾取物结算回调（用于皮肤碎片等需要入账的道具） */
+  onPickup?: (item: string, amount: number) => void;
+  /** 能量上限 */
+  energyMax?: number;
+  /** 能量回复速度 */
+  energyRegen?: number;
+  /** 能量回复脱战延迟 */
+  energyRegenDelay?: number;
+  /** 弹药初始值 */
+  ammoInitial?: number;
+  /** 弹药上限 */
+  ammoMax?: number;
+  /** 弹药拾取量 */
+  ammoPickup?: number;
   rngSeed?: number;
 }
 
@@ -176,6 +190,18 @@ export class BattleWorld {
 
   /** 改装与升级后的实际战斗属性 */
   readonly stats: LoadoutStats;
+  /** 能量上限 */
+  private energyMax = 100;
+  /** 能量回复速度 */
+  private energyRegen = 6;
+  /** 能量回复脱战延迟 */
+  private energyRegenDelay = 2;
+  /** 弹药初始值 */
+  private ammoInitial = 20;
+  /** 弹药上限 */
+  private ammoMax = 40;
+  /** 弹药拾取量 */
+  private ammoPickup = 3;
   /** 撤离关风压推力 */
   private windPush = 0;
   /** 撤离关：击破精英回补的时间（秒） */
@@ -203,6 +229,12 @@ export class BattleWorld {
     this.rng = new Rng(opts.rngSeed ?? 12345);
     this.windPush = opts.windPush ?? 0;
     this.eliteKillTimeBonus = opts.eliteKillTimeBonus ?? 0;
+    this.energyMax = opts.energyMax ?? 100;
+    this.energyRegen = opts.energyRegen ?? 6;
+    this.energyRegenDelay = opts.energyRegenDelay ?? 2;
+    this.ammoInitial = opts.ammoInitial ?? 20;
+    this.ammoMax = opts.ammoMax ?? 40;
+    this.ammoPickup = opts.ammoPickup ?? 3;
     this.targetUnitAttack = opts.targetUnitAttack ?? { interval: 0.5, damage: 20 };
     this.timeRemaining = opts.timeLimit;
 
@@ -233,9 +265,10 @@ export class BattleWorld {
       skillActive: false,
       invincibleTimer: 0,
       noDamageTimer: 0,
-      energy: 100,
-      maxEnergy: 100,
-      ammo: 20,
+      timeSinceDamage: 99,
+      energy: this.energyMax,
+      maxEnergy: this.energyMax,
+      ammo: this.ammoInitial,
       stats: createPlayerStats(),
     };
 
@@ -440,19 +473,22 @@ export class BattleWorld {
       }
     }
     if (p.noDamageTimer > 0) p.noDamageTimer -= dt;
+    // 距上次受击的时间（用于护盾/能量的脱战延迟）
+    p.timeSinceDamage += dt;
 
     // 护盾回复（脱战后开始，PRD 附录 A.2）
     const ship = this.opts.ship;
     if (
       p.shield < p.maxShield &&
-      p.noDamageTimer <= 0 &&
-      p.noDamageTimer > -ship.shieldRegenDelay
+      p.timeSinceDamage >= ship.shieldRegenDelay
     ) {
       p.shield = Math.min(p.maxShield, p.shield + this.stats.shieldRegen * dt);
     }
 
-    // 能量回复
-    p.energy = Math.min(p.maxEnergy, p.energy + 6 * dt);
+    // 能量回复（PRD 附录 A.6：脱战 2s 后 +6/s）
+    if (p.timeSinceDamage >= this.energyRegenDelay) {
+      p.energy = Math.min(p.maxEnergy, p.energy + this.energyRegen * dt);
+    }
 
     // 自动开火
     p.fireTimer -= dt;
@@ -1632,6 +1668,7 @@ export class BattleWorld {
     }
 
     if (t.noDamageTimer > 0) t.noDamageTimer -= dt;
+    t.timeSinceDamage += dt;
     if (t.shield < t.maxShield && t.noDamageTimer <= 0) {
       t.shield = Math.min(t.maxShield, t.shield + t.shieldRegen * dt);
     }
@@ -1804,6 +1841,9 @@ export class BattleWorld {
         y: e.y,
         kind: isBoss ? 'boss' : e.elite ? 'elite' : 'enemy',
       });
+      // 击杀回能（PRD 附录 A.6：普通 +4 / 精英 +15 / Boss +60）
+      const gain = isBoss ? 60 : e.elite ? 15 : 4;
+      this.player.energy = Math.min(this.player.maxEnergy, this.player.energy + gain);
       this.spawnDrops(e);
       if (this.eliteKillTimeBonus && e.elite) {
         if (this.timeRemaining !== null) {
@@ -1838,6 +1878,7 @@ export class BattleWorld {
     }
 
     p.noDamageTimer = 0.001;
+    p.timeSinceDamage = 0;
     p.invincibleTimer = GLOBAL.hitInvincibleDuration;
     p.stats.combo = 0;
     this.events.push({ type: 'playerHit', x: p.x, y: p.y, damage });
@@ -1860,6 +1901,7 @@ export class BattleWorld {
     }
     if (damage > 0) t.hp -= damage;
     t.noDamageTimer = 0.001;
+    t.timeSinceDamage = 0;
     this.events.push({ type: 'targetUnitHit', x: t.x, y: t.y, hp: t.hp });
     if (t.hp <= 0) {
       t.hp = 0;
@@ -1876,16 +1918,20 @@ export class BattleWorld {
         p.energy = Math.min(p.maxEnergy, p.energy + pu.amount);
         break;
       case 'ammo':
-        p.ammo = Math.min(40, p.ammo + pu.amount);
+        p.ammo = Math.min(this.ammoMax, p.ammo + pu.amount);
         break;
       case 'shield_module':
         p.shield = Math.min(p.maxShield, p.shield + 20);
         break;
+      case 'skin_shard':
+        // 皮肤碎片计入通关产出，由会话层统一入账
+        this.opts.onPickup?.('skin_shard', pu.amount);
+        break;
       case 'star_coin':
       case 'material':
-      case 'skin_shard':
       case 'crystal':
       case 'blueprint':
+        this.opts.onPickup?.(pu.item, pu.amount);
         break;
       default:
         break;
@@ -1893,9 +1939,18 @@ export class BattleWorld {
     this.events.push({ type: 'pickup', item: pu.item, amount: pu.amount });
   }
 
+  /**
+   * 敌人掉落（PRD 附录 A.6）
+   *
+   * | 类型 | 掉落 |
+   * | --- | --- |
+   * | 普通敌舰 | 能量 8% / 弹药 12% / 星币 30%（单次掉落概率） |
+   * | 精英 | 护盾模块 100%、星币 200–400、材料 1（每只必掉模块） |
+   * | Boss | 星币 3000–5000、稀有晶体 2–5、模块 3–5、图纸 1 |
+   *
+   * 三个概率独立判定，因此普通敌舰可能同时掉多种。
+   */
   private spawnDrops(e: Enemy): void {
-    const cfg = this.opts.enemyConfigs.get(e.typeId);
-    if (!cfg) return;
     const pick = (item: string, amount: number): void => {
       const pu: Pickup = {
         kind: 'pickup',
@@ -1910,16 +1965,35 @@ export class BattleWorld {
       };
       this.pickups.add(pu);
     };
-    if (e.elite) {
-      pick('shield_module', 1);
-      if (this.rng.next() < 0.5) pick('star_coin', this.rng.int(200, 400));
-    } else if (this.rng.next() < 0.12) {
-      pick('ammo', 3);
-    } else if (this.rng.next() < 0.08) {
-      pick('energy', 1);
-    } else if (this.rng.next() < 0.3) {
-      pick('star_coin', this.rng.int(8, 20));
+
+    const isBoss = e.phaseThresholds.length > 0;
+
+    if (isBoss) {
+      // Boss 掉落
+      pick('star_coin', this.rng.int(3000, 5000));
+      pick('crystal', this.rng.int(2, 5));
+      pick('shield_module', this.rng.int(3, 5));
+      pick('blueprint', 1);
+      pick('skin_shard', this.rng.int(3, 5));
+      return;
     }
+
+    if (e.elite) {
+      // 精英：护盾模块必掉
+      pick('shield_module', 1);
+      pick('star_coin', this.rng.int(200, 400));
+      pick('material', 1);
+      pick('skin_shard', 1);
+      return;
+    }
+
+    // 普通敌舰：三个概率独立判定（PRD 附录 A.6）
+    if (this.rng.next() < 0.08) pick('energy', 1);
+    if (this.rng.next() < 0.12) pick('ammo', 3);
+    if (this.rng.next() < 0.3) pick('star_coin', this.rng.int(8, 20));
+    // 皮肤碎片：免费获取路径（PRD §12.4）
+    // 3% 掉落 → 约 1 碎片/关，集齐 12 碎片（常规皮肤）约需 12 关
+    if (this.rng.next() < 0.03) pick('skin_shard', 1);
   }
 
   // ── 结束判定 ──────────────────────────────────────────

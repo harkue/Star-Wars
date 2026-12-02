@@ -140,6 +140,8 @@ export interface Player {
   invincibleTimer: number;
   /** 受击后的脱战计时（用于护盾回复） */
   noDamageTimer: number;
+  /** 距上次受击的秒数（用于护盾/能量回复的脱战延迟判定） */
+  timeSinceDamage: number;
   /** 能量 */
   energy: number;
   maxEnergy: number;
@@ -227,6 +229,8 @@ export interface TargetUnit {
   unitType: 'escort' | 'hold';
   /** 脱战计时（护盾回复） */
   noDamageTimer: number;
+  /** 距上次受击的秒数（脱战延迟判定） */
+  timeSinceDamage: number;
   shieldRegen: number;
   shieldRegenDelay: number;
 }

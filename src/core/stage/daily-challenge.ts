@@ -396,3 +396,156 @@ export function claimTask(state: DailyChallengeState, taskId: string): {
 export function isAllCompleted(state: DailyChallengeState): boolean {
   return state.tasks.length > 0 && state.tasks.every((t) => t.completed);
 }
+
+/**
+ * 周挑战（PRD §18.2）
+ *
+ * | 项 | 规则 |
+ * | --- | --- |
+ * | 周期 | 每周一 00:00（UTC+8）重置 |
+ * | 内容 | 1 个高难度任务 |
+ * | 奖励 | 星币 ×3000 + 稀有晶体 ×5 + 皮肤碎片 ×10 |
+ * | 连续 | 连续完成周数达 4，额外奖励皮肤碎片 ×30 |
+ */
+
+/** 周挑战状态 */
+export interface WeeklyChallengeState {
+  /** 本周起始日期（周一，YYYY-MM-DD） */
+  weekStart: string;
+  /** 本周任务 */
+  task: DailyTask | null;
+  /** 是否已领取本周任务奖励 */
+  claimed: boolean;
+  /** 连续完成的周数 */
+  streak: number;
+  /** 上一周是否已完成（用于结算连续周数） */
+  lastWeekCompleted: boolean;
+}
+
+/** 连续周数达标线 */
+export const WEEKLY_STREAK_BONUS_WEEKS = 4;
+/** 连续周数额外奖励 */
+export const WEEKLY_STREAK_BONUS = { skinShard: 30 };
+
+/** 计算某日期所在周的周一（UTC+8） */
+export function weekStartOf(date: Date): string {
+  const shifted = new Date(date.getTime() + 8 * 3600 * 1000);
+  const day = shifted.getUTCDay(); // 0=周日
+  const daysSinceMonday = (day + 6) % 7;
+  shifted.setUTCDate(shifted.getUTCDate() - daysSinceMonday);
+  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** 生成周挑战任务（高难度） */
+function generateWeeklyTask(weekStart: string, clearedCount: number): DailyTask {
+  // 从已完成关卡中挑一关作为目标，条件更严苛
+  const stageId = `1-${Math.max(1, Math.min(10, clearedCount || 1))}`;
+  return {
+    id: `weekly_${weekStart}`,
+    type: 'condition',
+    target: 'no_damage',
+    threshold: 1,
+    progress: 0,
+    completed: false,
+    claimed: false,
+    title: `本周挑战：${stageId} 无伤通关`,
+    rewards: { starCoin: 3000, alloy: 200, crystal: 5, skinShard: 10 },
+  };
+}
+
+/**
+ * 确保周挑战已刷新（跨周则重置并结算连续周数）
+ */
+export function ensureWeeklyChallenge(
+  state: WeeklyChallengeState,
+  now: Date = new Date(),
+  clearedCount = 0,
+): WeeklyChallengeState {
+  const currentWeek = weekStartOf(now);
+  if (state.weekStart === currentWeek && state.task) {
+    return state;
+  }
+
+  // 跨周：结算上一周
+  if (state.weekStart && state.lastWeekCompleted) {
+    state.streak += 1;
+  } else if (state.weekStart) {
+    state.streak = 0;
+  }
+
+  state.weekStart = currentWeek;
+  state.task = generateWeeklyTask(currentWeek, clearedCount);
+  state.claimed = false;
+  state.lastWeekCompleted = false;
+  return state;
+}
+
+/**
+ * 用战斗结果推进周挑战
+ */
+export function applyBattleToWeekly(
+  state: WeeklyChallengeState,
+  result: {
+    stageId: string;
+    victory: boolean;
+    damageTaken: number;
+    kills: number;
+    graze: number;
+    maxCombo: number;
+  },
+): boolean {
+  const task = state.task;
+  if (!task || task.completed) return false;
+
+  let progressed = false;
+  switch (task.target) {
+    case 'no_damage':
+      if (result.victory && result.damageTaken <= 0) {
+        task.progress = task.threshold;
+        progressed = true;
+      }
+      break;
+    case 'graze_over':
+      task.progress = Math.max(task.progress, result.graze);
+      progressed = task.progress >= task.threshold;
+      break;
+    case 'kill_count':
+      task.progress += result.kills;
+      progressed = task.progress >= task.threshold;
+      break;
+    case 'combo_over':
+      task.progress = Math.max(task.progress, result.maxCombo);
+      progressed = task.progress >= task.threshold;
+      break;
+    default:
+      break;
+  }
+
+  if (progressed) {
+    task.completed = true;
+    state.lastWeekCompleted = true;
+  }
+  return progressed;
+}
+
+/**
+ * 领取周挑战奖励
+ * 连续完成周数达标时额外发放碎片奖励
+ */
+export function claimWeeklyChallenge(state: WeeklyChallengeState): {
+  success: boolean;
+  error?: string;
+  rewards?: DailyTask['rewards'];
+} {
+  const task = state.task;
+  if (!task) return { success: false, error: '本周挑战不存在' };
+  if (!task.completed) return { success: false, error: '挑战未完成' };
+  if (state.claimed) return { success: false, error: '奖励已领取' };
+
+  state.claimed = true;
+  const rewards = { ...task.rewards };
+  if (state.streak + 1 >= WEEKLY_STREAK_BONUS_WEEKS) {
+    rewards.skinShard = (rewards.skinShard ?? 0) + WEEKLY_STREAK_BONUS.skinShard;
+  }
+  return { success: true, rewards };
+}
