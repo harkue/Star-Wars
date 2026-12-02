@@ -163,6 +163,36 @@ export interface PlayerStats {
   skillUses: number;
 }
 
+/**
+ * 僚舰
+ * PRD §3.4：僚舰继承主舰 40% 火力、无装甲。
+ * 跟随主舰并自动攻击，是纯粹的火力补充。
+ */
+export interface Escort {
+  kind: 'escort';
+  alive: boolean;
+  /** 僚舰类型（舰型 ID） */
+  shipId: string;
+  /** 位置 */
+  x: number;
+  y: number;
+  /** 跟随偏移（相对主舰） */
+  offsetX: number;
+  offsetY: number;
+  /** 碰撞半径 */
+  radius: number;
+  /** 开火计时 */
+  fireTimer: number;
+  /** 开火间隔 */
+  fireInterval: number;
+  /** 单发伤害（主舰 40%） */
+  damage: number;
+  /** 弹速 */
+  bulletSpeed: number;
+  /** 是否为导弹（追踪） */
+  homing: boolean;
+}
+
 /** 拾取物 */
 export interface Pickup {
   kind: 'pickup';

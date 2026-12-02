@@ -33,6 +33,8 @@ const FILES = [
   'difficulty.json',
   'drops.json',
   'economy.json',
+  'modifications.json',
+  'shop.json',
 ];
 
 const parts: string[] = [];

@@ -15,12 +15,15 @@ import type { BattleInput, BattleOutcome } from '../core/battle/world.ts';
 import { SaveManager } from '../core/save/index.ts';
 import type { SaveData } from '../core/save/index.ts';
 import type { ShipId } from '../core/types.ts';
+import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
+import type { Loadout } from '../core/ship/loadout.ts';
 import {
   ScreenManager,
   computeUnlockedShips as unlockedShipSet,
   computeUnlockedStages as unlockedStageSet,
 } from './screens.ts';
 import type { ScreenContext, ScreenId } from './screens.ts';
+import type { LeaderboardEntry, LeaderboardType, ScoreReport } from '../platform/index.ts';
 import { Tutorial, createTutorialState } from '../core/stage/tutorial.ts';
 import type { TutorialState } from '../core/stage/tutorial.ts';
 import {
@@ -49,6 +52,8 @@ export class GameSession {
   readonly save: SaveManager;
   /** 新手引导（PRD §6.9） */
   readonly tutorial: Tutorial;
+  /** 当前出战舰型（用于成绩上报） */
+  shipId: ShipId = 'falcon';
 
   private runner: StageRunner | null = null;
   private pendingResult: ResultViewModel | null = null;
@@ -182,10 +187,53 @@ export class GameSession {
 
     const ship = (shipId ?? this.save.snapshot.selectedShip) as ShipId;
     if (!config.ships.has(ship)) return false;
+    this.shipId = ship;
 
-    this.runner = new StageRunner(stageId, ship);
+    this.runner = new StageRunner(stageId, ship, undefined, this.currentLoadout(ship));
     this.screens.navigate('battle', { stageId, shipId: ship });
     return true;
+  }
+
+  /**
+   * 当前出战编队
+   * 从存档读取（舰船等级、改装件、僚舰），无记录时用默认
+   */
+  currentLoadout(shipId?: ShipId): Loadout {
+    const ship = (shipId ?? (this.save.snapshot.selectedShip as ShipId)) ?? 'falcon';
+    const record = this.save.snapshot.ships[ship];
+    const base = createDefaultLoadout(ship);
+    return {
+      shipId: ship,
+      level: record?.level ?? 1,
+      modules: record?.modules ?? [],
+      escorts: this.save.snapshot.escorts ?? [],
+    };
+  }
+
+  /** 设置出战编队（会校验合法性） */
+  setLoadout(loadout: Loadout): { ok: boolean; error?: string } {
+    const unlocked = new Set([
+      ...Object.entries(this.save.snapshot.ships)
+        .filter(([, v]) => v.unlocked)
+        .map(([k]) => k),
+    ]);
+    const check = validateLoadout(loadout, unlocked);
+    if (!check.ok) return check;
+
+    this.save.mutate((data) => {
+      const rec = data.ships[loadout.shipId] ?? {
+        unlocked: true,
+        equippedSkin: 'default',
+        modules: [],
+        level: 1,
+      };
+      rec.modules = loadout.modules;
+      rec.level = loadout.level;
+      data.ships[loadout.shipId] = rec;
+      data.escorts = loadout.escorts;
+      data.selectedShip = loadout.shipId;
+    });
+    return { ok: true };
   }
 
   /**
@@ -368,11 +416,102 @@ export class GameSession {
     if (granted) {
       this.emit({ type: 'rewardGranted', rewards: granted });
     }
+    // 排行榜上报（PRD §11.3：结算后异步上报，失败本地缓存）
+    void this.reportScore(result.stageId, {
+      score: result.score.total,
+      stars: result.stars.stars,
+      elapsed: Math.round(result.outcome.elapsed),
+      kills: result.outcome.kills,
+      graze: result.outcome.graze,
+      shipId: this.shipId,
+    });
+
     this.emit({ type: 'stageFinished', result: viewModel });
 
     this.screens.navigate('result', { stageId: result.stageId });
     this.runner = null;
   }
+
+  /**
+   * 上报成绩到排行榜
+   * PRD §11.3：结算后异步上报，失败时本地缓存，下次联网补传。
+   */
+  private async reportScore(
+    stageId: string,
+    report: {
+      score: number;
+      stars: number;
+      elapsed: number;
+      kills: number;
+      graze: number;
+      shipId: string;
+    },
+  ): Promise<void> {
+    const api = this.leaderboardApi;
+    if (!api) return;
+    try {
+      const token = this.getSessionToken();
+      if (!token) {
+        this.cachePendingReport(stageId, report);
+        return;
+      }
+      await api.submit(token, {
+        stageId,
+        score: report.score,
+        stars: report.stars,
+        elapsed: report.elapsed,
+        kills: report.kills,
+        graze: report.graze,
+        shipId: report.shipId,
+      });
+    } catch {
+      // 上报失败：缓存待补传（PRD §11.3）
+      this.cachePendingReport(stageId, report);
+    }
+  }
+
+  /** 缓存待上报的成绩 */
+  private cachePendingReport(
+    stageId: string,
+    report: {
+      score: number;
+      stars: number;
+      elapsed: number;
+      kills: number;
+      graze: number;
+      shipId: string;
+    },
+  ): void {
+    const key = 'pending_reports';
+    const raw = this.storage.read(key);
+    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+    list.push({ stageId, ...report });
+    this.storage.write(key, JSON.stringify(list));
+  }
+
+  /** 排行榜适配器（由宿主注入） */
+  leaderboardApi: {
+    submit(token: string, report: ScoreReport): Promise<void>;
+    fetch(
+      token: string,
+      type: LeaderboardType,
+      options?: { stageId?: string; region?: string },
+    ): Promise<LeaderboardEntry[]>;
+  } | null = null;
+
+  /** 会话 token（由宿主注入） */
+  getSessionToken(): string | null {
+    return this.storage.read('token');
+  }
+
+  /** 存储适配（由宿主注入） */
+  storage: {
+    read(key: string): string | null;
+    write(key: string, value: string): void;
+  } = {
+    read: () => null,
+    write: () => {},
+  };
 
   /** 上一次结算的结果 */
   get lastResult(): ResultViewModel | null {

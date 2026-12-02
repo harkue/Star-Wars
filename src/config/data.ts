@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-02T10:21:58.924Z
+ * 生成时间：2026-12-02T12:20:45.428Z
  */
 
 /** 来自 config/ships.json */
@@ -1489,6 +1489,316 @@ export const economyData = {
   }
 } as const;
 
+/** 来自 config/modifications.json */
+export const modificationsData = {
+  "slotsPerShip": 4,
+  "modules": [
+    {
+      "id": "missile_bay",
+      "name": "导弹巢",
+      "icon": "icon_ammo_common_01",
+      "description": "增加 1 发追踪导弹，可自动锁定并攻击敌人",
+      "rarity": "common",
+      "price": 8000,
+      "effect": {
+        "missileCount": 1,
+        "missileDamage": 12,
+        "missileInterval": 1.6
+      }
+    },
+    {
+      "id": "shield_gen",
+      "name": "护盾发生器",
+      "icon": "icon_shield_common_01",
+      "description": "护盾上限 +30，受击时额外吸收一次伤害",
+      "rarity": "common",
+      "price": 6000,
+      "effect": {
+        "shieldBonus": 30,
+        "shieldRegen": 2
+      }
+    },
+    {
+      "id": "thruster",
+      "name": "推进器",
+      "icon": "icon_skill_common_01",
+      "description": "移速 +12%，转向更灵敏",
+      "rarity": "common",
+      "price": 7000,
+      "effect": {
+        "speedRatio": 0.12,
+        "turnBonus": 2
+      }
+    },
+    {
+      "id": "aim_assist",
+      "name": "瞄准辅助",
+      "icon": "icon_objective_common_01",
+      "description": "主炮获得 ±15° 目标方向偏移，降低对位精度要求",
+      "rarity": "rare",
+      "price": 12000,
+      "effect": {
+        "aimAssistDegrees": 15
+      }
+    },
+    {
+      "id": "drill",
+      "name": "钻头",
+      "icon": "icon_alloy_common_01",
+      "description": "撞击敌人造成 40 伤害，冲撞后短暂无敌",
+      "rarity": "rare",
+      "price": 10000,
+      "effect": {
+        "ramDamage": 40,
+        "ramInvincible": 0.6
+      }
+    },
+    {
+      "id": "heavy_barrel",
+      "name": "重型炮管",
+      "icon": "icon_crystal_common_01",
+      "description": "主炮伤害 +25%，射速 -10%",
+      "rarity": "rare",
+      "price": 14000,
+      "effect": {
+        "mainGunDamageRatio": 0.25,
+        "mainGunIntervalRatio": 0.1
+      }
+    },
+    {
+      "id": "rapid_coil",
+      "name": "速射线圈",
+      "icon": "icon_hp_common_01",
+      "description": "主炮射速 +20%，单发伤害 -8%",
+      "rarity": "rare",
+      "price": 14000,
+      "effect": {
+        "mainGunIntervalRatio": -0.2,
+        "mainGunDamageRatio": -0.08
+      }
+    },
+    {
+      "id": "reactor",
+      "name": "反应堆",
+      "icon": "icon_crystal_common_01",
+      "description": "能量上限 +40，能量回复翻倍",
+      "rarity": "epic",
+      "price": 20000,
+      "effect": {
+        "energyBonus": 40,
+        "energyRegenRatio": 1.0
+      }
+    }
+  ],
+  "upgradeTree": {
+    "maxLevel": 10,
+    "levels": [
+      { "level": 1, "alloyCost": 0, "starCoinCost": 0, "armorBonus": 0, "shieldBonus": 0, "damageRatio": 0, "skillCooldownRatio": 0 },
+      { "level": 2, "alloyCost": 120, "starCoinCost": 500, "armorBonus": 12, "shieldBonus": 6, "damageRatio": 0.04, "skillCooldownRatio": 0 },
+      { "level": 3, "alloyCost": 260, "starCoinCost": 900, "armorBonus": 12, "shieldBonus": 8, "damageRatio": 0.04, "skillCooldownRatio": 0.03 },
+      { "level": 4, "alloyCost": 480, "starCoinCost": 1500, "armorBonus": 16, "shieldBonus": 10, "damageRatio": 0.05, "skillCooldownRatio": 0 },
+      { "level": 5, "alloyCost": 780, "starCoinCost": 2400, "armorBonus": 18, "shieldBonus": 12, "damageRatio": 0.05, "skillCooldownRatio": 0.03 },
+      { "level": 6, "alloyCost": 1200, "starCoinCost": 3600, "armorBonus": 22, "shieldBonus": 14, "damageRatio": 0.06, "skillCooldownRatio": 0 },
+      { "level": 7, "alloyCost": 1750, "starCoinCost": 5200, "armorBonus": 24, "shieldBonus": 16, "damageRatio": 0.06, "skillCooldownRatio": 0.02 },
+      { "level": 8, "alloyCost": 2400, "starCoinCost": 7200, "armorBonus": 28, "shieldBonus": 18, "damageRatio": 0.07, "skillCooldownRatio": 0 },
+      { "level": 9, "alloyCost": 3200, "starCoinCost": 9800, "armorBonus": 30, "shieldBonus": 20, "damageRatio": 0.07, "skillCooldownRatio": 0.02 },
+      { "level": 10, "alloyCost": 4200, "starCoinCost": 13000, "armorBonus": 40, "shieldBonus": 26, "damageRatio": 0.1, "skillCooldownRatio": 0 }
+    ]
+  }
+} as const;
+
+/** 来自 config/shop.json */
+export const shopData = {
+  "skins": [
+    {
+      "id": "falcon_classic",
+      "shipId": "falcon",
+      "name": "猎隼 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "初始拥有",
+      "image": "player_falcon_battle_01"
+    },
+    {
+      "id": "falcon_blue_white",
+      "shipId": "falcon",
+      "name": "猎隼 · 蓝白涂装",
+      "rarity": "common",
+      "price": 6000,
+      "currency": "starCoin",
+      "unlockCondition": "星币兑换",
+      "image": "player_falcon_blue_01"
+    },
+    {
+      "id": "falcon_victory",
+      "shipId": "falcon",
+      "name": "猎隼 · 胜利专属",
+      "rarity": "rare",
+      "price": 30,
+      "currency": "skinShard",
+      "unlockCondition": "皮肤碎片 ×30",
+      "image": "player_falcon_victory_01"
+    },
+    {
+      "id": "anvil_classic",
+      "shipId": "anvil",
+      "name": "铁砧 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁铁砧后拥有",
+      "image": "player_anvil_battle_01"
+    },
+    {
+      "id": "anvil_dark_red",
+      "shipId": "anvil",
+      "name": "铁砧 · 暗红涂装",
+      "rarity": "common",
+      "price": 6000,
+      "currency": "starCoin",
+      "unlockCondition": "星币兑换",
+      "image": "player_anvil_dark_01"
+    },
+    {
+      "id": "anvil_victory",
+      "shipId": "anvil",
+      "name": "铁砧 · 胜利专属",
+      "rarity": "rare",
+      "price": 30,
+      "currency": "skinShard",
+      "unlockCondition": "皮肤碎片 ×30",
+      "image": "player_anvil_victory_01"
+    },
+    {
+      "id": "swift_classic",
+      "shipId": "swift",
+      "name": "蜂鸟 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁蜂鸟后拥有",
+      "image": "player_swift_battle_01"
+    },
+    {
+      "id": "thor_classic",
+      "shipId": "thor",
+      "name": "雷霆 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁雷霆后拥有",
+      "image": "player_thor_battle_01"
+    },
+    {
+      "id": "shade_classic",
+      "shipId": "shade",
+      "name": "幽影 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁幽影后拥有",
+      "image": "player_shade_battle_01"
+    },
+    {
+      "id": "titan_classic",
+      "shipId": "titan",
+      "name": "泰坦 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁泰坦后拥有",
+      "image": "player_titan_battle_01"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "theme_pack_solar",
+      "name": "太阳系主题包",
+      "description": "1 套涂装 + 僚舰涂装 + 引擎焰 + 专属击中特效",
+      "rarity": "rare",
+      "price": 3800,
+      "currency": "starCoin",
+      "contents": ["skin_falcon_blue_white", "engine_solar", "hit_fx_solar"]
+    },
+    {
+      "id": "theme_pack_galaxy",
+      "name": "银河系主题包",
+      "description": "1 套涂装 + 僚舰涂装 + 引擎焰 + 专属击中特效",
+      "rarity": "epic",
+      "price": 8800,
+      "currency": "starCoin",
+      "contents": ["skin_falcon_victory", "engine_galaxy", "hit_fx_galaxy"]
+    }
+  ],
+  "convenience": [
+    {
+      "id": "sweep_ticket_1",
+      "name": "扫荡券 ×1",
+      "price": 300,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 1
+    },
+    {
+      "id": "sweep_ticket_5",
+      "name": "扫荡券 ×5",
+      "price": 1200,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 5
+    },
+    {
+      "id": "extra_escort_slot",
+      "name": "永久僚舰位 ×1",
+      "price": 2500,
+      "currency": "starCoin",
+      "type": "permanent",
+      "amount": 1
+    },
+    {
+      "id": "repair_discount",
+      "name": "修理折扣券",
+      "price": 800,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 1
+    }
+  ],
+  "redeemCodes": [
+    {
+      "code": "VIP666",
+      "label": "星际新兵礼包",
+      "type": "once",
+      "rewards": { "starCoin": 30000, "alloy": 500, "skinShard": 20, "sweepTicket": 3 }
+    },
+    {
+      "code": "VIP888",
+      "label": "精英指挥官礼包",
+      "type": "once",
+      "rewards": { "starCoin": 88000, "alloy": 2000, "crystal": 30, "skinShard": 50, "sweepTicket": 5 }
+    },
+    {
+      "code": "VIP999",
+      "label": "银河统帅礼包",
+      "type": "once",
+      "rewards": { "starCoin": 199000, "alloy": 5000, "crystal": 80, "skinShard": 100 }
+    },
+    {
+      "code": "SVIP666",
+      "label": "至尊战略礼包",
+      "type": "once",
+      "rewards": { "starCoin": 666000, "alloy": 20000, "crystal": 200, "skinShard": 300 }
+    },
+    {
+      "code": "DAILY888",
+      "label": "每日补给",
+      "type": "daily",
+      "rewards": { "starCoin": 5000, "alloy": 200 }
+    }
+  ]
+} as const;
+
 /** 全部配置表（用于一致性校验） */
 export const ALL_CONFIG_DATA = {
   'ships.json': shipsData,
@@ -1497,4 +1807,6 @@ export const ALL_CONFIG_DATA = {
   'difficulty.json': difficultyData,
   'drops.json': dropsData,
   'economy.json': economyData,
+  'modifications.json': modificationsData,
+  'shop.json': shopData,
 } as const;

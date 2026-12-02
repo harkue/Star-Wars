@@ -71,6 +71,12 @@ export interface LeaderboardEntry {
   stars: number;
   /** 是否是当前玩家 */
   isSelf: boolean;
+  /**
+   * 是否是好友
+   * 好友关系来自平台（微信/QQ），服务端据此标注；
+   * 用于「仅看好友」筛选（PRD §11.4）
+   */
+  friendId?: string;
 }
 
 /** 榜单类型 */

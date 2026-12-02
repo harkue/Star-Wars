@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ALL_CONFIG_DATA,
@@ -48,8 +48,9 @@ describe('配置数据与 JSON 源一致', () => {
     expect(economyData).toEqual(readJson('economy.json'));
   });
 
-  it('ALL_CONFIG_DATA 覆盖全部 6 张表', () => {
-    expect(Object.keys(ALL_CONFIG_DATA)).toHaveLength(6);
+  it('ALL_CONFIG_DATA 覆盖 config/ 下的全部配置表', () => {
+    const files = readdirSync(CONFIG_DIR).filter((f) => f.endsWith('.json')).sort();
+    expect(Object.keys(ALL_CONFIG_DATA).sort()).toEqual(files);
     for (const key of Object.keys(ALL_CONFIG_DATA)) {
       expect(ALL_CONFIG_DATA[key as keyof typeof ALL_CONFIG_DATA]).toEqual(
         readJson(key),

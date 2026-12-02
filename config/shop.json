@@ -1,0 +1,190 @@
+{
+  "skins": [
+    {
+      "id": "falcon_classic",
+      "shipId": "falcon",
+      "name": "猎隼 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "初始拥有",
+      "image": "player_falcon_battle_01"
+    },
+    {
+      "id": "falcon_blue_white",
+      "shipId": "falcon",
+      "name": "猎隼 · 蓝白涂装",
+      "rarity": "common",
+      "price": 6000,
+      "currency": "starCoin",
+      "unlockCondition": "星币兑换",
+      "image": "player_falcon_blue_01"
+    },
+    {
+      "id": "falcon_victory",
+      "shipId": "falcon",
+      "name": "猎隼 · 胜利专属",
+      "rarity": "rare",
+      "price": 30,
+      "currency": "skinShard",
+      "unlockCondition": "皮肤碎片 ×30",
+      "image": "player_falcon_victory_01"
+    },
+    {
+      "id": "anvil_classic",
+      "shipId": "anvil",
+      "name": "铁砧 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁铁砧后拥有",
+      "image": "player_anvil_battle_01"
+    },
+    {
+      "id": "anvil_dark_red",
+      "shipId": "anvil",
+      "name": "铁砧 · 暗红涂装",
+      "rarity": "common",
+      "price": 6000,
+      "currency": "starCoin",
+      "unlockCondition": "星币兑换",
+      "image": "player_anvil_dark_01"
+    },
+    {
+      "id": "anvil_victory",
+      "shipId": "anvil",
+      "name": "铁砧 · 胜利专属",
+      "rarity": "rare",
+      "price": 30,
+      "currency": "skinShard",
+      "unlockCondition": "皮肤碎片 ×30",
+      "image": "player_anvil_victory_01"
+    },
+    {
+      "id": "swift_classic",
+      "shipId": "swift",
+      "name": "蜂鸟 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁蜂鸟后拥有",
+      "image": "player_swift_battle_01"
+    },
+    {
+      "id": "thor_classic",
+      "shipId": "thor",
+      "name": "雷霆 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁雷霆后拥有",
+      "image": "player_thor_battle_01"
+    },
+    {
+      "id": "shade_classic",
+      "shipId": "shade",
+      "name": "幽影 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁幽影后拥有",
+      "image": "player_shade_battle_01"
+    },
+    {
+      "id": "titan_classic",
+      "shipId": "titan",
+      "name": "泰坦 · 经典涂装",
+      "rarity": "common",
+      "price": 0,
+      "currency": "free",
+      "unlockCondition": "解锁泰坦后拥有",
+      "image": "player_titan_battle_01"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "theme_pack_solar",
+      "name": "太阳系主题包",
+      "description": "1 套涂装 + 僚舰涂装 + 引擎焰 + 专属击中特效",
+      "rarity": "rare",
+      "price": 3800,
+      "currency": "starCoin",
+      "contents": ["skin_falcon_blue_white", "engine_solar", "hit_fx_solar"]
+    },
+    {
+      "id": "theme_pack_galaxy",
+      "name": "银河系主题包",
+      "description": "1 套涂装 + 僚舰涂装 + 引擎焰 + 专属击中特效",
+      "rarity": "epic",
+      "price": 8800,
+      "currency": "starCoin",
+      "contents": ["skin_falcon_victory", "engine_galaxy", "hit_fx_galaxy"]
+    }
+  ],
+  "convenience": [
+    {
+      "id": "sweep_ticket_1",
+      "name": "扫荡券 ×1",
+      "price": 300,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 1
+    },
+    {
+      "id": "sweep_ticket_5",
+      "name": "扫荡券 ×5",
+      "price": 1200,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 5
+    },
+    {
+      "id": "extra_escort_slot",
+      "name": "永久僚舰位 ×1",
+      "price": 2500,
+      "currency": "starCoin",
+      "type": "permanent",
+      "amount": 1
+    },
+    {
+      "id": "repair_discount",
+      "name": "修理折扣券",
+      "price": 800,
+      "currency": "starCoin",
+      "type": "consumable",
+      "amount": 1
+    }
+  ],
+  "redeemCodes": [
+    {
+      "code": "VIP666",
+      "label": "星际新兵礼包",
+      "type": "once",
+      "rewards": { "starCoin": 30000, "alloy": 500, "skinShard": 20, "sweepTicket": 3 }
+    },
+    {
+      "code": "VIP888",
+      "label": "精英指挥官礼包",
+      "type": "once",
+      "rewards": { "starCoin": 88000, "alloy": 2000, "crystal": 30, "skinShard": 50, "sweepTicket": 5 }
+    },
+    {
+      "code": "VIP999",
+      "label": "银河统帅礼包",
+      "type": "once",
+      "rewards": { "starCoin": 199000, "alloy": 5000, "crystal": 80, "skinShard": 100 }
+    },
+    {
+      "code": "SVIP666",
+      "label": "至尊战略礼包",
+      "type": "once",
+      "rewards": { "starCoin": 666000, "alloy": 20000, "crystal": 200, "skinShard": 300 }
+    },
+    {
+      "code": "DAILY888",
+      "label": "每日补给",
+      "type": "daily",
+      "rewards": { "starCoin": 5000, "alloy": 200 }
+    }
+  ]
+}

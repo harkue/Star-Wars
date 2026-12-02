@@ -7,6 +7,8 @@
  * - 逻辑与表现分离：本模块不引用任何引擎 API
  * - 碰撞用圆检测，判定框比视觉尺寸小（宽容判定）
  */
+import { computeLoadoutStats } from '../ship/loadout.ts';
+import type { Loadout, LoadoutStats } from '../ship/loadout.ts';
 import {
   ENEMY_EXIT_Y,
   ENEMY_SPAWN_Y,
@@ -27,6 +29,7 @@ import type {
   TargetUnit,
 } from './entities.ts';
 import { createPlayerStats } from './entities.ts';
+import type { Escort } from './entities.ts';
 import {
   PLAYER_AREA,
   Rng,
@@ -84,6 +87,8 @@ export interface BattleOutcome {
 /** 战斗世界配置 */
 export interface BattleWorldOptions {
   ship: ShipConfig;
+  /** 出战编队（改装与升级后的实际属性，PRD §3.3 / §3.4） */
+  loadout?: Loadout;
   stage: StageConfig;
   enemyConfigs: Map<string, EnemyConfig>;
   /** Boss 配置表 */
@@ -113,6 +118,8 @@ export class BattleWorld {
   readonly playerBullets = new ActiveList<PlayerBullet>();
   readonly enemyBullets = new ActiveList<EnemyBullet>();
   readonly pickups = new ActiveList<Pickup>();
+  /** 僚舰（PRD §3.4） */
+  readonly escorts: Escort[] = [];
 
   /** 目标单位（护送/防守） */
   targetUnit: TargetUnit | null;
@@ -167,6 +174,8 @@ export class BattleWorld {
   private corridorInterval = 0.55;
   private corridorLaneCount = 5;
 
+  /** 改装与升级后的实际战斗属性 */
+  readonly stats: LoadoutStats;
   /** 撤离关风压推力 */
   private windPush = 0;
   /** 撤离关：击破精英回补的时间（秒） */
@@ -198,6 +207,11 @@ export class BattleWorld {
     this.timeRemaining = opts.timeLimit;
 
     const ship = opts.ship;
+    // 改装与升级后的实际属性（PRD §3.3 / §3.4）
+    this.stats = computeLoadoutStats(
+      ship,
+      opts.loadout ?? { shipId: ship.id, level: 1, modules: [], escorts: [] },
+    );
     this.player = {
       kind: 'player',
       alive: true,
@@ -205,15 +219,15 @@ export class BattleWorld {
       y: PLAYER_AREA.y + PLAYER_AREA.h * PLAYER_START_RATIO,
       vx: 0,
       vy: 0,
-      hp: ship.armor,
-      maxHp: ship.armor,
-      shield: ship.shield,
-      maxShield: ship.shield,
-      armor: ship.armor,
-      speed: ship.speed,
+      hp: this.stats.armor,
+      maxHp: this.stats.armor,
+      shield: this.stats.shield,
+      maxShield: this.stats.shield,
+      armor: this.stats.armor,
+      speed: this.stats.speed,
       radius: ship.radius,
       fireTimer: 0,
-      fireInterval: ship.mainGun.interval,
+      fireInterval: 1 / this.stats.gunRate,
       skillCooldown: 0,
       skillDuration: 0,
       skillActive: false,
@@ -227,6 +241,7 @@ export class BattleWorld {
 
     this.targetUnit = opts.targetUnit ?? null;
     this.traverseStartY = this.player.y;
+    this.setupEscorts(opts.loadout);
 
     // 弹幕走廊参数（推进类关卡，PRD §5.4.4 / §5.4.5）
     const corridorInterval = Number(
@@ -300,6 +315,7 @@ export class BattleWorld {
     this.updatePlayerBullets(dt);
     this.updateEnemyBullets(dt);
     this.updatePickups(dt);
+    this.updateEscorts(dt);
     if (this.targetUnit) this.updateTargetUnit(dt);
 
     this.checkCollisions(dt);
@@ -432,7 +448,7 @@ export class BattleWorld {
       p.noDamageTimer <= 0 &&
       p.noDamageTimer > -ship.shieldRegenDelay
     ) {
-      p.shield = Math.min(p.maxShield, p.shield + ship.shieldRegen * dt);
+      p.shield = Math.min(p.maxShield, p.shield + this.stats.shieldRegen * dt);
     }
 
     // 能量回复
@@ -490,8 +506,10 @@ export class BattleWorld {
     const p = this.player;
     const gun = this.opts.ship.mainGun;
     const muzzleY = p.y - p.radius;
+    const pellets = this.stats.gunPellets;
+    const damage = this.stats.gunDamage;
 
-    for (let i = 0; i < gun.pellets; i++) {
+    for (let i = 0; i < pellets; i++) {
       const offsetX = (i - (gun.pellets - 1) / 2) * 14;
       const bullet: PlayerBullet = {
         kind: 'playerBullet',
@@ -501,7 +519,7 @@ export class BattleWorld {
         vx: 0,
         vy: -gun.bulletSpeed,
         radius: 6,
-        damage: gun.damage,
+        damage,
         pierce: gun.pierce,
         hitIds: new Set(),
         splashRadius: gun.splashRadius,
@@ -521,7 +539,7 @@ export class BattleWorld {
     if (p.skillCooldown > 0 || !p.alive) return false;
     const skill = this.opts.ship.skill;
 
-    p.skillCooldown = skill.cooldown;
+    p.skillCooldown = this.stats.skillCooldown;
     p.skillDuration = skill.duration;
     p.skillActive = skill.duration > 0;
     p.stats.skillUses += 1;
@@ -1035,6 +1053,113 @@ export class BattleWorld {
     damage: number,
   ): void {
     this.enemyBullets.add(this.makeBossBullet(e, angle, speed, damage));
+  }
+
+  /**
+   * 创建僚舰（PRD §3.4）
+   * 僚舰继承主舰 40% 火力、无装甲，最多 2 艘。
+   */
+  private setupEscorts(loadout: Loadout | undefined): void {
+    this.escorts.length = 0;
+    if (!loadout) return;
+    const gun = this.opts.ship.mainGun;
+    // 僚舰火力 = 主舰 40%
+    const damage = this.stats.gunDamage * 0.4;
+    const bulletSpeed = gun.bulletSpeed * 0.8;
+
+    const offsets: [number, number][] = [
+      [-120, 40],
+      [120, 40],
+    ];
+
+    loadout.escorts.slice(0, 2).forEach((shipId, i) => {
+      const off = offsets[i] ?? offsets[0]!;
+      this.escorts.push({
+        kind: 'escort',
+        alive: true,
+        shipId,
+        x: this.player.x + off[0],
+        y: this.player.y + off[1],
+        offsetX: off[0],
+        offsetY: off[1],
+        radius: 12,
+        fireTimer: 0.8,
+        fireInterval: 1.2,
+        damage,
+        bulletSpeed,
+        homing: true,
+      });
+    });
+  }
+
+  /**
+   * 更新僚舰：跟随主舰 + 自动攻击
+   * 僚舰无装甲，不会被击毁（PRD §3.4）
+   */
+  private updateEscorts(dt: number): void {
+    const p = this.player;
+    for (const esc of this.escorts) {
+      if (!esc.alive) continue;
+
+      // 跟随：平滑移动到目标偏移位
+      const targetX = p.x + esc.offsetX;
+      const targetY = p.y + esc.offsetY;
+      const dx = targetX - esc.x;
+      const dy = targetY - esc.y;
+      const moveSpeed = 520;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1) {
+        const step = Math.min(dist, moveSpeed * dt);
+        esc.x += (dx / dist) * step;
+        esc.y += (dy / dist) * step;
+      }
+
+      // 自动攻击：锁定最近的敌人发射追踪弹
+      esc.fireTimer -= dt;
+      if (esc.fireTimer <= 0) {
+        let target: Enemy | null = null;
+        let best = Infinity;
+        this.enemies.forEach((e) => {
+          if (!e.alive) return;
+          const d = Math.hypot(e.x - esc.x, e.y - esc.y);
+          if (d < best) {
+            best = d;
+            target = e;
+          }
+        });
+        if (target) {
+          this.fireEscortMissile(esc, target);
+          esc.fireTimer = esc.fireInterval;
+        } else {
+          esc.fireTimer = 0.3;
+        }
+      }
+    }
+  }
+
+  /** 僚舰发射追踪弹 */
+  private fireEscortMissile(esc: Escort, target: Enemy): void {
+    const speed = esc.bulletSpeed;
+    const angle = Math.atan2(target.y - esc.y, target.x - esc.x);
+    const bullet: PlayerBullet = {
+      kind: 'playerBullet',
+      alive: true,
+      x: esc.x,
+      y: esc.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      radius: 7,
+      damage: esc.damage,
+      pierce: 1,
+      hitIds: new Set(),
+      splashRadius: 0,
+      splashFactor: 0,
+      homingTarget: target.id,
+      homingTurn: 240,
+      life: 3,
+    };
+    this.playerBullets.add(bullet);
+    this.events.push({ type: 'shoot', x: esc.x, y: esc.y });
   }
 
   private applySpecialBehavior(

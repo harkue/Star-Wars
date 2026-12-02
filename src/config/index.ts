@@ -30,6 +30,8 @@ import {
   difficultyData,
   dropsData,
   economyData,
+  modificationsData,
+  shopData,
 } from './data.ts';
 
 interface ShipsFile {
@@ -71,6 +73,17 @@ interface EconomyFile {
   repeatRewards: { stageId: string; starCoin: number; alloy: number; crystal: number }[];
   currencies: Record<string, string>;
 }
+interface ShopFile {
+  skins: unknown[];
+  bundles: unknown[];
+  convenience: unknown[];
+  redeemCodes: unknown[];
+}
+interface ModificationsFile {
+  slotsPerShip: number;
+  modules: unknown[];
+  upgradeTree: { maxLevel: number; levels: unknown[] };
+}
 
 /** 配置加载结果 */
 export interface GameConfig {
@@ -94,6 +107,21 @@ export interface GameConfig {
   >;
   repeatRewards: Map<string, { starCoin: number; alloy: number; crystal: number }>;
   currencies: Record<string, string>;
+  /** 改装与升级配置 */
+  modifications: ModificationsFile;
+  /** 商店与兑换码配置 */
+  shop: ShopFile;
+}
+interface ShopFile {
+  skins: unknown[];
+  bundles: unknown[];
+  convenience: unknown[];
+  redeemCodes: unknown[];
+}
+interface ModificationsFile {
+  slotsPerShip: number;
+  modules: unknown[];
+  upgradeTree: { maxLevel: number; levels: unknown[] };
 }
 
 /** 配置校验错误 */
@@ -181,6 +209,8 @@ export function loadConfig(): GameConfig {
   const difficultyFile = difficultyData as unknown as DifficultyFile;
   const dropsFile = dropsData as unknown as DropsFile;
   const economyFile = economyData as unknown as EconomyFile;
+  const modificationsFile = modificationsData as unknown as ModificationsFile;
+  const shopFile = shopData as unknown as ShopFile;
 
   const config: GameConfig = {
     ships: new Map(shipsFile.ships.map((s) => [s.id, s])),
@@ -202,6 +232,8 @@ export function loadConfig(): GameConfig {
     ),
     repeatRewards: new Map(economyFile.repeatRewards.map((r) => [r.stageId, r])),
     currencies: economyFile.currencies,
+    modifications: modificationsFile,
+    shop: shopFile,
   };
 
   validate(config);

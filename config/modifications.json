@@ -1,0 +1,116 @@
+{
+  "slotsPerShip": 4,
+  "modules": [
+    {
+      "id": "missile_bay",
+      "name": "导弹巢",
+      "icon": "icon_ammo_common_01",
+      "description": "增加 1 发追踪导弹，可自动锁定并攻击敌人",
+      "rarity": "common",
+      "price": 8000,
+      "effect": {
+        "missileCount": 1,
+        "missileDamage": 12,
+        "missileInterval": 1.6
+      }
+    },
+    {
+      "id": "shield_gen",
+      "name": "护盾发生器",
+      "icon": "icon_shield_common_01",
+      "description": "护盾上限 +30，受击时额外吸收一次伤害",
+      "rarity": "common",
+      "price": 6000,
+      "effect": {
+        "shieldBonus": 30,
+        "shieldRegen": 2
+      }
+    },
+    {
+      "id": "thruster",
+      "name": "推进器",
+      "icon": "icon_skill_common_01",
+      "description": "移速 +12%，转向更灵敏",
+      "rarity": "common",
+      "price": 7000,
+      "effect": {
+        "speedRatio": 0.12,
+        "turnBonus": 2
+      }
+    },
+    {
+      "id": "aim_assist",
+      "name": "瞄准辅助",
+      "icon": "icon_objective_common_01",
+      "description": "主炮获得 ±15° 目标方向偏移，降低对位精度要求",
+      "rarity": "rare",
+      "price": 12000,
+      "effect": {
+        "aimAssistDegrees": 15
+      }
+    },
+    {
+      "id": "drill",
+      "name": "钻头",
+      "icon": "icon_alloy_common_01",
+      "description": "撞击敌人造成 40 伤害，冲撞后短暂无敌",
+      "rarity": "rare",
+      "price": 10000,
+      "effect": {
+        "ramDamage": 40,
+        "ramInvincible": 0.6
+      }
+    },
+    {
+      "id": "heavy_barrel",
+      "name": "重型炮管",
+      "icon": "icon_crystal_common_01",
+      "description": "主炮伤害 +25%，射速 -10%",
+      "rarity": "rare",
+      "price": 14000,
+      "effect": {
+        "mainGunDamageRatio": 0.25,
+        "mainGunIntervalRatio": 0.1
+      }
+    },
+    {
+      "id": "rapid_coil",
+      "name": "速射线圈",
+      "icon": "icon_hp_common_01",
+      "description": "主炮射速 +20%，单发伤害 -8%",
+      "rarity": "rare",
+      "price": 14000,
+      "effect": {
+        "mainGunIntervalRatio": -0.2,
+        "mainGunDamageRatio": -0.08
+      }
+    },
+    {
+      "id": "reactor",
+      "name": "反应堆",
+      "icon": "icon_crystal_common_01",
+      "description": "能量上限 +40，能量回复翻倍",
+      "rarity": "epic",
+      "price": 20000,
+      "effect": {
+        "energyBonus": 40,
+        "energyRegenRatio": 1.0
+      }
+    }
+  ],
+  "upgradeTree": {
+    "maxLevel": 10,
+    "levels": [
+      { "level": 1, "alloyCost": 0, "starCoinCost": 0, "armorBonus": 0, "shieldBonus": 0, "damageRatio": 0, "skillCooldownRatio": 0 },
+      { "level": 2, "alloyCost": 120, "starCoinCost": 500, "armorBonus": 12, "shieldBonus": 6, "damageRatio": 0.04, "skillCooldownRatio": 0 },
+      { "level": 3, "alloyCost": 260, "starCoinCost": 900, "armorBonus": 12, "shieldBonus": 8, "damageRatio": 0.04, "skillCooldownRatio": 0.03 },
+      { "level": 4, "alloyCost": 480, "starCoinCost": 1500, "armorBonus": 16, "shieldBonus": 10, "damageRatio": 0.05, "skillCooldownRatio": 0 },
+      { "level": 5, "alloyCost": 780, "starCoinCost": 2400, "armorBonus": 18, "shieldBonus": 12, "damageRatio": 0.05, "skillCooldownRatio": 0.03 },
+      { "level": 6, "alloyCost": 1200, "starCoinCost": 3600, "armorBonus": 22, "shieldBonus": 14, "damageRatio": 0.06, "skillCooldownRatio": 0 },
+      { "level": 7, "alloyCost": 1750, "starCoinCost": 5200, "armorBonus": 24, "shieldBonus": 16, "damageRatio": 0.06, "skillCooldownRatio": 0.02 },
+      { "level": 8, "alloyCost": 2400, "starCoinCost": 7200, "armorBonus": 28, "shieldBonus": 18, "damageRatio": 0.07, "skillCooldownRatio": 0 },
+      { "level": 9, "alloyCost": 3200, "starCoinCost": 9800, "armorBonus": 30, "shieldBonus": 20, "damageRatio": 0.07, "skillCooldownRatio": 0.02 },
+      { "level": 10, "alloyCost": 4200, "starCoinCost": 13000, "armorBonus": 40, "shieldBonus": 26, "damageRatio": 0.1, "skillCooldownRatio": 0 }
+    ]
+  }
+}

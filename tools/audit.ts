@@ -197,11 +197,11 @@ const features: Feature[] = [
   { name: 'Boss 专属机制与阶段弹幕', version: 'MVP', status: 'done', note: '5 个 Boss 各自机制 + 阶段调优' },
   { name: '新手引导接入流程', version: 'V1.0', status: 'done', note: 'src/ui/app-flow.ts 驱动' },
   { name: '签到与每日挑战界面', version: 'V1.5', status: 'done', note: 'assets/scripts/ui/SignInView.ts' },
-  { name: '僚舰编队', version: 'V0.5', status: 'todo', note: 'PRD §6.8 明确 MVP 不做' },
-  { name: '改装槽 / 舰船升级树', version: 'V0.5', status: 'todo', note: 'PRD §6.8 明确 MVP 不做' },
-  { name: '商店与皮肤', version: 'V1.0', status: 'todo', note: '商业化' },
-  { name: '兑换码界面', version: 'V1.0', status: 'todo', note: '后端已实现' },
-  { name: '排行榜界面', version: 'V1.0', status: 'todo', note: '后端已实现' },
+  { name: '僚舰编队', version: 'V0.5', status: 'done', note: '跟随 + 自动攻击，主舰 40% 火力' },
+  { name: '改装槽 / 舰船升级树', version: 'V0.5', status: 'done', note: '4 槽位 × 8 改装件 + 10 级升级树' },
+  { name: '商店与皮肤', version: 'V1.0', status: 'done', note: '皮肤/主题包/便利道具，星币+碎片双通道' },
+  { name: '兑换码', version: 'V1.0', status: 'done', note: '5 档位 + 一次性/每日限制' },
+  { name: '排行榜', version: 'V1.0', status: 'done', note: '5 榜单 + 防刷分 + 展示裁剪' },
   { name: '扫荡功能', version: 'V1.0', status: 'done', note: 'src/core/stage/sweep.ts' },
 ];
 

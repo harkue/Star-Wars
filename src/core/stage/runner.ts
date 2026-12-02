@@ -13,6 +13,8 @@ import type { BattleInput, BattleOutcome } from '../battle/world.ts';
 import type { TargetUnit } from '../battle/entities.ts';
 import { SCREEN } from '../types.ts';
 import type { ShipId, StageConfig } from '../types.ts';
+import { createDefaultLoadout } from '../ship/loadout.ts';
+import type { Loadout } from '../ship/loadout.ts';
 import { calculateStageScore, evaluateStars } from '../score/index.ts';
 import type { ScoreBreakdown, StarResult } from '../score/index.ts';
 
@@ -56,13 +58,22 @@ export class StageRunner {
   private briefingTimer = BRIEFING_DURATION;
   private result: StageResult | null = null;
 
-  constructor(stageId: string, shipId: ShipId, rngSeed?: number) {
+  /** 出战编队（改装 / 升级 / 僚舰） */
+  readonly loadout: Loadout;
+
+  constructor(
+    stageId: string,
+    shipId: ShipId,
+    rngSeed?: number,
+    loadout?: Loadout,
+  ) {
     const config = loadConfig();
     const stage = config.stages.get(stageId);
     if (!stage) throw new Error(`关卡不存在: ${stageId}`);
     this.stage = stage;
     this.shipId = shipId;
     this.rngSeed = rngSeed;
+    this.loadout = loadout ?? { ...createDefaultLoadout(shipId), shipId };
   }
 
   private readonly rngSeed?: number;
@@ -149,6 +160,7 @@ export class StageRunner {
 
     this.world = new BattleWorld({
       ship,
+      loadout: this.loadout,
       stage: this.stage,
       enemyConfigs: config.enemies,
       bossConfigs: config.bosses,

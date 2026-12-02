@@ -11,3 +11,13 @@ local/
 settings/
 server/data/
 .audio_tmp/
+
+# 构建产物
+dist-web/
+.audio_tmp/
+
+# AI 生成中间产物（可由 tools/process-assets.py 重新生成）
+assets/images/generated/
+
+# 工具项目元数据
+.codebuddy/
