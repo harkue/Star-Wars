@@ -1,0 +1,298 @@
+/**
+ * Cocos 主循环组件
+ * PRD §16.1：Cocos Creator 3.x + TypeScript，逻辑与表现分离。
+ *
+ * 本组件是逻辑层与引擎的唯一交汇点：
+ * - 持有 GameSession（纯 TS 的会话编排）
+ * - update(dt) 推进逻辑层，随后把数据同步到各界面组件
+ *
+ * 挂载方式：在入口场景的根节点上挂载本脚本。
+ */
+import { _decorator, Component, Node, director, game } from 'cc';
+import { GameSession } from '../../../src/ui/app-flow.ts';
+import { SaveManager } from '../../../src/core/save/index.ts';
+import { loadConfig } from '../../../src/config/index.ts';
+import { buildStageSummary } from '../../../src/ui/view-models.ts';
+import { BattleWorld } from '../../../src/core/battle/world.ts';
+import type { BattleInput } from '../../../src/core/battle/world.ts';
+import { BattleView } from '../battle/BattleView.ts';
+import { HudView } from '../ui/HudView.ts';
+import { MainMenuView } from '../ui/MainMenuView.ts';
+import { ShipyardView } from '../ui/ShipyardView.ts';
+import { ResultView } from '../ui/ResultView.ts';
+import { ResultViewPanel } from '../ui/ResultViewPanel.ts';
+import { StageBriefingView } from '../ui/StageBriefingView.ts';
+import { StageMapView } from '../ui/StageMapView.ts';
+import { CollectionView } from '../ui/CollectionView.ts';
+import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
+import { AudioManager } from '../../../src/audio/manager.ts';
+import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
+import { InputController } from '../core/InputController.ts';
+
+const { ccclass, property } = _decorator;
+
+@ccclass('GameApp')
+export class GameApp extends Component {
+  // ── 场景引用（在编辑器中拖拽绑定）──
+  @property(Node) battleRoot: Node | null = null;
+  @property(BattleView) battleView: BattleView | null = null;
+  @property(HudView) hudView: HudView | null = null;
+  @property(MainMenuView) mainMenuView: MainMenuView | null = null;
+  @property(ShipyardView) shipyardView: ShipyardView | null = null;
+  @property(ResultView) resultView: ResultView | null = null;
+  @property(StageBriefingView) briefingView: StageBriefingView | null = null;
+  @property(ResultViewPanel) resultPanel: ResultViewPanel | null = null;
+  @property(StageMapView) stageMapView: StageMapView | null = null;
+  @property(CollectionView) collectionView: CollectionView | null = null;
+  /** 各界面层节点（用于显隐切换） */
+  @property(Node) mainMenuRoot: Node | null = null;
+  @property(Node) stageMapRoot: Node | null = null;
+  @property(Node) briefingRoot: Node | null = null;
+  @property(Node) shipyardRoot: Node | null = null;
+  @property(Node) collectionRoot: Node | null = null;
+
+  // ── 运行时状态 ──
+  private session!: GameSession;
+  private save!: SaveManager;
+  private audio!: AudioManager;
+  private input = new InputController();
+  private accumulator = 0;
+  /** 逻辑固定步长（秒），保证不同帧率下手感一致 */
+  private readonly fixedStep = 1 / 60;
+  /** 单帧最大补步数，避免卡顿后的死亡螺旋 */
+  private readonly maxStepsPerFrame = 5;
+
+  override onLoad(): void {
+    this.save = new SaveManager(this.createStorage());
+    this.audio = new AudioManager(this.save.snapshot.settings);
+    this.audio.attach(new CocosAudioPlayer());
+    this.session = new GameSession(this.save);
+
+    // 界面切换 → 刷新对应视图 + 切 BGM
+    this.session.screens.subscribe((screen, context) => {
+      this.refreshScreen(screen, context.stageId);
+    });
+
+    // 战斗结束 → 刷新结算页
+    this.session.on((e) => {
+      if (e.type === 'stageFinished') {
+        this.resultView?.render(e.result);
+        this.audio.playBgm(bgmForResult(this.regionOf(e.result.stageId)));
+      }
+    });
+  }
+
+  override start(): void {
+    director.addPersistRootNode(this.node);
+    void this.session.initialize();
+  }
+
+  /** 每帧推进 */
+  override update(dt: number): void {
+    // 固定步长累加，保证帧率无关（PRD §16.3）
+    this.accumulator += Math.min(dt, 0.25);
+    let steps = 0;
+    while (this.accumulator >= this.fixedStep && steps < this.maxStepsPerFrame) {
+      this.stepLogic(this.fixedStep);
+      this.accumulator -= this.fixedStep;
+      steps += 1;
+    }
+    if (steps >= this.maxStepsPerFrame) {
+      // 补步超限，丢弃剩余时间避免死亡螺旋
+      this.accumulator = 0;
+    }
+
+    this.syncRender();
+  }
+
+  /** 推进逻辑层 */
+  private stepLogic(dt: number): void {
+    const input = this.input.sample();
+    this.session.update(dt, input);
+  }
+
+  /** 同步到表现层 */
+  private syncRender(): void {
+    const world = this.session.currentRunner?.battleWorld ?? null;
+    this.battleView?.syncBattle(world);
+    if (world) {
+      this.hudView?.updateHud(this.buildHudState(world));
+    }
+  }
+
+  /** 界面切换时刷新对应视图 */
+  private refreshScreen(
+    screen: string,
+    stageId?: string,
+  ): void {
+    // 界面层显隐切换（PRD §8 界面清单）
+    this.battleRoot?.setActive(screen === 'battle');
+    this.mainMenuRoot?.setActive(screen === 'main_menu');
+    this.stageMapRoot?.setActive(screen === 'stage_map');
+    this.briefingRoot?.setActive(screen === 'stage_briefing');
+    this.shipyardRoot?.setActive(screen === 'shipyard');
+    this.collectionRoot?.setActive(screen === 'collection');
+
+    switch (screen) {
+      case 'main_menu':
+        this.mainMenuView?.render(this.session.mainMenu());
+        this.audio.playBgm('menu');
+        break;
+
+      case 'collection': {
+        this.collectionView?.render(this.session.collection());
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'stage_map': {
+        this.renderStageMap();
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'shipyard': {
+        const vm = this.session.shipyard();
+        this.shipyardView?.renderList(vm.ships, vm.selectedShipId);
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'stage_briefing':
+        if (stageId) {
+          this.briefingView?.render(this.session.briefing(stageId));
+        }
+        break;
+
+      case 'battle':
+        if (stageId) {
+          this.audio.playBgm(bgmForStage(stageId));
+        }
+        break;
+
+      case 'result': {
+        const result = this.session.lastResult;
+        if (result) this.resultView?.render(result);
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  /** 渲染关卡选择列表 */
+  private renderStageMap(): void {
+    const config = loadConfig();
+    const summaries = config.stageOrder
+      .map((id) => buildStageSummary(id, this.save.snapshot))
+      .filter((s): s is NonNullable<typeof s> => s !== null);
+    this.stageMapView?.refresh(summaries);
+  }
+
+  /** 构建 HUD 状态 */
+  private buildHudState(world: BattleWorld) {
+    const p = world.player;
+    return {
+      hp: p.hp,
+      maxHp: p.maxHp,
+      shield: p.shield,
+      maxShield: p.maxShield,
+      energy: p.energy,
+      maxEnergy: p.maxEnergy,
+      ammo: p.ammo,
+      skillCooldown: p.skillCooldown,
+      wavesRemaining: 0,
+      wavesTotal: 0,
+      timeRemaining: world.timeRemaining,
+      objectiveProgress: world.traverseProgress,
+      targetHpRatio: world.targetUnit
+        ? world.targetUnit.hp / world.targetUnit.maxHp
+        : null,
+      kills: p.stats.kills,
+      graze: p.stats.graze,
+      score: 0,
+    };
+  }
+
+  /** 关卡所属星域（用于选择结算 BGM） */
+  private regionOf(stageId: string): string {
+    return loadConfig().stages.get(stageId)?.region ?? 'solar';
+  }
+
+  // ── 界面事件（由编辑器中的按钮绑定）──
+
+  /** 进入舰船坞 */
+  onOpenShipyard(): void {
+    this.session.openShipyard();
+  }
+
+  /** 返回主菜单 */
+  onBackToMenu(): void {
+    this.session.backToMenu();
+  }
+
+  /** 选择舰船并确认 */
+  onConfirmShip(shipId: string): void {
+    if (this.session.selectShip(shipId as never)) {
+      this.session.backToMenu();
+    }
+  }
+
+  /** 进入关卡准备页 */
+  onOpenBriefing(stageId: string): void {
+    this.session.openBriefing(stageId);
+  }
+
+  /** 开始战斗 */
+  onStartBattle(stageId: string): void {
+    this.session.startBattle(stageId);
+    this.session.skipBriefing();
+  }
+
+  /** 再来一局 */
+  onRetry(): void {
+    this.session.retry();
+  }
+
+  /** 创建存储适配 */
+  private createStorage() {
+    // 小游戏环境优先用微信存储，App 环境用 localStorage
+    const g = globalThis as unknown as {
+      wx?: {
+        getStorageSync(k: string): string;
+        setStorageSync(k: string, v: string): void;
+      };
+      localStorage?: Storage;
+    };
+    if (g.wx) {
+      const memory = new Map<string, string>();
+      return {
+        read: (k: string) => g.wx!.getStorageSync(k) || memory.get(k) || null,
+        write: (k: string, v: string) => {
+          memory.set(k, v);
+          g.wx!.setStorageSync(k, v);
+        },
+        remove: (k: string) => void memory.delete(k),
+      };
+    }
+    const ls = g.localStorage;
+    if (ls) {
+      return {
+        read: (k: string) => ls.getItem(k),
+        write: (k: string, v: string) => ls.setItem(k, v),
+        remove: (k: string) => ls.removeItem(k),
+      };
+    }
+    const memory = new Map<string, string>();
+    return {
+      read: (k: string) => memory.get(k) ?? null,
+      write: (k: string, v: string) => void memory.set(k, v),
+      remove: (k: string) => void memory.delete(k),
+    };
+  }
+
+  override onDestroy(): void {
+    game.frameRate = 60;
+  }
+}

@@ -1,0 +1,464 @@
+/**
+ * 微信小游戏后端服务（最小实现）
+ * 用法：node server/index.js [--port 3000]
+ *
+ * 提供 src/platform/wechat/ 适配层需要的接口：
+ *   POST /api/session/exchange   wx.login code → 会话 token
+ *   GET  /api/session/profile    token → 用户资料
+ *   POST /api/leaderboard/submit 上报成绩
+ *   GET  /api/leaderboard/fetch  拉取榜单
+ *   POST /api/redeem             兑换码兑换
+ *   GET  /api/health             健康检查
+ *
+ * 设计：
+ * - 零外部依赖（Node 内置 http），npm install 即可跑
+ * - 内存存储为主，文件持久化可选
+ * - 登录默认用「模拟模式」：本地生成 openId，不请求微信服务器。
+ *   配置 WX_APPID + WX_SECRET 后自动切换为真实 code2session。
+ */
+import { createServer } from 'node:http';
+import { randomUUID, createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+// ── 配置 ──────────────────────────────────────────────────
+const args = process.argv.slice(2);
+function arg(name: string, fallback: string): string {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1]! : fallback;
+}
+const PORT = Number(arg('port', process.env.PORT ?? '3000'));
+const WX_APPID = process.env.WX_APPID ?? '';
+const WX_SECRET = process.env.WX_SECRET ?? '';
+/** 数据文件路径（测试用独立文件保证隔离与幂等） */
+const DATA_FILE = resolve(arg('data', join(here, 'data', 'store.json')));
+const DATA_DIR = dirname(DATA_FILE);
+/** 是否真实调用微信 code2session */
+const USE_REAL_WX = WX_APPID !== '' && WX_SECRET !== '';
+
+// ── 存储 ──────────────────────────────────────────────────
+interface UserRecord {
+  openId: string;
+  token: string;
+  displayName: string;
+  avatarUrl?: string;
+  createdAt: number;
+}
+
+interface ScoreRecord {
+  userId: string;
+  displayName: string;
+  stageId: string;
+  score: number;
+  stars: number;
+  elapsed: number;
+  kills: number;
+  graze: number;
+  shipId: string;
+  updatedAt: number;
+}
+
+interface Store {
+  users: Record<string, UserRecord>; // token → user
+  byOpenId: Record<string, string>; // openId → token
+  scores: ScoreRecord[]; // 全部成绩（按用户取最高）
+  redeemed: Record<string, { code: string; userId: string; at: number }>;
+}
+
+function loadStore(): Store {
+  if (existsSync(DATA_FILE)) {
+    try {
+      return JSON.parse(readFileSync(DATA_FILE, 'utf8')) as Store;
+    } catch {
+      // 损坏则重建
+    }
+  }
+  return { users: {}, byOpenId: {}, scores: [], redeemed: {} };
+}
+
+const store = loadStore();
+
+/**
+ * 持久化到磁盘
+ *
+ * 写入失败**不应导致服务崩溃**——磁盘满、权限受限、只读文件系统
+ * 在生产环境同样会发生。失败时只记录日志，内存数据继续可用。
+ */
+function saveStore(): void {
+  try {
+    if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), 'utf8');
+  } catch (err) {
+    console.warn('[store] 持久化失败（内存数据仍有效）:', String(err));
+  }
+}
+
+// ── 兑换码（PRD §13.2）────────────────────────────────────
+/**
+ * 兑换码档位（PRD §13.3）
+ * 实际发放需运营后台生成，这里内置测试用码。
+ */
+const REDEEM_CODES: Record<string, { rewards: Record<string, number>; label: string }> = {
+  VIP666: {
+    label: 'VIP 礼包',
+    rewards: { starCoin: 30000, alloy: 5000, crystal: 100, skinShard: 50 },
+  },
+  VIP888: {
+    label: '高级礼包',
+    rewards: { starCoin: 88000, alloy: 15000, crystal: 260, skinShard: 120 },
+  },
+  VIP999: {
+    label: '至尊礼包',
+    rewards: { starCoin: 199000, alloy: 35000, crystal: 600, skinShard: 300 },
+  },
+  SVIP666: {
+    label: '终极礼包',
+    rewards: { starCoin: 666000, alloy: 120000, crystal: 2000, skinShard: 1000 },
+  },
+  DAILY888: {
+    label: '每日签到码',
+    rewards: { starCoin: 888, alloy: 120 },
+  },
+};
+
+// ── 工具 ──────────────────────────────────────────────────
+function json(res: import('node:http').ServerResponse, code: number, body: unknown): void {
+  const payload = JSON.stringify(body);
+  res.writeHead(code, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  });
+  res.end(payload);
+}
+
+async function readBody(req: import('node:http').IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const c of req) chunks.push(c as Buffer);
+  if (chunks.length === 0) return {};
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function authUser(req: import('node:http').IncomingMessage): UserRecord | null {
+  const header = req.headers.authorization ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  return store.users[token] ?? null;
+}
+
+/** 微信 code2session（真实模式） */
+async function wxCode2Session(code: string): Promise<{ openid: string } | null> {
+  const url = `https://api.weixin.qq.com/sns/jscode2session?appid=${WX_APPID}&secret=${WX_SECRET}&js_code=${encodeURIComponent(code)}&grant_type=authorization_code`;
+  try {
+    const resp = await fetch(url);
+    const data = (await resp.json()) as { openid?: string; errcode?: number; errmsg?: string };
+    if (data.openid) return { openid: data.openid };
+    console.warn('[wx] code2session 失败:', data.errcode, data.errmsg);
+    return null;
+  } catch (err) {
+    console.warn('[wx] code2session 请求异常:', String(err));
+    return null;
+  }
+}
+
+// ── 路由 ──────────────────────────────────────────────────
+
+async function handleExchange(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): Promise<void> {
+  const body = (await readBody(req)) as { code?: string };
+  if (!body.code) {
+    json(res, 400, { ok: false, error: '缺少 code' });
+    return;
+  }
+
+  let openId: string;
+  if (USE_REAL_WX) {
+    const session = await wxCode2Session(body.code);
+    if (!session) {
+      json(res, 401, { ok: false, error: 'code2session 失败' });
+      return;
+    }
+    openId = session.openid;
+  } else {
+    // 模拟模式：由 code 稳定派生 openId，保证同一 code 得到同一账号
+    openId = 'mock_' + createHash('sha1').update(body.code).digest('hex').slice(0, 16);
+  }
+
+  let token = store.byOpenId[openId];
+  if (!token) {
+    token = randomUUID();
+    store.byOpenId[openId] = token;
+    store.users[token] = {
+      openId,
+      token,
+      displayName: `指挥官${openId.slice(-4).toUpperCase()}`,
+      createdAt: Date.now(),
+    };
+    saveStore();
+  }
+
+  json(res, 200, { ok: true, token, openId });
+}
+
+function handleProfile(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): void {
+  const user = authUser(req);
+  if (!user) {
+    json(res, 401, { ok: false, error: '未登录' });
+    return;
+  }
+  json(res, 200, {
+    ok: true,
+    userId: user.openId,
+    displayName: user.displayName,
+    avatarUrl: user.avatarUrl,
+  });
+}
+
+async function handleSubmit(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): Promise<void> {
+  const user = authUser(req);
+  if (!user) {
+    json(res, 401, { ok: false, error: '未登录' });
+    return;
+  }
+  const body = (await readBody(req)) as {
+    stageId?: string;
+    score?: number;
+    stars?: number;
+    elapsed?: number;
+    kills?: number;
+    graze?: number;
+    shipId?: string;
+  };
+
+  if (!body.stageId || typeof body.score !== 'number') {
+    json(res, 400, { ok: false, error: '缺少 stageId 或 score' });
+    return;
+  }
+
+  // 异常分数拦截（PRD §15 上线质量门槛：准确率 ≥ 95%）
+  const score = body.score;
+  if (!Number.isFinite(score) || score < 0 || score > 5_000_000) {
+    json(res, 400, { ok: false, error: '分数非法' });
+    return;
+  }
+  if (body.elapsed !== undefined && (body.elapsed <= 0 || body.elapsed > 3600)) {
+    json(res, 400, { ok: false, error: '用时非法' });
+    return;
+  }
+  if (body.stars !== undefined && (body.stars < 0 || body.stars > 3)) {
+    json(res, 400, { ok: false, error: '星级非法' });
+    return;
+  }
+
+  const record: ScoreRecord = {
+    userId: user.openId,
+    displayName: user.displayName,
+    stageId: body.stageId,
+    score: Math.floor(score),
+    stars: body.stars ?? 0,
+    elapsed: body.elapsed ?? 0,
+    kills: body.kills ?? 0,
+    graze: body.graze ?? 0,
+    shipId: body.shipId ?? 'falcon',
+    updatedAt: Date.now(),
+  };
+
+  // 每用户每关只保留最高分（防刷分，PRD §11.4）
+  const idx = store.scores.findIndex(
+    (s) => s.userId === user.openId && s.stageId === body.stageId,
+  );
+  if (idx >= 0) {
+    if (store.scores[idx]!.score >= record.score) {
+      json(res, 200, { ok: true, kept: false });
+      return;
+    }
+    store.scores[idx] = record;
+  } else {
+    store.scores.push(record);
+  }
+  saveStore();
+
+  json(res, 200, { ok: true, kept: true });
+}
+
+function handleFetch(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): void {
+  const user = authUser(req);
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const type = url.searchParams.get('type') ?? 'progress';
+  const stageId = url.searchParams.get('stageId');
+  const region = url.searchParams.get('region');
+
+  let pool = store.scores.slice();
+
+  // 榜单类型筛选（PRD §11.2）
+  switch (type) {
+    case 'progress':
+      // 进度榜：按已通关关卡数
+      break;
+    case 'total_score':
+      // 累计分：按用户汇总
+      break;
+    case 'high_score':
+      if (stageId) pool = pool.filter((s) => s.stageId === stageId);
+      break;
+    case 'speed_run':
+      pool = pool.filter((s) => s.elapsed > 0);
+      break;
+    case 'region':
+      if (region) {
+        pool = pool.filter((s) => s.stageId.startsWith(region));
+      }
+      break;
+    default:
+      break;
+  }
+
+  // 聚合
+  const byUser = new Map<string, ScoreRecord>();
+  for (const s of pool) {
+    const cur = byUser.get(s.userId);
+    if (!cur) {
+      byUser.set(s.userId, { ...s });
+      continue;
+    }
+    if (type === 'total_score') {
+      byUser.set(s.userId, {
+        ...cur,
+        score: cur.score + s.score,
+        stars: Math.max(cur.stars, s.stars),
+      });
+    } else if (type === 'speed_run') {
+      if (s.elapsed < cur.elapsed) byUser.set(s.userId, { ...s });
+    } else if (type === 'progress') {
+      byUser.set(s.userId, {
+        ...cur,
+        score: cur.score + s.score,
+        stars: Math.max(cur.stars, s.stars),
+      });
+    } else {
+      if (s.score > cur.score) byUser.set(s.userId, { ...s });
+    }
+  }
+
+  const entries = [...byUser.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 100)
+    .map((s, i) => ({
+      rank: i + 1,
+      userId: s.userId,
+      displayName: s.displayName,
+      score: s.score,
+      stars: s.stars,
+      isSelf: user ? s.userId === user.openId : false,
+    }));
+
+  json(res, 200, { ok: true, entries });
+}
+
+async function handleRedeem(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): Promise<void> {
+  const user = authUser(req);
+  if (!user) {
+    json(res, 401, { ok: false, error: '未登录' });
+    return;
+  }
+  const body = (await readBody(req)) as { code?: string };
+
+  const code = (body.code ?? '').trim().toUpperCase();
+  if (!code) {
+    json(res, 400, { ok: false, error: '缺少兑换码' });
+    return;
+  }
+
+  const spec = REDEEM_CODES[code];
+  if (!spec) {
+    json(res, 404, { ok: false, error: '兑换码无效' });
+    return;
+  }
+
+  // 同一码每日只能兑换 1 次（PRD §13.3 DAILY888）
+  const today = new Date().toISOString().slice(0, 10);
+  const used = Object.values(store.redeemed).find(
+    (r) => r.code === code && r.userId === user.openId && new Date(r.at).toISOString().slice(0, 10) === today,
+  );
+  if (used) {
+    json(res, 409, { ok: false, error: '该码今日已兑换' });
+    return;
+  }
+
+  store.redeemed[`${user.openId}:${code}:${Date.now()}`] = {
+    code,
+    userId: user.openId,
+    at: Date.now(),
+  };
+  saveStore();
+
+  json(res, 200, {
+    ok: true,
+    label: spec.label,
+    rewards: spec.rewards,
+  });
+}
+
+// ── 服务器 ────────────────────────────────────────────────
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const path = url.pathname;
+
+  if (req.method === 'OPTIONS') {
+    json(res, 204, {});
+    return;
+  }
+
+  if (path === '/api/health') {
+    json(res, 200, {
+      ok: true,
+      mode: USE_REAL_WX ? 'wechat' : 'mock',
+      users: Object.keys(store.users).length,
+      scores: store.scores.length,
+    });
+    return;
+  }
+
+  if (path === '/api/session/exchange' && req.method === 'POST') {
+    void handleExchange(req, res);
+    return;
+  }
+  if (path === '/api/session/profile' && req.method === 'GET') {
+    handleProfile(req, res);
+    return;
+  }
+  if (path === '/api/leaderboard/submit' && req.method === 'POST') {
+    void handleSubmit(req, res);
+    return;
+  }
+  if (path === '/api/leaderboard/fetch' && req.method === 'GET') {
+    handleFetch(req, res);
+    return;
+  }
+  if (path === '/api/redeem' && req.method === 'POST') {
+    void handleRedeem(req, res);
+    return;
+  }
+
+  json(res, 404, { ok: false, error: '接口不存在' });
+});
+
+server.listen(PORT, () => {
+  console.log(`星际大战后端已启动：http://localhost:${PORT}`);
+  console.log(`  登录模式：${USE_REAL_WX ? '真实微信 code2session' : '模拟（未配置 WX_APPID / WX_SECRET）'}`);
+  console.log(`  数据文件：${DATA_FILE}`);
+  console.log('');
+  console.log('可用接口：');
+  console.log('  POST /api/session/exchange    { code }');
+  console.log('  GET  /api/session/profile     Authorization: Bearer <token>');
+  console.log('  POST /api/leaderboard/submit  Authorization: Bearer <token>');
+  console.log('  GET  /api/leaderboard/fetch?type=total_score');
+  console.log('  POST /api/redeem              { code }');
+  console.log('  GET  /api/health');
+});

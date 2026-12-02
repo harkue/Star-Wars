@@ -1,0 +1,327 @@
+/**
+ * 存档系统
+ * PRD §14 存档与设置；PRD §16.3 存档版本与迁移。
+ *
+ * 设计：
+ * - 存档带 schema_version，升级时走迁移函数，保证老存档不丢
+ * - 与平台解耦：存储由 platform/storage 适配层提供（localStorage / 文件 / 小游戏）
+ */
+
+/** 当前存档结构版本 */
+export const SAVE_SCHEMA_VERSION = 1;
+
+/** 关卡进度记录 */
+export interface StageProgress {
+  /** 最高星级 0–3 */
+  stars: number;
+  /** 最高得分 */
+  bestScore: number;
+  /** 最短通关用时（秒），0 表示未通关 */
+  bestTime: number;
+  /** 是否已通关（首次通关奖励只发一次） */
+  cleared: boolean;
+  /** 扫荡次数（用于掉落衰减，PRD §5.9） */
+  sweepCount: number;
+}
+
+/** 舰船记录 */
+export interface ShipRecord {
+  /** 是否已解锁 */
+  unlocked: boolean;
+  /** 当前装备的涂装 ID */
+  equippedSkin: string;
+  /** 已装备的改装件（最多 4 个槽位） */
+  modules: string[];
+  /** 升级等级 */
+  level: number;
+}
+
+/** 存档主体 */
+export interface SaveData {
+  schema_version: number;
+  /** 关卡进度 */
+  stages: Record<string, StageProgress>;
+  /** 舰船状态 */
+  ships: Record<string, ShipRecord>;
+  /** 当前选择的出战舰型 */
+  selectedShip: string;
+  /** 僚舰编队 */
+  escorts: string[];
+  /** 货币 */
+  currencies: {
+    starCoin: number;
+    alloy: number;
+    crystal: number;
+    skinShard: number;
+    sweepTicket: number;
+  };
+  /** 图鉴收集进度 */
+  collection: {
+    enemies: string[];
+    bosses: string[];
+    skins: string[];
+  };
+  /** 设置项 */
+  settings: SaveSettings;
+  /** 兑换历史（码、奖励、时间戳） */
+  redeemHistory: { code: string; rewards: string; timestamp: number }[];
+  /** 最后更新时间戳 */
+  updatedAt: number;
+}
+
+/** 设置项 */
+export interface SaveSettings {
+  quality: 'high' | 'medium' | 'low';
+  maxFps: 30 | 60;
+  vibration: boolean;
+  musicVolume: number;
+  sfxVolume: number;
+  alarmVolume: number;
+  leftHanded: boolean;
+  aimAssist: number;
+}
+
+/** 存储适配接口 */
+export interface StorageAdapter {
+  read(key: string): string | null;
+  write(key: string, value: string): void;
+  remove(key: string): void;
+}
+
+/** 默认存档 */
+export function createDefaultSave(): SaveData {
+  return {
+    schema_version: SAVE_SCHEMA_VERSION,
+    stages: {},
+    ships: {},
+    selectedShip: 'falcon',
+    escorts: [],
+    currencies: {
+      starCoin: 0,
+      alloy: 0,
+      crystal: 0,
+      skinShard: 0,
+      sweepTicket: 0,
+    },
+    collection: {
+      enemies: [],
+      bosses: [],
+      skins: [],
+    },
+    settings: {
+      quality: 'high',
+      maxFps: 60,
+      vibration: true,
+      musicVolume: 0.7,
+      sfxVolume: 0.9,
+      alarmVolume: 0.8,
+      leftHanded: false,
+      aimAssist: 0,
+    },
+    redeemHistory: [],
+    updatedAt: Date.now(),
+  };
+}
+
+/**
+ * 存档迁移
+ * PRD §16.3：存档带 schema_version，升级时走迁移函数
+ */
+const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
+  // 示例：v0 → v1 补全新增字段
+  0: (data) => ({
+    ...createDefaultSave(),
+    ...data,
+    schema_version: 1,
+    currencies: {
+      ...createDefaultSave().currencies,
+      ...(data.currencies ?? {}),
+    },
+    settings: {
+      ...createDefaultSave().settings,
+      ...(data.settings ?? {}),
+    },
+  }),
+};
+
+/** 执行迁移链 */
+export function migrate(data: SaveData): SaveData {
+  let current = data;
+  let guard = 0;
+  while (current.schema_version < SAVE_SCHEMA_VERSION && guard < 100) {
+    const migration = MIGRATIONS[current.schema_version];
+    if (!migration) break;
+    current = migration(current);
+    guard += 1;
+  }
+  current.schema_version = SAVE_SCHEMA_VERSION;
+  return current;
+}
+
+/** 存档管理器 */
+export class SaveManager {
+  private readonly key: string;
+  private readonly storage: StorageAdapter;
+  private data: SaveData;
+
+  constructor(storage: StorageAdapter, key = 'starwars.save.v1') {
+    this.storage = storage;
+    this.key = key;
+    this.data = this.load();
+  }
+
+  /** 从存储读取并迁移 */
+  private load(): SaveData {
+    const raw = this.storage.read(this.key);
+    if (!raw) return createDefaultSave();
+    try {
+      const parsed = JSON.parse(raw) as SaveData;
+      return migrate(parsed);
+    } catch {
+      // 存档损坏时回退到默认存档，不阻塞游戏启动
+      return createDefaultSave();
+    }
+  }
+
+  /** 立即写盘 */
+  flush(): void {
+    this.data.updatedAt = Date.now();
+    this.storage.write(this.key, JSON.stringify(this.data));
+  }
+
+  /** 只读访问 */
+  get snapshot(): SaveData {
+    return this.data;
+  }
+
+  /** 修改并写盘 */
+  mutate(fn: (data: SaveData) => void): void {
+    fn(this.data);
+    this.flush();
+  }
+
+  /** 获取关卡进度（未通关时返回默认值） */
+  getStage(stageId: string): StageProgress {
+    return (
+      this.data.stages[stageId] ?? {
+        stars: 0,
+        bestScore: 0,
+        bestTime: 0,
+        cleared: false,
+        sweepCount: 0,
+      }
+    );
+  }
+
+  /**
+   * 记录一次通关结果
+   * PRD §6.4 / §11.4：只保留历史最优，防止刷分
+   */
+  recordClear(
+    stageId: string,
+    result: {
+      stars: number;
+      score: number;
+      time: number;
+    },
+  ): { isFirstClear: boolean; newBestScore: boolean; newBestTime: boolean } {
+    const prev = this.getStage(stageId);
+    const isFirstClear = !prev.cleared;
+    const newBestScore = result.score > prev.bestScore;
+    const newBestTime = prev.bestTime === 0 || result.time < prev.bestTime;
+
+    this.mutate((data) => {
+      const cur = data.stages[stageId] ?? {
+        stars: 0,
+        bestScore: 0,
+        bestTime: 0,
+        cleared: false,
+        sweepCount: 0,
+      };
+      data.stages[stageId] = {
+        stars: Math.max(cur.stars, result.stars),
+        bestScore: Math.max(cur.bestScore, result.score),
+        bestTime: newBestTime ? result.time : cur.bestTime,
+        cleared: true,
+        sweepCount: cur.sweepCount,
+      };
+    });
+
+    return { isFirstClear, newBestScore, newBestTime };
+  }
+
+  /** 增加货币 */
+  addCurrency(rewards: Partial<SaveData['currencies']>): void {
+    this.mutate((data) => {
+      for (const [key, amount] of Object.entries(rewards)) {
+        if (amount === undefined) continue;
+        const k = key as keyof SaveData['currencies'];
+        data.currencies[k] += amount;
+      }
+    });
+  }
+
+  /** 解锁舰船 */
+  unlockShip(shipId: string): void {
+    this.mutate((data) => {
+      if (!data.ships[shipId]) {
+        data.ships[shipId] = {
+          unlocked: true,
+          equippedSkin: 'default',
+          modules: [],
+          level: 1,
+        };
+      }
+    });
+  }
+
+  /** 是否已解锁 */
+  isShipUnlocked(shipId: string): boolean {
+    return data_get(this.data, shipId);
+  }
+
+  /** 记录兑换历史 */
+  addRedeemHistory(code: string, rewards: string): void {
+    this.mutate((data) => {
+      data.redeemHistory.unshift({
+        code,
+        rewards,
+        timestamp: Date.now(),
+      });
+      // 仅保留最近 50 条
+      if (data.redeemHistory.length > 50) {
+        data.redeemHistory.length = 50;
+      }
+    });
+  }
+
+  /** 收集图鉴 */
+  collect(type: 'enemies' | 'bosses' | 'skins', id: string): void {
+    this.mutate((data) => {
+      const list = data.collection[type];
+      if (!list.includes(id)) list.push(id);
+    });
+  }
+}
+
+/** 内部：判断舰船是否解锁 */
+function data_get(data: SaveData, shipId: string): boolean {
+  return data.ships[shipId]?.unlocked ?? false;
+}
+
+/** 内存存储适配器（测试与小游戏临时使用） */
+export class MemoryStorage implements StorageAdapter {
+  private readonly map = new Map<string, string>();
+
+  read(key: string): string | null {
+    return this.map.get(key) ?? null;
+  }
+
+  write(key: string, value: string): void {
+    this.map.set(key, value);
+  }
+
+  remove(key: string): void {
+    this.map.delete(key);
+  }
+}

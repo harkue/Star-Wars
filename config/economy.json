@@ -1,0 +1,32 @@
+{
+  "stageFirstClearRewards": [
+    { "stageId": "1-1", "starCoin": 800, "alloy": 120, "crystal": 0, "skinShard": 2 },
+    { "stageId": "1-2", "starCoin": 1267, "alloy": 180, "crystal": 0, "skinShard": 3 },
+    { "stageId": "1-3", "starCoin": 1733, "alloy": 240, "crystal": 0, "skinShard": 3 },
+    { "stageId": "1-4", "starCoin": 2200, "alloy": 300, "crystal": 1, "skinShard": 4 },
+    { "stageId": "1-5", "starCoin": 2667, "alloy": 360, "crystal": 2, "skinShard": 5 },
+    { "stageId": "1-6", "starCoin": 3133, "alloy": 420, "crystal": 2, "skinShard": 5 },
+    { "stageId": "1-7", "starCoin": 3600, "alloy": 480, "crystal": 3, "skinShard": 6 },
+    { "stageId": "1-8", "starCoin": 4067, "alloy": 540, "crystal": 4, "skinShard": 6 },
+    { "stageId": "1-9", "starCoin": 4533, "alloy": 600, "crystal": 5, "skinShard": 7 },
+    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 }
+  ],
+  "repeatRewards": [
+    { "stageId": "1-1", "starCoin": 120, "alloy": 30, "crystal": 0 },
+    { "stageId": "1-2", "starCoin": 180, "alloy": 45, "crystal": 0 },
+    { "stageId": "1-3", "starCoin": 240, "alloy": 60, "crystal": 0 },
+    { "stageId": "1-4", "starCoin": 300, "alloy": 75, "crystal": 0 },
+    { "stageId": "1-5", "starCoin": 400, "alloy": 100, "crystal": 0 },
+    { "stageId": "1-6", "starCoin": 360, "alloy": 90, "crystal": 0 },
+    { "stageId": "1-7", "starCoin": 420, "alloy": 105, "crystal": 0 },
+    { "stageId": "1-8", "starCoin": 480, "alloy": 120, "crystal": 0 },
+    { "stageId": "1-9", "starCoin": 500, "alloy": 125, "crystal": 0 },
+    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 }
+  ],
+  "currencies": {
+    "starCoin": "星币（关卡掉落）",
+    "alloy": "合金材料（升级/改装）",
+    "crystal": "稀有晶体（突破/限定舰）",
+    "skinShard": "皮肤碎片（掉落集齐兑换）"
+  }
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>星际大战 · 试玩版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════ 战斗画面 ══════════ -->
+  <div id="game-stage" class="screen hidden">
+    <canvas id="game"></canvas>
+
+    <!-- 顶部 HUD -->
+    <div id="hud-top">
+      <div id="hp-bar">
+        <div id="hp-fill"></div>
+        <span id="hp">—</span>
+      </div>
+      <div id="timer"></div>
+    </div>
+
+    <!-- 顶部返回 -->
+    <button id="btn-quit" type="button" class="icon-btn" title="返回">‹</button>
+
+    <!-- 底部信息 -->
+    <div id="hud-bottom">
+      <span id="info"></span>
+    </div>
+
+    <!-- 技能按钮 -->
+    <button id="skill" type="button">技能 (空格)</button>
+
+    <!-- 结算覆盖层 -->
+    <div id="result-overlay" class="hidden">
+      <div id="result-panel">
+        <h2 id="result-title">任务完成</h2>
+        <p id="result-reason" class="reason"></p>
+
+        <div id="result-stars">
+          <span class="star">★</span>
+          <span class="star">★</span>
+          <span class="star">★</span>
+        </div>
+        <p id="result-conditions" class="conditions"></p>
+
+        <div class="score-box">
+          <div class="row"><span>击杀得分</span><b id="score-kill">0</b></div>
+          <div class="row"><span>擦弹得分</span><b id="score-graze">0</b></div>
+          <div class="row"><span>连击得分</span><b id="score-combo">0</b></div>
+          <div class="row"><span>时间得分</span><b id="score-time">0</b></div>
+          <div class="row"><span>星级奖励</span><b id="score-star">0</b></div>
+          <div class="row total"><span>总分</span><b id="score-total">0</b></div>
+        </div>
+
+        <div class="stat-row">
+          <span>用时 <b id="stat-time">0s</b></span>
+          <span>击杀 <b id="stat-kill">0</b></span>
+          <span>擦弹 <b id="stat-graze">0</b></span>
+          <span>承伤 <b id="stat-damage">0</b></span>
+        </div>
+
+        <div id="result-reward" class="reward hidden">
+          <span class="reward-title">首通奖励</span>
+          <span>星币 <b id="reward-coin">0</b></span>
+          <span>合金 <b id="reward-alloy">0</b></span>
+          <span>晶体 <b id="reward-crystal">0</b></span>
+        </div>
+
+        <div class="result-buttons">
+          <button id="btn-retry" type="button" class="primary">再来一局</button>
+          <button id="btn-home" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 主菜单 ══════════ -->
+  <div id="main-menu" class="screen panel-screen">
+    <div class="menu-inner">
+      <div class="logo-block">
+        <h1>星际大战</h1>
+        <p class="tagline">STARS · 太阳系征途</p>
+      </div>
+
+      <!-- 玩家信息 -->
+      <div class="profile">
+        <div class="profile-name">
+          <span id="menu-player-name">指挥官</span>
+          <span id="menu-progress" class="muted">0/10</span>
+        </div>
+        <div class="currency-row">
+          <span class="cur"><i class="dot coin"></i><b id="menu-coin">0</b></span>
+          <span class="cur"><i class="dot alloy"></i><b id="menu-alloy">0</b></span>
+          <span class="cur"><i class="dot crystal"></i><b id="menu-crystal">0</b></span>
+          <span class="cur"><i class="dot shard"></i><b id="menu-shard">0</b></span>
+        </div>
+      </div>
+
+      <!-- 主菜单入口 -->
+      <div class="menu-buttons">
+        <button id="btn-play" type="button" class="primary big">闯　关</button>
+        <button id="btn-shipyard" type="button" class="big">舰船坞</button>
+        <button id="btn-collection" type="button" class="big">图　鉴</button>
+      </div>
+
+      <p class="tip">
+        拖拽屏幕移动星舰（主炮垂直向上，需横向对位）· 空格释放技能
+      </p>
+      <div class="foot-row">
+        <button id="btn-reset" type="button" class="link">清空存档</button>
+        <span class="muted small">试玩版 · 复用 src/core 纯逻辑层</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 关卡选择 ══════════ -->
+  <div id="stage-map" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-map-back" type="button" class="icon-btn">‹</button>
+        <h2>选择关卡</h2>
+        <span id="map-region" class="muted">太阳系</span>
+      </div>
+      <div id="stage-list" class="stage-list"></div>
+      <p class="tip small">通关上一关后解锁下一关（PRD §5.5 线性解锁）</p>
+    </div>
+  </div>
+
+  <!-- ══════════ 关卡准备 ══════════ -->
+  <div id="stage-briefing" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-brief-back" type="button" class="icon-btn">‹</button>
+        <h2 id="brief-title">关卡准备</h2>
+        <span id="brief-region" class="muted"></span>
+      </div>
+
+      <!-- 关卡信息 -->
+      <div class="brief-card">
+        <div class="brief-row">
+          <span class="label">目标类型</span>
+          <b id="brief-objective">—</b>
+        </div>
+        <div class="brief-row">
+          <span class="label">目标说明</span>
+          <span id="brief-objective-desc" class="muted">—</span>
+        </div>
+        <div class="brief-row">
+          <span class="label">波次 / 敌人</span>
+          <span id="brief-waves" class="muted">—</span>
+        </div>
+        <div class="brief-row">
+          <span class="label">敌人构成</span>
+          <span id="brief-enemies" class="muted">—</span>
+        </div>
+        <div class="brief-row">
+          <span class="label">星级条件</span>
+          <span id="brief-conditions" class="muted">—</span>
+        </div>
+        <div class="brief-row">
+          <span class="label">历史记录</span>
+          <span id="brief-record" class="muted">尚未通关</span>
+        </div>
+      </div>
+
+      <!-- 选舰 -->
+      <div class="brief-section">
+        <h3>出战舰船</h3>
+        <div id="ship-list" class="ship-list"></div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-start" type="button" class="primary big">开始战斗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ 舰船坞 ══════════ -->
+  <div id="shipyard" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-yard-back" type="button" class="icon-btn">‹</button>
+        <h2>舰船坞</h2>
+        <span id="yard-count" class="muted"></span>
+      </div>
+      <div id="yard-list" class="ship-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 图鉴 ══════════ -->
+  <div id="collection" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-coll-back" type="button" class="icon-btn">‹</button>
+        <h2>图鉴</h2>
+        <span id="coll-count" class="muted"></span>
+      </div>
+      <div id="coll-list" class="coll-list"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

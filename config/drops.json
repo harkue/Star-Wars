@@ -1,0 +1,48 @@
+{
+  "drops": {
+    "normal": [
+      { "chance": 0.08, "item": "energy", "amount": [1, 1] },
+      { "chance": 0.12, "item": "ammo", "amount": [3, 3] },
+      { "chance": 0.3, "item": "star_coin", "amount": [8, 20] }
+    ],
+    "elite": [
+      { "chance": 1.0, "item": "shield_module", "amount": [1, 1] },
+      { "chance": 1.0, "item": "star_coin", "amount": [200, 400] },
+      { "chance": 1.0, "item": "material", "amount": [1, 1] }
+    ],
+    "boss": [
+      { "chance": 1.0, "item": "star_coin", "amount": [3000, 5000] },
+      { "chance": 1.0, "item": "crystal", "amount": [2, 5] },
+      { "chance": 1.0, "item": "shield_module", "amount": [3, 5] },
+      { "chance": 1.0, "item": "blueprint", "amount": [1, 1] }
+    ]
+  },
+  "energyGain": {
+    "normal": 4,
+    "elite": 15,
+    "boss": 60
+  },
+  "energy": {
+    "max": 100,
+    "regenPerSecond": 6,
+    "regenDelay": 2
+  },
+  "ammo": {
+    "initial": 20,
+    "max": 40,
+    "pickupAmount": 3
+  },
+  "skill": {
+    "startReady": true
+  },
+  "targetUnitAttack": {
+    "interval": 0.5,
+    "damage": 20
+  },
+  "sweep": {
+    "freeFullRuns": 3,
+    "decayFactor": 0.6,
+    "minRatio": 0.1,
+    "dailyLimitPerStage": 20
+  }
+}

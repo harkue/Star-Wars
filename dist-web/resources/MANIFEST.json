@@ -1,0 +1,358 @@
+{
+  "total": 57,
+  "totalBytes": 5038252,
+  "bundles": {
+    "main": {
+      "count": 28,
+      "bytes": 2673160
+    },
+    "solar": {
+      "count": 29,
+      "bytes": 2365092
+    }
+  },
+  "assets": [
+    {
+      "file": "backgrounds/bg_asteroid_far_01.jpg",
+      "path": "resources/backgrounds/bg_asteroid_far_01",
+      "size": 74850,
+      "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_asteroid_mid_01.jpg",
+      "path": "resources/backgrounds/bg_asteroid_mid_01",
+      "size": 340231,
+      "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_asteroid_near_01.jpg",
+      "path": "resources/backgrounds/bg_asteroid_near_01",
+      "size": 123153,
+      "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_venus_far_01.jpg",
+      "path": "resources/backgrounds/bg_venus_far_01",
+      "size": 60416,
+      "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_venus_mid_01.jpg",
+      "path": "resources/backgrounds/bg_venus_mid_01",
+      "size": 212758,
+      "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_venus_near_01.jpg",
+      "path": "resources/backgrounds/bg_venus_near_01",
+      "size": 128891,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/boss_seraph_hive_01.png",
+      "path": "resources/ships/boss_seraph_hive_01",
+      "size": 332189,
+      "bundle": "solar"
+    },
+    {
+      "file": "bullets/bullet_enemy_direct_01.png",
+      "path": "resources/bullets/bullet_enemy_direct_01",
+      "size": 76443,
+      "bundle": "solar"
+    },
+    {
+      "file": "bullets/bullet_enemy_spread_01.png",
+      "path": "resources/bullets/bullet_enemy_spread_01",
+      "size": 46292,
+      "bundle": "solar"
+    },
+    {
+      "file": "bullets/bullet_player_laser_01.png",
+      "path": "resources/bullets/bullet_player_laser_01",
+      "size": 35691,
+      "bundle": "main"
+    },
+    {
+      "file": "bullets/bullet_player_missile_01.png",
+      "path": "resources/bullets/bullet_player_missile_01",
+      "size": 22382,
+      "bundle": "solar"
+    },
+    {
+      "file": "effects/effect_engine_trail_01.png",
+      "path": "resources/effects/effect_engine_trail_01",
+      "size": 25424,
+      "bundle": "solar"
+    },
+    {
+      "file": "effects/effect_explode_mid_01.png",
+      "path": "resources/effects/effect_explode_mid_01",
+      "size": 91287,
+      "bundle": "solar"
+    },
+    {
+      "file": "effects/effect_explode_small_01.png",
+      "path": "resources/effects/effect_explode_small_01",
+      "size": 71734,
+      "bundle": "main"
+    },
+    {
+      "file": "effects/effect_hit_spark_01.png",
+      "path": "resources/effects/effect_hit_spark_01",
+      "size": 51162,
+      "bundle": "main"
+    },
+    {
+      "file": "effects/effect_shield_break_01.png",
+      "path": "resources/effects/effect_shield_break_01",
+      "size": 84378,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_bomber_common_01.png",
+      "path": "resources/ships/enemy_bomber_common_01",
+      "size": 49156,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_carrier_core_01.png",
+      "path": "resources/ships/enemy_carrier_core_01",
+      "size": 43049,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_devourer_void_01.png",
+      "path": "resources/ships/enemy_devourer_void_01",
+      "size": 51567,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_elite_core_01.png",
+      "path": "resources/ships/enemy_elite_core_01",
+      "size": 32846,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_interceptor_common_01.png",
+      "path": "resources/ships/enemy_interceptor_common_01",
+      "size": 33207,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/enemy_phantom_core_01.png",
+      "path": "resources/ships/enemy_phantom_core_01",
+      "size": 17612,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_scout_common_01.png",
+      "path": "resources/ships/enemy_scout_common_01",
+      "size": 14181,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/enemy_striker_common_01.png",
+      "path": "resources/ships/enemy_striker_common_01",
+      "size": 31811,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_swarmling_common_01.png",
+      "path": "resources/ships/enemy_swarmling_common_01",
+      "size": 20688,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_turret_common_01.png",
+      "path": "resources/ships/enemy_turret_common_01",
+      "size": 45131,
+      "bundle": "solar"
+    },
+    {
+      "file": "ui/icon_alloy_common_01.png",
+      "path": "resources/ui/icon_alloy_common_01",
+      "size": 74896,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_ammo_common_01.png",
+      "path": "resources/ui/icon_ammo_common_01",
+      "size": 51842,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_1024_01.jpg",
+      "path": "resources/ui/icon_app_1024_01",
+      "size": 170474,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_coin_common_01.png",
+      "path": "resources/ui/icon_coin_common_01",
+      "size": 71830,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_crystal_common_01.png",
+      "path": "resources/ui/icon_crystal_common_01",
+      "size": 50490,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_hp_common_01.png",
+      "path": "resources/ui/icon_hp_common_01",
+      "size": 54592,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_objective_common_01.png",
+      "path": "resources/ui/icon_objective_common_01",
+      "size": 58834,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_shield_common_01.png",
+      "path": "resources/ui/icon_shield_common_01",
+      "size": 62165,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_skill_common_01.png",
+      "path": "resources/ui/icon_skill_common_01",
+      "size": 58162,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_star_common_01.png",
+      "path": "resources/ui/icon_star_common_01",
+      "size": 37925,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_coin_common_01.png",
+      "path": "resources/pickups/pickup_coin_common_01",
+      "size": 23858,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_energy_common_01.png",
+      "path": "resources/pickups/pickup_energy_common_01",
+      "size": 22174,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/player_anvil_battle_01.png",
+      "path": "resources/ships/player_anvil_battle_01",
+      "size": 48448,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/player_anvil_dark_01.png",
+      "path": "resources/ships/player_anvil_dark_01",
+      "size": 47449,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_anvil_hit_01.png",
+      "path": "resources/ships/player_anvil_hit_01",
+      "size": 66799,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_anvil_idle_01.png",
+      "path": "resources/ships/player_anvil_idle_01",
+      "size": 57427,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_anvil_victory_01.png",
+      "path": "resources/ships/player_anvil_victory_01",
+      "size": 61862,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_falcon_battle_01.png",
+      "path": "resources/ships/player_falcon_battle_01",
+      "size": 63720,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/player_falcon_blue_01.png",
+      "path": "resources/ships/player_falcon_blue_01",
+      "size": 43048,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_falcon_hit_01.png",
+      "path": "resources/ships/player_falcon_hit_01",
+      "size": 60103,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_falcon_idle_01.png",
+      "path": "resources/ships/player_falcon_idle_01",
+      "size": 50945,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/player_falcon_victory_01.png",
+      "path": "resources/ships/player_falcon_victory_01",
+      "size": 66905,
+      "bundle": "solar"
+    },
+    {
+      "file": "ui/ui_battle_hud_01.png",
+      "path": "resources/ui/ui_battle_hud_01",
+      "size": 27446,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_button_default_01.png",
+      "path": "resources/ui/ui_button_default_01",
+      "size": 87745,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_hpbar_default_01.png",
+      "path": "resources/ui/ui_hpbar_default_01",
+      "size": 35923,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_logo_main_01.png",
+      "path": "resources/ui/ui_logo_main_01",
+      "size": 252471,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_main_menu_bg_01.jpg",
+      "path": "resources/ui/ui_main_menu_bg_01",
+      "size": 267110,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_panel_default_01.png",
+      "path": "resources/ui/ui_panel_default_01",
+      "size": 133222,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_result_bg_01.jpg",
+      "path": "resources/ui/ui_result_bg_01",
+      "size": 286113,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_shipyard_bg_01.jpg",
+      "path": "resources/ui/ui_shipyard_bg_01",
+      "size": 257916,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/ui_stage_map_bg_01.jpg",
+      "path": "resources/ui/ui_stage_map_bg_01",
+      "size": 269829,
+      "bundle": "main"
+    }
+  ]
+}

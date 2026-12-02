@@ -1,0 +1,321 @@
+/**
+ * 后端接口测试
+ * 用法：node --experimental-strip-types server/test.ts
+ *
+ * 启动一个临时服务实例，逐个验证接口行为。
+ * 覆盖 PRD §15 上线质量门槛中的关键约束：
+ * - 异常分数拦截
+ * - 重复发奖为 0 例
+ * - 非法码拦截
+ */
+import { spawn } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { rmSync } from 'node:fs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const PORT = 3199;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+interface TestCase {
+  name: string;
+  run: () => Promise<void>;
+}
+
+const tests: TestCase[] = [];
+function test(name: string, run: () => Promise<void>): void {
+  tests.push({ name, run });
+}
+
+async function api(
+  path: string,
+  options: { method?: string; body?: unknown; token?: string } = {},
+): Promise<{ status: number; data: Record<string, unknown> }> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+
+  const resp = await fetch(`${BASE}${path}`, {
+    method: options.method ?? 'GET',
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  const data = (await resp.json()) as Record<string, unknown>;
+  return { status: resp.status, data };
+}
+
+let token = '';
+
+// ── 测试用例 ──────────────────────────────────────────────
+
+test('健康检查可用', async () => {
+  const { status, data } = await api('/api/health');
+  if (status !== 200 || data.ok !== true) throw new Error('健康检查失败');
+});
+
+test('登录换取会话 token', async () => {
+  const { status, data } = await api('/api/session/exchange', {
+    method: 'POST',
+    body: { code: 'test_code_1' },
+  });
+  if (status !== 200 || !data.token) throw new Error('登录失败');
+  token = String(data.token);
+});
+
+test('同一 code 得到同一账号', async () => {
+  const a = await api('/api/session/exchange', {
+    method: 'POST',
+    body: { code: 'test_code_same' },
+  });
+  const b = await api('/api/session/exchange', {
+    method: 'POST',
+    body: { code: 'test_code_same' },
+  });
+  if (a.data.openId !== b.data.openId) throw new Error('同一 code 返回了不同 openId');
+});
+
+test('不同 code 得到不同账号', async () => {
+  const a = await api('/api/session/exchange', {
+    method: 'POST',
+    body: { code: 'test_code_A' },
+  });
+  const b = await api('/api/session/exchange', {
+    method: 'POST',
+    body: { code: 'test_code_B' },
+  });
+  if (a.data.openId === b.data.openId) throw new Error('不同 code 返回了相同 openId');
+});
+
+test('缺少 code 时拒绝登录', async () => {
+  const { status } = await api('/api/session/exchange', { method: 'POST', body: {} });
+  if (status !== 400) throw new Error('缺少 code 未被拒绝');
+});
+
+test('凭 token 拉取资料', async () => {
+  const { status, data } = await api('/api/session/profile', { token });
+  if (status !== 200 || !data.userId) throw new Error('拉取资料失败');
+});
+
+test('未登录时拉取资料被拒绝', async () => {
+  const { status } = await api('/api/session/profile');
+  if (status !== 401) throw new Error('未登录未被拒绝');
+});
+
+test('上报成绩成功', async () => {
+  const { status, data } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: {
+      stageId: '1-1', score: 5200, stars: 3,
+      elapsed: 62.5, kills: 22, graze: 45, shipId: 'falcon',
+    },
+  });
+  if (status !== 200 || data.kept !== true) throw new Error('上报失败');
+});
+
+test('更低分不覆盖更高分（防刷分）', async () => {
+  const { data } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { stageId: '1-1', score: 100, stars: 1, elapsed: 200, kills: 5 },
+  });
+  if (data.kept !== false) throw new Error('低分覆盖了高分');
+});
+
+test('更高分覆盖低分', async () => {
+  const { data } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { stageId: '1-1', score: 9000, stars: 3, elapsed: 55, kills: 30 },
+  });
+  if (data.kept !== true) throw new Error('高分未生效');
+});
+
+test('异常分数被拦截', async () => {
+  for (const score of [-100, 99_999_999, Number.NaN]) {
+    const { status, data } = await api('/api/leaderboard/submit', {
+      method: 'POST',
+      token,
+      body: { stageId: '1-1', score },
+    });
+    if (status !== 400 || data.ok !== false) {
+      throw new Error(`非法分数 ${score} 未被拦截`);
+    }
+  }
+});
+
+test('非法用时被拦截', async () => {
+  for (const elapsed of [0, -5, 9999]) {
+    const { status } = await api('/api/leaderboard/submit', {
+      method: 'POST',
+      token,
+      body: { stageId: '1-1', score: 100, elapsed },
+    });
+    if (status !== 400) throw new Error(`非法用时 ${elapsed} 未被拦截`);
+  }
+});
+
+test('非法星级被拦截', async () => {
+  for (const stars of [-1, 4, 99]) {
+    const { status } = await api('/api/leaderboard/submit', {
+      method: 'POST',
+      token,
+      body: { stageId: '1-1', score: 100, stars },
+    });
+    if (status !== 400) throw new Error(`非法星级 ${stars} 未被拦截`);
+  }
+});
+
+test('缺少必需字段被拒绝', async () => {
+  const { status } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { score: 100 },
+  });
+  if (status !== 400) throw new Error('缺少 stageId 未被拒绝');
+});
+
+test('未登录上报被拒绝', async () => {
+  const { status } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    body: { stageId: '1-1', score: 100 },
+  });
+  if (status !== 401) throw new Error('未登录上报未被拒绝');
+});
+
+test('拉取榜单返回条目', async () => {
+  const { status, data } = await api('/api/leaderboard/fetch?type=total_score', { token });
+  const entries = data.entries as unknown[];
+  if (status !== 200 || !Array.isArray(entries) || entries.length === 0) {
+    throw new Error('榜单为空');
+  }
+  const first = entries[0] as { rank: number; isSelf: boolean };
+  if (first.rank !== 1) throw new Error('排名错误');
+});
+
+test('榜单按分数降序', async () => {
+  const { data } = await api('/api/leaderboard/fetch?type=total_score', { token });
+  const entries = data.entries as { score: number }[];
+  for (let i = 1; i < entries.length; i++) {
+    if (entries[i]!.score > entries[i - 1]!.score) {
+      throw new Error('榜单未按分数降序');
+    }
+  }
+});
+
+test('关卡筛选生效', async () => {
+  await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { stageId: '1-9', score: 3000, stars: 2, elapsed: 100 },
+  });
+  const { data } = await api('/api/leaderboard/fetch?type=high_score&stageId=1-9', { token });
+  const entries = data.entries as { score: number }[];
+  if (entries.length !== 1 || entries[0]!.score !== 3000) {
+    throw new Error('关卡筛选未生效');
+  }
+});
+
+test('兑换码可兑换', async () => {
+  const { status, data } = await api('/api/redeem', {
+    method: 'POST',
+    token,
+    body: { code: 'vip666' },
+  });
+  if (status !== 200 || !data.rewards) throw new Error('兑换失败');
+  const rewards = data.rewards as { starCoin: number };
+  if (rewards.starCoin !== 30000) throw new Error('奖励数值错误');
+});
+
+test('同一码重复兑换被拒绝（重复发奖 0 例）', async () => {
+  const { status } = await api('/api/redeem', {
+    method: 'POST',
+    token,
+    body: { code: 'VIP666' },
+  });
+  if (status !== 409) throw new Error('重复兑换未被拒绝');
+});
+
+test('无效兑换码被拒绝', async () => {
+  const { status } = await api('/api/redeem', {
+    method: 'POST',
+    token,
+    body: { code: 'NOT_A_REAL_CODE' },
+  });
+  if (status !== 404) throw new Error('无效码未被拒绝');
+});
+
+test('未登录兑换被拒绝', async () => {
+  const { status } = await api('/api/redeem', {
+    method: 'POST',
+    body: { code: 'VIP888' },
+  });
+  if (status !== 401) throw new Error('未登录兑换未被拒绝');
+});
+
+test('不存在的接口返回 404', async () => {
+  const { status } = await api('/api/not-exist');
+  if (status !== 404) throw new Error('未知接口未返回 404');
+});
+
+// ── 执行 ──────────────────────────────────────────────────
+async function main(): Promise<void> {
+  // 独立数据文件，保证测试幂等（不污染开发数据，也不受历史数据影响）
+  const dataFile = join(here, 'data', `test-${PORT}.json`);
+  rmSync(dataFile, { force: true });
+
+  const child = spawn(
+    'node',
+    [
+      '--experimental-strip-types', join(here, 'index.ts'),
+      '--port', String(PORT),
+      '--data', dataFile,
+    ],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
+  );
+
+  // 等待服务就绪
+  let ready = false;
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 150));
+    try {
+      const resp = await fetch(`${BASE}/api/health`);
+      if (resp.ok) {
+        ready = true;
+        break;
+      }
+    } catch {
+      // 继续等待
+    }
+  }
+
+  if (!ready) {
+    child.kill();
+    console.error('服务启动失败');
+    process.exit(1);
+  }
+
+  let passed = 0;
+  let failed = 0;
+
+  for (const t of tests) {
+    try {
+      await t.run();
+      passed += 1;
+      console.log(`  ✓ ${t.name}`);
+    } catch (err) {
+      failed += 1;
+      console.log(`  ✗ ${t.name}\n      ${String(err)}`);
+    }
+  }
+
+  child.kill();
+  rmSync(dataFile, { force: true });
+
+  console.log('');
+  console.log(`后端测试：${passed} 通过，${failed} 失败（共 ${tests.length}）`);
+  if (failed > 0) process.exit(1);
+}
+
+void main();

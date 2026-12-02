@@ -1,0 +1,45 @@
+{
+  "package": {
+    "name": "star-wars-builder",
+    "version": "1.0.0",
+    "description": "星际大战 - 一键搭建主场景与预制体",
+    "author": "Star Wars Team",
+    "main": "./main.js"
+  },
+  "contributions": {
+    "scene": {
+      "script": "./scene.js"
+    },
+    "menu": [
+      {
+        "path": "i18n:menu.extension",
+        "label": "star-wars-builder.menu",
+        "items": [
+          {
+            "label": "star-wars-builder.scene",
+            "message": "star-wars-builder:create-scene"
+          },
+          {
+            "label": "star-wars-builder.prefabs",
+            "message": "star-wars-builder:create-prefabs"
+          },
+          {
+            "label": "star-wars-builder.all",
+            "message": "star-wars-builder:create-all"
+          }
+        ]
+      }
+    ]
+  },
+  "messages": {
+    "star-wars-builder": {
+      "menu": "星际大战",
+      "scene": "创建主场景",
+      "prefabs": "创建预制体",
+      "all": "一键搭建全部",
+      "done": "搭建完成",
+      "failed": "搭建失败",
+      "hint": "该操作会修改当前场景，请先保存已有改动"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "tools/**/*.ts",
+    "tests/web-interaction.test.ts",
+    "tests/render-direction.test.ts",
+    "tests/web-flow.test.ts"
+  ]
+}

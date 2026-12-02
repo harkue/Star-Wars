@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/**
+ * Cocos 编辑器扩展结构校验
+ *
+ * 扩展无法在 Node 环境实际运行（需要 Cocos Creator 编辑器），
+ * 但结构错误（缺文件、菜单路径不匹配、脚本路径不存在）会导致
+ * 编辑器里菜单点不动，因此在这里做静态校验。
+ */
+const EXT_DIR = join(process.cwd(), 'extensions', 'star-wars-builder');
+
+describe('编辑器扩展结构', () => {
+  it('扩展目录与关键文件存在', () => {
+    expect(existsSync(EXT_DIR)).toBe(true);
+    expect(existsSync(join(EXT_DIR, 'package.json'))).toBe(true);
+    expect(existsSync(join(EXT_DIR, 'main.js'))).toBe(true);
+    expect(existsSync(join(EXT_DIR, 'scene.js'))).toBe(true);
+  });
+
+  it('package.json 声明了场景脚本与菜单', () => {
+    const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
+    expect(pkg.contributions).toBeDefined();
+    expect(pkg.contributions.scene?.script).toBe('./scene.js');
+    expect(Array.isArray(pkg.contributions.menu)).toBe(true);
+    expect(pkg.contributions.menu.length).toBeGreaterThan(0);
+  });
+
+  it('菜单项指向扩展已实现的方法', () => {
+    const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
+    const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+    const items = pkg.contributions.menu[0].items;
+    expect(items.length).toBeGreaterThanOrEqual(3);
+    for (const item of items) {
+      const method = item.message.split(':')[1];
+      expect(method, `菜单项 ${item.label} 的 message 格式错误`).toBeTruthy();
+      expect(main, `main.js 未实现方法 ${method}`).toContain(`'${method}'`);
+    }
+  });
+
+  it('消息文案已定义', () => {
+    const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
+    expect(pkg.messages['star-wars-builder']).toBeDefined();
+    for (const key of ['menu', 'scene', 'prefabs', 'all']) {
+      expect(pkg.messages['star-wars-builder'][key]).toBeTruthy();
+    }
+  });
+});
+
+describe('扩展引用的脚本与资源真实存在', () => {
+  const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+  const scene = readFileSync(join(EXT_DIR, 'scene.js'), 'utf8');
+
+  it('main.js 引用的脚本路径都存在', () => {
+    const paths = [...main.matchAll(/'(db:\/\/assets\/[^']+\.ts)'/g)].map((m) => m[1]!);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) {
+      const rel = p.replace('db://', '').replace(/^assets\//, 'assets/');
+      expect(existsSync(join(process.cwd(), rel)), `脚本不存在: ${p}`).toBe(true);
+    }
+  });
+
+  it('场景脚本实现了 main.js 调用的全部方法', () => {
+    const called = new Set<string>();
+    for (const m of main.matchAll(/scene\('([a-z-]+)'/g)) called.add(m[1]!);
+    expect(called.size).toBeGreaterThan(0);
+    for (const method of called) {
+      expect(scene, `scene.js 未实现方法 ${method}`).toContain(`'${method}'`);
+    }
+  });
+
+  it('场景脚本能 require 引擎模块', () => {
+    expect(scene).toContain("require('cc')");
+  });
+});
+
+describe('扩展不依赖 Node 环境无法提供的能力', () => {
+  const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+
+  it('主进程不直接 require cc（编辑器扩展环境无此模块）', () => {
+    expect(main).not.toContain("require('cc')");
+  });
+});

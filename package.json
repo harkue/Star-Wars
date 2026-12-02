@@ -1,0 +1,38 @@
+{
+  "name": "star-wars",
+  "version": "0.1.0",
+  "description": "星际大战 - 2D 俯视角弹幕射击游戏（移动端 App + 微信小游戏）",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "typecheck:cocos": "tsc -p tsconfig.cocos.json --noEmit",
+    "simulate": "node --experimental-strip-types tools/simulate.ts",
+    "validate:config": "node --experimental-strip-types tools/validate-config.ts",
+    "validate:assets": "node --experimental-strip-types tools/validate-assets.ts",
+    "process:assets": "python3 tools/process-assets.py",
+    "bench": "node --expose-gc --experimental-strip-types tools/bench.ts",
+    "server": "node --experimental-strip-types server/index.ts",
+    "test:server": "node --experimental-strip-types server/test.ts",
+    "generate:audio": "python3 tools/generate-audio.py",
+    "demo": "node --experimental-strip-types tools/demo.ts",
+    "build:web": "node --experimental-strip-types tools/build-web.ts",
+    "sync:config": "node --experimental-strip-types tools/sync-config.ts",
+    "validate:paths": "node --experimental-strip-types tools/validate-paths.ts",
+    "test:web": "node --experimental-strip-types tools/test-web.ts",
+    "typecheck:tools": "tsc -p tsconfig.tools.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
+  }
+}

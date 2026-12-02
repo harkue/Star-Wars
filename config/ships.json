@@ -1,0 +1,204 @@
+{
+  "ships": [
+    {
+      "id": "falcon",
+      "name": "猎隼 Falcon",
+      "role": "均衡突击",
+      "armor": 100,
+      "shield": 40,
+      "shieldRegen": 6,
+      "shieldRegenDelay": 3,
+      "speed": 420,
+      "turnSpeed": 12,
+      "radius": 14,
+      "mainGun": {
+        "pellets": 2,
+        "interval": 0.15,
+        "damage": 7.5,
+        "bulletSpeed": 900,
+        "splashRadius": 0,
+        "splashFactor": 0,
+        "pierce": 1
+      },
+      "skill": {
+        "id": "phase_dash",
+        "name": "相位闪避",
+        "cooldown": 8,
+        "duration": 2.0,
+        "description": "2s 无敌 + 冲刺 600 px/s",
+        "params": {
+          "dashSpeed": 600,
+          "collisionDamage": 40
+        }
+      },
+      "unlockText": "初始机体"
+    },
+    {
+      "id": "anvil",
+      "name": "铁砧 Anvil",
+      "role": "重装炮台",
+      "armor": 180,
+      "shield": 80,
+      "shieldRegen": 4,
+      "shieldRegenDelay": 3,
+      "speed": 280,
+      "turnSpeed": 6,
+      "radius": 18,
+      "mainGun": {
+        "pellets": 1,
+        "interval": 0.9,
+        "damage": 60,
+        "bulletSpeed": 720,
+        "splashRadius": 90,
+        "splashFactor": 0.5,
+        "pierce": 1
+      },
+      "skill": {
+        "id": "shield_expand",
+        "name": "护盾展开",
+        "cooldown": 12,
+        "duration": 3.0,
+        "description": "3s 吸收伤害并反弹弹幕",
+        "params": {
+          "absorbRatio": 0.6,
+          "damageReduction": 0.7,
+          "reflectDamage": 15
+        }
+      },
+      "unlockText": "通关「小行星带」"
+    },
+    {
+      "id": "swift",
+      "name": "蜂鸟 Swift",
+      "role": "高速游击",
+      "armor": 70,
+      "shield": 25,
+      "shieldRegen": 8,
+      "shieldRegenDelay": 2,
+      "speed": 620,
+      "turnSpeed": 18,
+      "radius": 12,
+      "mainGun": {
+        "pellets": 1,
+        "interval": 0.09,
+        "damage": 12,
+        "bulletSpeed": 1000,
+        "splashRadius": 0,
+        "splashFactor": 0,
+        "pierce": 1
+      },
+      "skill": {
+        "id": "decoy",
+        "name": "残影诱饵",
+        "cooldown": 10,
+        "duration": 4.0,
+        "description": "释放诱饵吸引敌方火力",
+        "params": {
+          "decoyCount": 2,
+          "decoyHp": 20
+        }
+      },
+      "unlockText": "通关「金星轨道」"
+    },
+    {
+      "id": "thor",
+      "name": "雷霆 Thor",
+      "role": "火力旗舰",
+      "armor": 120,
+      "shield": 55,
+      "shieldRegen": 5,
+      "shieldRegenDelay": 3,
+      "speed": 300,
+      "turnSpeed": 7,
+      "radius": 16,
+      "mainGun": {
+        "pellets": 2,
+        "interval": 0.15,
+        "damage": 7.5,
+        "bulletSpeed": 900,
+        "splashRadius": 0,
+        "splashFactor": 0,
+        "pierce": 1
+      },
+      "skill": {
+        "id": "missile_salvo",
+        "name": "导弹齐射",
+        "cooldown": 12,
+        "duration": 0,
+        "description": "一次释放 12 枚追踪弹",
+        "params": {
+          "missileCount": 12,
+          "missileDamage": 25,
+          "fireArcDegrees": 120,
+          "missileCooldown": 6
+        }
+      },
+      "unlockText": "通关「木星轨道」"
+    },
+    {
+      "id": "shade",
+      "name": "幽影 Shade",
+      "role": "潜行突击",
+      "armor": 60,
+      "shield": 20,
+      "shieldRegen": 10,
+      "shieldRegenDelay": 2,
+      "speed": 520,
+      "turnSpeed": 15,
+      "radius": 12,
+      "mainGun": {
+        "pellets": 1,
+        "interval": 0.25,
+        "damage": 35,
+        "bulletSpeed": 1200,
+        "splashRadius": 0,
+        "splashFactor": 0,
+        "pierce": 3
+      },
+      "skill": {
+        "id": "phase_cloak",
+        "name": "相位隐身",
+        "cooldown": 14,
+        "duration": 3.0,
+        "description": "3s 隐形，接触即秒杀敌人",
+        "params": {
+          "contactDamage": 999
+        }
+      },
+      "unlockText": "通关「近域星区」"
+    },
+    {
+      "id": "titan",
+      "name": "泰坦 Titan",
+      "role": "终极堡垒",
+      "armor": 260,
+      "shield": 120,
+      "shieldRegen": 3,
+      "shieldRegenDelay": 4,
+      "speed": 200,
+      "turnSpeed": 4,
+      "radius": 22,
+      "mainGun": {
+        "pellets": 2,
+        "interval": 0.16,
+        "damage": 9,
+        "bulletSpeed": 820,
+        "splashRadius": 0,
+        "splashFactor": 0,
+        "pierce": 1
+      },
+      "skill": {
+        "id": "titan_wall",
+        "name": "泰坦之壁",
+        "cooldown": 20,
+        "duration": 5.0,
+        "description": "全屏护盾 5s",
+        "params": {
+          "absorb": 150,
+          "damageReduction": 0.5
+        }
+      },
+      "unlockText": "通关「银河旋臂」"
+    }
+  ]
+}

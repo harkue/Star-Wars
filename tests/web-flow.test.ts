@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+
+/**
+ * 界面流程回归测试
+ *
+ * PRD §15 MVP 交付清单：启动 → 主菜单 → 关卡选择 → 关卡准备 → 战斗 → 结算
+ * 验证新增的主界面与【闯关】入口能正确串起整个流程。
+ */
+
+const DIST = join(process.cwd(), 'dist-web');
+const PORT = 8133;
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ogg': 'audio/ogg',
+  '.json': 'application/json',
+};
+
+function startServer(): Promise<{ close: () => void }> {
+  const server = createServer(async (req, res) => {
+    let p = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+    if (p === '/') p = '/index.html';
+    const f = join(DIST, normalize(p).replace(/^(\.\.[/\\])+/, ''));
+    if (!existsSync(f) || !statSync(f).isFile()) {
+      res.writeHead(404).end('not found');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': MIME[extname(f)] ?? 'application/octet-stream' });
+    res.end(await readFile(f));
+  });
+  return new Promise((resolve) => {
+    server.listen(PORT, () => resolve({ close: () => server.close() }));
+  });
+}
+
+function chromePath(): string | undefined {
+  const p = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  return existsSync(p) ? p : undefined;
+}
+
+/** 界面是否可见 */
+async function isVisible(page: import('playwright').Page, id: string): Promise<boolean> {
+  return page.evaluate((sel) => {
+    const el = document.getElementById(sel);
+    if (!el) return false;
+    return !el.classList.contains('hidden');
+  }, id);
+}
+
+describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () => {
+  it('完整流程可走通', { timeout: 60000 }, async () => {
+    if (!existsSync(join(DIST, 'index.html'))) {
+      console.log('  跳过：未构建 dist-web，请先运行 npm run build:web');
+      return;
+    }
+    const exe = chromePath();
+    if (!exe) {
+      console.log('  跳过：未找到系统 Chrome');
+      return;
+    }
+
+    const server = await startServer();
+    const browser = await chromium.launch({ executablePath: exe });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    try {
+      await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' });
+
+      // ── 1. 初始在主菜单 ──
+      expect(await isVisible(page, 'main-menu'), '初始应显示主菜单').toBe(true);
+      expect(await isVisible(page, 'stage-map'), '关卡选择此时应隐藏').toBe(false);
+      expect(await isVisible(page, 'game-stage'), '战斗画面此时应隐藏').toBe(false);
+
+      // 主菜单有闯关入口
+      const playBtn = await page.locator('#btn-play').textContent();
+      expect(playBtn).toContain('闯');
+
+      // ── 2. 点【闯关】进入关卡选择 ──
+      await page.locator('#btn-play').click();
+      await page.waitForTimeout(300);
+      expect(await isVisible(page, 'stage-map'), '点闯关后应显示关卡选择').toBe(true);
+      expect(await isVisible(page, 'main-menu'), '此时主菜单应隐藏').toBe(false);
+
+      // 关卡列表有 10 个
+      const stageCount = await page.locator('#stage-list .stage-item').count();
+      expect(stageCount, '应有 10 个关卡').toBe(10);
+
+      // 线性解锁：只有第 1 关可点
+      const lockedCount = await page.locator('#stage-list .stage-item.locked').count();
+      expect(lockedCount, '新存档应有 9 关未解锁').toBe(9);
+
+      // ── 3. 选第 1 关 → 关卡准备 ──
+      await page.locator('#stage-list .stage-item').first().click();
+      await page.waitForTimeout(300);
+      expect(await isVisible(page, 'stage-briefing'), '选关后应显示关卡准备').toBe(true);
+
+      // 准备页有目标类型与舰船列表
+      const objective = await page.locator('#brief-objective').textContent();
+      expect(objective?.trim()).toBeTruthy();
+      const shipCount = await page.locator('#ship-list .ship-item').count();
+      expect(shipCount, '应有 6 艘舰船可选').toBe(6);
+
+      // ── 4. 点【开始战斗】进入战斗 ──
+      await page.locator('#btn-start').click();
+      await page.waitForTimeout(800);
+      expect(await isVisible(page, 'game-stage'), '应进入战斗画面').toBe(true);
+      expect(await isVisible(page, 'stage-briefing'), '此时准备页应隐藏').toBe(false);
+
+      // 战斗真的在跑
+      const info = await page.locator('#info').textContent();
+      expect(info).toContain('击杀');
+
+      // ── 5. 战斗中可返回主菜单 ──
+      await page.locator('#btn-quit').click();
+      await page.waitForTimeout(300);
+      expect(await isVisible(page, 'main-menu'), '应能返回主菜单').toBe(true);
+      expect(await isVisible(page, 'game-stage'), '返回后战斗画面应隐藏').toBe(false);
+
+      // ── 6. 舰船坞与图鉴 ──
+      await page.locator('#btn-shipyard').click();
+      await page.waitForTimeout(200);
+      expect(await isVisible(page, 'shipyard')).toBe(true);
+      expect(await page.locator('#yard-list .ship-item').count()).toBe(6);
+
+      // 从舰船坞返回主菜单，再进入图鉴
+      await page.locator('#btn-yard-back').click();
+      await page.waitForTimeout(200);
+      expect(await isVisible(page, 'main-menu')).toBe(true);
+
+      await page.locator('#btn-collection').click();
+      await page.waitForTimeout(200);
+      expect(await isVisible(page, 'collection')).toBe(true);
+      expect(await page.locator('#coll-list .coll-item').count()).toBeGreaterThan(0);
+
+      // 图鉴返回
+      await page.locator('#btn-coll-back').click();
+      await page.waitForTimeout(200);
+      expect(await isVisible(page, 'main-menu')).toBe(true);
+
+      // ── 7. 无 JS 错误 ──
+      expect(errors, errors.join('; ')).toEqual([]);
+
+      await page.screenshot({ path: join(DIST, 'screenshot-menu.png') });
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

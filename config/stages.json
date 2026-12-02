@@ -1,0 +1,851 @@
+{
+  "stages": [
+    {
+      "id": "1-1",
+      "name": "金星轨道",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "solar_1_2",
+      "backgroundLocation": "venus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 2.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 6,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 7,
+              "interval": 2.25,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 7,
+              "interval": 2.25,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 120
+        },
+        {
+          "type": "graze_over",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "1-2",
+      "name": "硫化物云",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "solar_1_2",
+      "backgroundLocation": "venus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 7,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.65,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 1.95,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 11,
+              "interval": 1.65,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 7,
+              "interval": 1.95,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 130
+        },
+        {
+          "type": "graze_over",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": "1-3",
+      "name": "陨石走廊",
+      "region": "solar",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.4,
+          "corridorLanes": 6,
+          "segments": 16,
+          "corridorTopY": 60,
+          "ambushRadius": 300
+        }
+      },
+      "difficultyKey": "solar_3_4",
+      "backgroundLocation": "asteroid",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 8,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.2,
+              "count": 4,
+              "interval": 0.7,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.9,
+              "count": 6,
+              "interval": 0.6,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 30
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "1-4",
+      "name": "蜂巢母体",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "solar_3_4",
+      "backgroundLocation": "asteroid",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 11,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 3.9,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 130
+        },
+        {
+          "type": "graze_over",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "1-5",
+      "name": "小行星带",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "boss_1_5",
+      "backgroundLocation": "asteroid",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.1,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 1.3,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.0,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 90
+        },
+        {
+          "type": "graze_over",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "id": "1-6",
+      "name": "轨道钻探",
+      "region": "solar",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 400,
+          "escortShield": 150,
+          "escortSpeed": 140,
+          "checkpoints": 4,
+          "targetAttackProb": 0.4
+        }
+      },
+      "difficultyKey": "solar_6_7",
+      "backgroundLocation": "jupiter",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 11,
+              "interval": 1.95,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 11,
+              "interval": 1.65,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.65,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "1-7",
+      "name": "木星引力井",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "solar_6_7",
+      "backgroundLocation": "jupiter",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 11,
+              "interval": 1.95,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 2.4,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 2.25,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 13,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 2.25,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 140
+        },
+        {
+          "type": "graze_over",
+          "value": 35
+        }
+      ]
+    },
+    {
+      "id": "1-8",
+      "name": "巨行星之怒",
+      "region": "solar",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "boss_1_8",
+      "backgroundLocation": "jupiter",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.3,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 95
+        },
+        {
+          "type": "graze_over",
+          "value": 35
+        }
+      ]
+    },
+    {
+      "id": "1-9",
+      "name": "海王星边境",
+      "region": "solar",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 500,
+          "outpostShield": 200,
+          "targetAttackProb": 0.6,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "solar_9_10",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 1.62,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 4,
+              "interval": 1.89,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 1.49,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 4,
+              "interval": 1.76,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 4,
+              "interval": 2.03,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2.0,
+              "count": 4,
+              "interval": 1.76,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 1.49,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 4,
+              "interval": 1.76,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 1.62,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.5
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.85
+        }
+      ]
+    },
+    {
+      "id": "1-10",
+      "name": "深空之门",
+      "region": "solar",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 90,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 60,
+          "segments": 12,
+          "corridorTopY": 260,
+          "gateRadius": 220,
+          "ambushRadius": 520,
+          "corridorInterval": 0.5,
+          "corridorLanes": 5
+        }
+      },
+      "difficultyKey": "solar_9_10",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": 90,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 10,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 8,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.0,
+              "count": 6,
+              "interval": 0.45,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 3,
+              "interval": 1.6,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 12,
+              "interval": 0.35,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 10,
+              "interval": 0.35,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.4,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    }
+  ]
+}

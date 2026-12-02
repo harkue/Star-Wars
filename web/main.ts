@@ -1,0 +1,1043 @@
+/**
+ * 浏览器试玩页 —— 主逻辑
+ *
+ * 直接复用 src/core 的纯逻辑层（战斗、关卡、得分、存档），
+ * 用 Canvas 2D 做渲染，Web Audio 做音频。
+ *
+ * 存在的意义：证明「程序可以正常运行」——
+ * 同一个逻辑层在 Node（模拟器）与浏览器（试玩页）中跑出相同行为。
+ */
+import { GameSession } from '../src/ui/app-flow.ts';
+import { SaveManager } from '../src/core/save/index.ts';
+import type { StorageAdapter } from '../src/core/save/index.ts';
+import type { BattleWorld } from '../src/core/battle/world.ts';
+import { SCREEN } from '../src/core/types.ts';
+import type { ShipId } from '../src/core/types.ts';
+import { loadConfig } from '../src/config/index.ts';
+import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
+import { buildStageSummary } from '../src/ui/view-models.ts';
+import { Effects, EFFECT_COLORS } from './effects.ts';
+import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
+
+// ── DOM 元素 ──────────────────────────────────────────────
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
+
+// ── 存档（localStorage） ──────────────────────────────────
+class WebStorage implements StorageAdapter {
+  read(key: string): string | null {
+    return localStorage.getItem(key);
+  }
+  write(key: string, value: string): void {
+    localStorage.setItem(key, value);
+  }
+  remove(key: string): void {
+    localStorage.removeItem(key);
+  }
+}
+
+const save = new SaveManager(new WebStorage());
+const session = new GameSession(save);
+
+// ── 输入 ──────────────────────────────────────────────────
+const input = { moveX: 0, moveY: 0, skillPressed: false };
+let dragging = false;
+let dragAnchor = { x: 0, y: 0 };
+let dragCurrent = { x: 0, y: 0 };
+
+/**
+ * 屏幕坐标 → 逻辑坐标
+ * 两者 y 方向一致（顶部为 0），直接线性映射。
+ */
+function toLogical(clientX: number, clientY: number): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((clientX - rect.left) / rect.width) * SCREEN.width,
+    y: ((clientY - rect.top) / rect.height) * SCREEN.height,
+  };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  dragging = true;
+  dragAnchor = toLogical(e.clientX, e.clientY);
+  dragCurrent = dragAnchor;
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  dragCurrent = toLogical(e.clientX, e.clientY);
+});
+
+const endDrag = (): void => {
+  dragging = false;
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', endDrag);
+
+// 技能按钮
+const skillBtn = document.getElementById('skill') as HTMLButtonElement;
+skillBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  input.skillPressed = true;
+});
+
+// 键盘辅助（桌面端调试）
+const keys = new Set<string>();
+window.addEventListener('keydown', (e) => {
+  keys.add(e.key.toLowerCase());
+  if (e.key === ' ') {
+    e.preventDefault();
+    input.skillPressed = true;
+  }
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+
+// ── 演出 ──────────────────────────────────────────────────
+const effects = new Effects();
+/** 待显示的结算结果（等待演出结束后展示） */
+let pendingResult: Parameters<typeof showResult>[0] | null = null;
+/** 上一帧的敌人存活集合，用于检测新击破 */
+let previousEnemyIds = new Set<number>();
+/** 上一帧玩家是否存活 */
+let previousPlayerAlive = true;
+
+// ── 资源加载 ──────────────────────────────────────────────
+const images = new Map<string, HTMLImageElement>();
+
+async function loadImage(path: string): Promise<HTMLImageElement | null> {
+  const cached = images.get(path);
+  if (cached) return cached;
+  const ext = await resolveImage(path);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      images.set(path, img);
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = path + ext;
+  });
+}
+
+/**
+ * 资源路径：直接复用 Cocos 契约，保证两侧一致（由 validate:paths 校验）
+ *
+ * Cocos 的 resources.load 不需要扩展名，浏览器需要 —— 这里按常见扩展名依次尝试。
+ */
+const RES = ASSET_PATHS;
+
+/**
+ * 资源扩展名探测
+ *
+ * Cocos 的 resources.load 不需要扩展名，浏览器需要。
+ * 用构建期生成的清单（dist-web/resources/MANIFEST.json）直接查表，
+ * 避免运行时探测产生 404 噪音。
+ */
+const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.webp'] as const;
+const extCache = new Map<string, string>();
+let manifestPromise: Promise<Map<string, string>> | null = null;
+
+/** 资源清单条目 */
+interface ManifestEntry {
+  file: string;
+  path: string;
+  size: number;
+  bundle: string;
+}
+
+/**
+ * 同步查询资源扩展名
+ * ASSET_PATHS 返回的是 Cocos 用的无扩展名路径，
+ * 而 CSS background-image 必须带扩展名。
+ * preload 阶段已把扩展名解析进 extCache，这里直接取。
+ */
+function imageExt(path: string): string {
+  return extCache.get(path) ?? '.png';
+}
+
+/** 加载资源清单（无扩展名路径 → 含扩展名文件名） */
+async function loadManifest(): Promise<Map<string, string>> {
+  if (!manifestPromise) {
+    manifestPromise = fetch('./resources/MANIFEST.json')
+      .then((r) => (r.ok ? r.json() : { assets: [] }))
+      .then((data: { assets?: ManifestEntry[] }) => {
+        const map = new Map<string, string>();
+        for (const a of data.assets ?? []) {
+          // path: resources/xxx/yyy_01   file: xxx/yyy_01.jpg
+          const ext = a.file.slice(a.path.replace(/^resources\//, '').length);
+          map.set(a.path, ext);
+        }
+        return map;
+      })
+      .catch(() => new Map<string, string>());
+  }
+  return manifestPromise;
+}
+
+/** 探测资源的实际扩展名（优先查清单，回退逐个尝试） */
+async function resolveImage(path: string): Promise<string> {
+  const cached = extCache.get(path);
+  if (cached) return cached;
+
+  const manifest = await loadManifest();
+  const fromManifest = manifest.get(path);
+  if (fromManifest) {
+    extCache.set(path, fromManifest);
+    return fromManifest;
+  }
+
+  for (const ext of IMAGE_EXT) {
+    const resp = await fetch(path + ext, { method: 'HEAD' });
+    if (resp.ok) {
+      extCache.set(path, ext);
+      return ext;
+    }
+  }
+  extCache.set(path, '.png');
+  return '.png';
+}
+
+// ── 音频（Web Audio API） ─────────────────────────────────
+const audioCtx = new AudioContext();
+const bgmGain = audioCtx.createGain();
+bgmGain.gain.value = 0.4;
+bgmGain.connect(audioCtx.destination);
+
+let bgmSource: AudioBufferSourceNode | null = null;
+let bgmBuffer: AudioBuffer | null = null;
+
+async function loadAudio(file: string): Promise<AudioBuffer | null> {
+  try {
+    const resp = await fetch(RES.audio(file));
+    if (!resp.ok) return null;
+    return await audioCtx.decodeAudioData(await resp.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+function playBgm(file: string): void {
+  void (async () => {
+    if (!bgmBuffer || bgmBuffer !== undefined) {
+      // 每次切歌重新加载（简单可靠）
+    }
+    const buffer = await loadAudio(file);
+    if (!buffer) return;
+    bgmBuffer = buffer;
+    bgmSource?.stop();
+    bgmSource = audioCtx.createBufferSource();
+    bgmSource.buffer = buffer;
+    bgmSource.loop = true;
+    bgmSource.connect(bgmGain);
+    bgmSource.start();
+  })();
+}
+
+function playSfx(file: string, volume = 0.5): void {
+  void (async () => {
+    const buffer = await loadAudio(file);
+    if (!buffer) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const gain = audioCtx.createGain();
+    gain.gain.value = volume;
+    src.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start();
+  })();
+}
+
+// ── 渲染 ──────────────────────────────────────────────────
+function resize(): void {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  // 战斗画面可能处于 display:none（界面未切换到战斗），
+  // 此时 rect 为 0，回退到逻辑分辨率按比例计算，避免画布尺寸为 0。
+  const ratio = rect.width > 0 ? rect.width / SCREEN.width : 0;
+  const cssWidth = rect.width > 0 ? rect.width : SCREEN.width * 0.4;
+  const cssHeight = rect.height > 0 ? rect.height : SCREEN.height * 0.4;
+  canvas.width = Math.floor(cssWidth * dpr);
+  canvas.height = Math.floor(cssHeight * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  void ratio;
+}
+window.addEventListener('resize', resize);
+
+// 战斗画面显示后需要重算尺寸（此前为 display:none 时尺寸为 0）
+const canvasObserver = new ResizeObserver(() => resize());
+canvasObserver.observe(canvas);
+resize();
+
+/** 逻辑坐标 → Canvas 坐标 */
+/**
+ * 逻辑坐标 → Canvas 坐标
+ *
+ * 注意：ctx 已通过 setTransform(dpr, ...) 缩放，
+ * 因此工作坐标系是 **CSS 像素**，这里必须用 cssW()/cssH()，
+ * 不能用 canvas.width/height（设备像素），否则位置会被放大 dpr 倍。
+ */
+function cx(x: number): number {
+  return (x / SCREEN.width) * cssW();
+}
+
+/**
+ * 逻辑 y → Canvas y
+ *
+ * 逻辑坐标系与 Canvas 坐标系的 y 方向**一致**：
+ * - 逻辑 y = 0 是屏幕顶部（敌机在此之上出生），y = height 是屏幕底部
+ * - Canvas y = 0 是画布顶部
+ *
+ * 因此直接线性映射，**不要翻转**—— 多加一次翻转会让整个画面上下颠倒
+ * （玩家跑到上方、敌机从下方冒出来）。
+ */
+function cy(y: number): number {
+  return (y / SCREEN.height) * cssH();
+}
+
+/** 画布实际 CSS 尺寸 */
+function cssW(): number {
+  const w = canvas.getBoundingClientRect().width;
+  return w > 0 ? w : canvas.width / Math.min(window.devicePixelRatio || 1, 2);
+}
+function cssH(): number {
+  const h = canvas.getBoundingClientRect().height;
+  return h > 0 ? h : canvas.height / Math.min(window.devicePixelRatio || 1, 2);
+}
+
+/** 绘制精灵 */
+function drawSprite(
+  img: HTMLImageElement | undefined,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  if (!img || !img.complete || img.naturalWidth === 0) {
+    // 缺资源时用色块占位，保证仍能看清逻辑
+    ctx.fillStyle = 'rgba(120,180,255,0.5)';
+    ctx.fillRect(cx(x) - size / 2, cy(y) - size / 2, size, size);
+    return;
+  }
+  const scale = size / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = img.naturalWidth * scale;
+  const h = img.naturalHeight * scale;
+  ctx.drawImage(img, cx(x) - w / 2, cy(y) - h / 2, w, h);
+}
+
+/** 圆点 */
+function drawCircle(x: number, y: number, r: number, color: string): void {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(cx(x), cy(y), r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** 背景视差 */
+const backgroundLocation = 'venus';
+let bgLayers: HTMLImageElement[] = [];
+
+async function loadBackgrounds(): Promise<void> {
+  const loc = session.snapshot ? backgroundLocation : backgroundLocation;
+  bgLayers = await Promise.all(
+    ['far', 'mid', 'near'].map((l) => loadImage(RES.background(loc, l))),
+  );
+}
+
+/** 敌舰贴图缓存 */
+const enemyImages = new Map<string, HTMLImageElement | null>();
+
+/** 敌舰的资源变体（势力） */
+function enemyVariantOf(typeId: string): string {
+  const cfg = loadConfig();
+  const e = cfg.enemies.get(typeId) as { assetVariant?: string } | undefined;
+  return e?.assetVariant ?? 'common';
+}
+function enemyImage(typeId: string): HTMLImageElement | null {
+  if (enemyImages.has(typeId)) return enemyImages.get(typeId)!;
+  const path =
+    typeId === 'seraph'
+      ? RES.boss(typeId, 'hive')
+      : RES.enemyShip(typeId, enemyVariantOf(typeId));
+  const img = images.get(path) ?? null;
+  enemyImages.set(typeId, img);
+  return img;
+}
+
+/** 预加载所有会用到���资源 */
+async function preload(): Promise<void> {
+  const config = loadConfig();
+  const paths = new Set<string>();
+
+  for (const ship of config.ships.values()) {
+    paths.add(RES.playerShip(ship.id, 'battle'));
+  }
+  for (const enemy of config.enemies.values()) {
+    const variant = (enemy as { assetVariant?: string }).assetVariant ?? 'common';
+    paths.add(RES.enemyShip(enemy.id, variant));
+  }
+  paths.add(RES.boss('seraph', 'hive'));
+  for (const b of ['player_laser', 'enemy_direct', 'enemy_spread', 'player_missile']) {
+    paths.add(RES.bullet(b));
+  }
+  for (const e of ['explode_small', 'explode_mid', 'hit_spark']) {
+    paths.add(RES.effect(e));
+  }
+  for (const p of ['energy', 'coin']) {
+    paths.add(RES.pickup(p));
+  }
+
+  await Promise.all([...paths].map((p) => loadImage(p)));
+  await loadBackgrounds();
+}
+
+// ── 主循环 ────────────────────────────────────────────────
+const FIXED_STEP = 1 / 60;
+let accumulator = 0;
+let lastTime = performance.now();
+let lastSfx = { shot: 0, hit: 0, death: 0 };
+
+function updateInput(): void {
+  if (dragging) {
+    const dx = dragCurrent.x - dragAnchor.x;
+    const dy = dragCurrent.y - dragAnchor.y;
+    const len = Math.hypot(dx, dy);
+    const maxDrag = 220;
+    if (len > 0) {
+      const clamped = Math.min(len, maxDrag);
+      input.moveX = (dx / len) * (clamped / maxDrag);
+      input.moveY = (dy / len) * (clamped / maxDrag);
+    } else {
+      input.moveX = 0;
+      input.moveY = 0;
+    }
+  } else {
+    input.moveX = 0;
+    input.moveY = 0;
+  }
+
+  // 键盘覆盖
+  // 键盘辅助（桌面端调试）
+  // 注意：逻辑层 y 增大 = 向下（p.y += p.vy * dt），
+  // 因此「向上」对应 moveY = -1，与屏幕方向直觉一致。
+  if (keys.has('a') || keys.has('arrowleft')) input.moveX = -1;
+  if (keys.has('d') || keys.has('arrowright')) input.moveX = 1;
+  if (keys.has('w') || keys.has('arrowup')) input.moveY = -1;
+  if (keys.has('s') || keys.has('arrowdown')) input.moveY = 1;
+}
+
+function render(world: BattleWorld | null): void {
+  const w = cssW();
+  const h = cssH();
+
+  // 背景：三层视差，逐层向下滚动并无缝平铺
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#050a18';
+  ctx.fillRect(0, 0, w, h);
+
+  // 背景层是「整屏场景图」而非可平铺贴图，因此只画一次并做视差偏移，
+  // 空出的区域用深色填充（而不是重复绘制造成怪异重复）。
+  const layerAlpha = [0.6, 0.8, 0.35];
+  const layerSpeed = [4, 8, 16];
+  bgLayers.forEach((img, i) => {
+    if (!img) return;
+    const scroll = (world?.elapsed ?? 0) * layerSpeed[i]!;
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    // 视差：越近的层偏移越大（向上滚动）
+    const offset = -((scroll % 220) / 220) * 60 * (i + 1);
+    ctx.globalAlpha = layerAlpha[i]!;
+    ctx.drawImage(img, (w - dw) / 2, offset, dw, dh);
+    ctx.globalAlpha = 1;
+  });
+
+  // 演出特效必须在 world 为空时也绘制 ——
+  // 战斗结束后 world 变 null，但死亡演出仍在播放。
+
+  // 特效（爆炸 / 火花）
+  for (const e of effects.effects) {
+    const t = e.age / e.duration;
+    const scale = e.scale + (e.endScale - e.scale) * t;
+    const alpha = t < 0.25 ? t / 0.25 : 1 - (t - 0.25) / 0.75;
+    const colors = EFFECT_COLORS[e.variant] ?? EFFECT_COLORS[0]!;
+    const radius = (e.kind === 'hit' ? 26 : 60) * scale;
+    const g = ctx.createRadialGradient(
+      cx(e.x), cy(e.y), 0, cx(e.x), cy(e.y), radius,
+    );
+    g.addColorStop(0, colors.core);
+    g.addColorStop(0.45, colors.edge);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx(e.x), cy(e.y), radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  if (!world) return;
+
+  // 目标单位
+  const t = world.targetUnit;
+  if (t && t.alive) {
+    drawCircle(t.x, t.y, t.radius * 0.8, 'rgba(80,220,255,0.55)');
+    ctx.strokeStyle = '#4ce0ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx(t.x) - 24, cy(t.y) - 24, 48, 48);
+  }
+
+  // 敌方弹幕
+  world.enemyBullets.forEach((b) => {
+    drawCircle(b.x, b.y, b.radius * 0.7, '#ff5ce0');
+  });
+
+  // 玩家弹幕
+  world.playerBullets.forEach((b) => {
+    ctx.fillStyle = '#7fe8ff';
+    ctx.fillRect(cx(b.x) - 3, cy(b.y) - 12, 6, 24);
+  });
+
+  // 拾取物
+  world.pickups.forEach((p) => {
+    drawCircle(p.x, p.y, 10, '#7dff8a');
+  });
+
+  // 敌舰
+  world.enemies.forEach((e) => {
+    const img = enemyImage(e.typeId);
+    const size = e.typeId === 'seraph' ? 180 : e.radius * 3.4;
+    drawSprite(img ?? undefined, e.x, e.y, size);
+    // 血条
+    const ratio = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(cx(e.x) - 22, cy(e.y) - size / 2 - 8, 44, 4);
+    ctx.fillStyle = '#ff4a4a';
+    ctx.fillRect(cx(e.x) - 22, cy(e.y) - size / 2 - 8, 44 * ratio, 4);
+  });
+
+  // 玩家
+  const p = world.player;
+  if (p.alive) {
+    const shipImg = images.get(RES.playerShip(session.snapshot.selectedShip, 'battle'));
+    drawSprite(shipImg ?? undefined, p.x, p.y, p.radius * 3.2);
+    if (p.invincibleTimer > 0) {
+      ctx.globalAlpha = 0.5;
+      drawSprite(shipImg ?? undefined, p.x, p.y, p.radius * 3.2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+
+  // 音效触发
+  const now = performance.now();
+  if (world.playerBullets.countAlive() > 0 && now - lastSfx.shot > 120) {
+    lastSfx.shot = now;
+    playSfx('sfx_player_shot.01.ogg', 0.25);
+  }
+
+  ctx.restore();
+}
+
+/**
+ * 检测演出触发
+ * - 玩家死亡 → 爆炸 + 震动 + 顿帧
+ * - 敌人被击破 → 爆点
+ */
+function detectEvents(world: BattleWorld | null): void {
+  if (!world) {
+    previousPlayerAlive = true;
+    previousEnemyIds.clear();
+    return;
+  }
+
+  // 玩家死亡
+  if (previousPlayerAlive && !world.player.alive) {
+    effects.playerDeath(world.player.x, world.player.y);
+    playSfx('sfx_explode_mid.01.ogg', 0.8);
+  }
+  previousPlayerAlive = world.player.alive;
+
+  // 敌人被击破
+  const currentIds = new Set<number>();
+  world.enemies.forEach((e) => {
+    currentIds.add(e.id);
+    if (!previousEnemyIds.has(e.id)) {
+      // 新生成的敌人不触发击破效果（仅在 hp 明显低于上限时）
+      if (e.hp < e.maxHp * 0.9) {
+        effects.enemyDeath(e.x, e.y);
+        playSfx('sfx_enemy_death.01.ogg', 0.35);
+      }
+    }
+  });
+  previousEnemyIds = currentIds;
+}
+
+function updateHud(world: BattleWorld | null): void {
+  const hp = document.getElementById('hp') as HTMLElement;
+  const hpFill = document.getElementById('hp-fill') as HTMLElement;
+  const info = document.getElementById('info') as HTMLElement;
+  const timer = document.getElementById('timer') as HTMLElement;
+  const skill = document.getElementById('skill') as HTMLButtonElement;
+
+  if (!world) {
+    hp.textContent = '—';
+    hpFill.style.width = '0%';
+    info.textContent = '点击「开始战斗」进入';
+    timer.textContent = '';
+    return;
+  }
+
+  const p = world.player;
+  const ratio = Math.max(0, p.hp / p.maxHp);
+  hp.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+  hpFill.style.width = `${ratio * 100}%`;
+  hpFill.style.background =
+    ratio > 0.5 ? '#4ade80' : ratio > 0.25 ? '#fbbf24' : '#ef4444';
+
+  const parts = [
+    `击杀 ${p.stats.kills}`,
+    `擦弹 ${p.stats.graze}`,
+    `连击 ${p.stats.combo}`,
+    `${world.elapsed.toFixed(1)}s`,
+  ];
+  if (world.timeRemaining !== null) {
+    parts.push(`倒计时 ${world.timeRemaining.toFixed(1)}s`);
+    timer.textContent = world.timeRemaining.toFixed(0);
+    timer.style.color = world.timeRemaining <= 15 ? '#ef4444' : '#e2e8f0';
+  } else {
+    timer.textContent = '';
+  }
+  info.textContent = parts.join('　');
+
+  const ready = p.skillCooldown <= 0;
+  skill.disabled = !ready;
+  skill.textContent = ready ? '技能 (空格)' : `技能 ${p.skillCooldown.toFixed(1)}s`;
+}
+
+function frame(now: number): void {
+  const dt = Math.min((now - lastTime) / 1000, 0.25);
+  lastTime = now;
+
+  updateInput();
+
+  // 演出检测必须在逻辑推进**之前**：
+  // 战斗结束的那一帧 runner 会变为 null，
+  // 之后再检测就拿不到死亡瞬间的世界状态了。
+  const worldBefore = session.currentRunner?.battleWorld ?? null;
+  detectEvents(worldBefore);
+
+  // 顿帧：演出继续，但逻辑暂停
+  if (effects.hitStop > 0) {
+    effects.update(dt);
+  } else {
+    accumulator += dt;
+    let steps = 0;
+    while (accumulator >= FIXED_STEP && steps < 5) {
+      session.update(FIXED_STEP, input);
+      input.skillPressed = false;
+      accumulator -= FIXED_STEP;
+      steps += 1;
+    }
+    effects.update(dt);
+  }
+
+  const world = session.currentRunner?.battleWorld ?? null;
+  render(world, now / 1000);
+  updateHud(world);
+
+  requestAnimationFrame(frame);
+}
+
+// ── 结算界面 ──────────────────────────────────────────────
+const resultOverlay = document.getElementById('result-overlay') as HTMLElement;
+const resultTitle = document.getElementById('result-title') as HTMLElement;
+const resultReason = document.getElementById('result-reason') as HTMLElement;
+const resultConditions = document.getElementById('result-conditions') as HTMLElement;
+const resultReward = document.getElementById('result-reward') as HTMLElement;
+const starNodes = Array.from(
+  document.querySelectorAll('#result-stars .star'),
+) as HTMLElement[];
+
+function setText(id: string, value: string): void {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+/** 显示结算面板 */
+function showResult(vm: {
+  victory: boolean;
+  failMessage?: string;
+  stars: {
+    value: number;
+    details: { label: string; description: string; met: boolean }[];
+  };
+  score: {
+    killScore: number; grazeScore: number; comboScore: number;
+    timeScore: number; starBonus: number; total: number;
+  };
+  stats: { elapsed: number; kills: number; graze: number; damageTaken: number };
+  rewards: {
+    starCoin: number; alloy: number; crystal: number; skinShard: number;
+  } | null;
+}): void {
+  resultTitle.textContent = vm.victory ? '任务完成' : '任务失败';
+  resultTitle.className = vm.victory ? 'win' : 'fail';
+  resultReason.textContent = vm.failMessage ?? '';
+
+  // 星级
+  starNodes.forEach((node, i) => {
+    const lit = i < vm.stars.value;
+    node.classList.toggle('lit', lit);
+    node.classList.remove('pop');
+    if (lit) {
+      // 重新触发动画
+      void node.offsetWidth;
+      setTimeout(() => node.classList.add('pop'), i * 140);
+    }
+  });
+
+  const met = vm.stars.details.filter((d) => d.met).length;
+  resultConditions.textContent =
+    `${met}/${vm.stars.details.length} 项条件达成` +
+    (vm.stars.details.length
+      ? '　' + vm.stars.details.map((d) => `${d.met ? '✓' : '✗'} ${d.description}`).join('　')
+      : '');
+
+  // 得分
+  setText('score-kill', String(vm.score.killScore));
+  setText('score-graze', String(vm.score.grazeScore));
+  setText('score-combo', String(vm.score.comboScore));
+  setText('score-time', String(vm.score.timeScore));
+  setText('score-star', String(vm.score.starBonus));
+  setText('score-total', String(vm.score.total));
+
+  // 统计
+  setText('stat-time', `${vm.stats.elapsed}s`);
+  setText('stat-kill', String(vm.stats.kills));
+  setText('stat-graze', String(vm.stats.graze));
+  setText('stat-damage', String(vm.stats.damageTaken));
+
+  // 奖励
+  if (vm.rewards) {
+    resultReward.classList.remove('hidden');
+    setText('reward-coin', `+${vm.rewards.starCoin}`);
+    setText('reward-alloy', `+${vm.rewards.alloy}`);
+    setText('reward-crystal', `+${vm.rewards.crystal}`);
+  } else {
+    resultReward.classList.add('hidden');
+  }
+
+  resultOverlay.classList.remove('hidden');
+}
+
+function hideResult(): void {
+  resultOverlay.classList.add('hidden');
+}
+
+// ── 界面路由 ──────────────────────────────────────────────
+const router = new WebRouter();
+
+/** 当前选中的关卡（准备阶段） */
+let currentStageId = '';
+
+// ── 各界面渲染 ────────────────────────────────────────────
+
+/** 渲染主菜单 */
+function renderMainMenu(): void {
+  const vm = session.mainMenu();
+  const set = (id: string, v: string): void => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  };
+  set('menu-player-name', vm.playerName);
+  set('menu-progress', `${vm.clearedStages}/${vm.totalStages}`);
+  set('menu-coin', String(vm.currencies.starCoin));
+  set('menu-alloy', String(vm.currencies.alloy));
+  set('menu-crystal', String(vm.currencies.crystal));
+  set('menu-shard', String(vm.currencies.skinShard));
+}
+
+/** 渲染关卡选择 */
+function renderStageMap(): void {
+  const config = loadConfig();
+  const container = document.getElementById('stage-list');
+  if (!container) return;
+
+  const summaries = config.stageOrder
+    .map((id) => buildStageSummary(id, save.snapshot))
+    .filter((s): s is NonNullable<typeof s> => s !== null);
+
+  renderStageList(container, summaries, (stageId) => {
+    currentStageId = stageId;
+    openBriefing(stageId);
+  });
+
+  const region = document.getElementById('map-region');
+  if (region) {
+    const first = summaries.find((s) => s.unlocked);
+    region.textContent = first?.regionLabel ?? '太阳系';
+  }
+}
+
+/** 渲染关卡准备 */
+function renderBriefing(stageId: string): void {
+  const vm = session.briefing(stageId);
+  const set = (id: string, v: string): void => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  };
+
+  set('brief-title', vm.name);
+  set('brief-region', vm.regionLabel);
+  set('brief-objective', vm.objective.label);
+  set('brief-objective-desc', vm.objective.description);
+  set('brief-waves', `${vm.waveCount} 波 · ${vm.totalEnemies} 敌`);
+  set('brief-enemies', vm.enemyNames.join(' / '));
+  set(
+    'brief-conditions',
+    vm.starConditions.map((c) => `${c.label} ${c.description}`).join('　|　'),
+  );
+  set(
+    'brief-record',
+    vm.bestScore > 0
+      ? `最佳 ${'★'.repeat(vm.stars)}　${vm.bestScore} 分　${vm.bestTime}s`
+      : '尚未通关',
+  );
+
+  const shipContainer = document.getElementById('ship-list');
+  if (shipContainer) {
+    renderShipList(
+      shipContainer,
+      session.shipyard().ships,
+      save.snapshot.selectedShip,
+      (shipId) => {
+        session.selectShip(shipId);
+        renderBriefing(stageId);
+      },
+    );
+    // 列表是动态创建的，图标需在渲染后填充
+    applyShipIcons();
+  }
+}
+
+/** 渲染舰船坞 */
+function renderShipyard(): void {
+  const vm = session.shipyard();
+  const container = document.getElementById('yard-list');
+  if (!container) return;
+
+  renderShipList(container, vm.ships, vm.selectedShipId, (shipId) => {
+    session.selectShip(shipId);
+    renderShipyard();
+  });
+  applyShipIcons();
+
+  const count = document.getElementById('yard-count');
+  if (count) count.textContent = `已解锁 ${vm.unlockedCount}/6`;
+}
+
+/** 渲染图鉴 */
+function renderCollectionScreen(): void {
+  const vm = session.collection();
+  const container = document.getElementById('coll-list');
+  if (!container) return;
+
+  renderCollection(container, vm.enemies, vm.bosses);
+  applyEnemyIcons();
+
+  const count = document.getElementById('coll-count');
+  if (count) {
+    count.textContent = `敌舰 ${vm.counts.enemies.collected}/${vm.counts.enemies.total}　Boss ${vm.counts.bosses.collected}/${vm.counts.bosses.total}`;
+  }
+}
+
+// ── 界面切换 ──────────────────────────────────────────────
+
+/** 打开关卡选择 */
+function openStageMap(): void {
+  router.show('stage_map');
+  renderStageMap();
+}
+
+/** 打开关卡准备 */
+function openBriefing(stageId: string): void {
+  currentStageId = stageId;
+  router.show('stage_briefing');
+  renderBriefing(stageId);
+}
+
+/** 打开主菜单 */
+function openMainMenu(): void {
+  router.show('main_menu');
+  renderMainMenu();
+}
+
+/** 打开舰船坞 */
+function openShipyard(): void {
+  router.show('shipyard');
+  renderShipyard();
+}
+
+/** 打开图鉴 */
+function openCollection(): void {
+  router.show('collection');
+  renderCollectionScreen();
+}
+
+/** 开始战斗 */
+function startBattle(): void {
+  if (!currentStageId) {
+    openStageMap();
+    return;
+  }
+  router.show('battle');
+  // 战斗画面此前隐藏，显示后需重算画布尺寸
+  requestAnimationFrame(resize);
+  session.startBattle(currentStageId);
+  session.skipBriefing();
+  playBgm('bgm_solar_battle.ogg');
+  applyShipIcons();
+}
+
+// ── 舰船图标填充 ──────────────────────────────────────────
+function applyShipIcons(): void {
+  const config = loadConfig();
+  // 只针对图标元素 —— .ship-item 本身也带 data-ship-id，
+  // 若一并设置背景图会让整行被原图铺满（background-size: auto 会溢出）。
+  for (const el of document.querySelectorAll<HTMLElement>('.ship-icon[data-ship-id]')) {
+    const shipId = el.dataset.shipId!;
+    const ship = config.ships.get(shipId as ShipId);
+    if (!ship) continue;
+    const path = RES.playerShip(shipId, 'battle');
+    el.style.backgroundImage = `url(${path}${imageExt(path)})`;
+  }
+}
+
+/** 敌舰图标填充（图鉴用） */
+function applyEnemyIcons(): void {
+  const config = loadConfig();
+  for (const el of document.querySelectorAll<HTMLElement>('.coll-icon[data-enemy-id]')) {
+    const id = el.dataset.enemyId!;
+    const enemy = config.enemies.get(id as never);
+    const variant = (enemy as { assetVariant?: string } | undefined)?.assetVariant ?? 'common';
+    const path = RES.enemyShip(id, variant);
+    el.style.backgroundImage = `url(${path}${imageExt(path)})`;
+  }
+}
+
+// ── 调试钩子（供端到端测试读取实际坐标） ────────────────────
+declare global {
+  interface Window {
+    __starWarsDebug?: () => {
+      player: { x: number; y: number; canvasY: number };
+      enemies: { x: number; y: number; canvasY: number }[];
+      canvas: { cssW: number; cssH: number; w: number; h: number; dpr: number };
+    };
+    __starWarsKill?: () => void;
+    __starWarsSetTime?: (seconds: number) => void;
+  }
+}
+
+window.__starWarsDebug = () => {
+  const world = session.currentRunner?.battleWorld ?? null;
+  return {
+    player: world
+      ? { x: world.player.x, y: world.player.y, canvasY: cy(world.player.y) }
+      : { x: 0, y: 0, canvasY: 0 },
+    enemies: world
+      ? (() => {
+          const list: { x: number; y: number; canvasY: number }[] = [];
+          world.enemies.forEach((e) => {
+            list.push({ x: e.x, y: e.y, canvasY: cy(e.y) });
+          });
+          return list;
+        })()
+      : [],
+    canvas: {
+      cssW: cssW(),
+      cssH: cssH(),
+      w: canvas.width,
+      h: canvas.height,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+    },
+  };
+};
+
+/** 设置剩余时间（用于测试超时流程） */
+window.__starWarsSetTime = (seconds: number) => {
+  const world = session.currentRunner?.battleWorld;
+  if (!world) return;
+  world.timeRemaining = seconds;
+};
+
+/** 强制结束战斗（用于测试死亡流程） */
+window.__starWarsKill = () => {
+  const world = session.currentRunner?.battleWorld;
+  if (!world) return;
+  // 逻辑层只在受伤路径置 alive=false，因此这里必须同时设置 alive
+  world.player.shield = 0;
+  world.player.invincibleTimer = 0;
+  world.player.hp = 0;
+  world.player.alive = false;
+};
+
+// ── 启动 ──────────────────────────────────────────────────
+async function boot(): Promise<void> {
+  await session.initialize();
+  await preload();
+
+  // ── 按钮绑定 ──
+  document.getElementById('btn-play')!.addEventListener('click', openStageMap);
+  document.getElementById('btn-shipyard')!.addEventListener('click', openShipyard);
+  document.getElementById('btn-collection')!.addEventListener('click', openCollection);
+  document.getElementById('btn-map-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-brief-back')!.addEventListener('click', openStageMap);
+  document.getElementById('btn-yard-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-coll-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-reset')!.addEventListener('click', () => {
+    localStorage.clear();
+    location.reload();
+  });
+  document.getElementById('btn-start')!.addEventListener('click', startBattle);
+  document.getElementById('btn-quit')!.addEventListener('click', () => {
+    session.backToMenu();
+    openMainMenu();
+  });
+
+  // 战斗结束 → 等演出播完再显示结算面板
+  // 死亡演出约 1.1s，若立刻弹面板会完全遮住爆炸，演出等于没有。
+  session.on((e) => {
+    if (e.type !== 'stageFinished') return;
+    const vm = e.result;
+    const delay = vm.victory ? 500 : 1200;
+    pendingResult = vm;
+    setTimeout(() => {
+      if (pendingResult === vm) {
+        showResult(vm);
+      }
+    }, delay);
+  });
+
+  // 结算按钮
+  document.getElementById('btn-retry')!.addEventListener('click', () => {
+    hideResult();
+    effects.clear();
+    startBattle();
+  });
+  document.getElementById('btn-home')!.addEventListener('click', () => {
+    hideResult();
+    effects.clear();
+    session.backToMenu();
+    openMainMenu();
+  });
+
+  // 初始进入主菜单
+  openMainMenu();
+  applyShipIcons();
+  applyEnemyIcons();
+
+  requestAnimationFrame(frame);
+}
+
+void boot();
