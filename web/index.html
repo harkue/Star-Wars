@@ -115,6 +115,10 @@
         <button id="btn-play" type="button" class="primary big">闯　关</button>
         <button id="btn-shipyard" type="button" class="big">舰船坞</button>
         <button id="btn-collection" type="button" class="big">图　鉴</button>
+        <button id="btn-shop" type="button" class="big">商　店</button>
+        <button id="btn-redeem" type="button" class="big">兑换码</button>
+        <button id="btn-leaderboard" type="button" class="big">排行榜</button>
+        <button id="btn-settings" type="button" class="big">设　置</button>
       </div>
 
       <p class="tip">
@@ -210,6 +214,103 @@
         <span id="coll-count" class="muted"></span>
       </div>
       <div id="coll-list" class="coll-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 商店 ══════════ -->
+  <div id="shop" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-shop-back" type="button" class="icon-btn">‹</button>
+        <h2>皮肤商店</h2>
+        <span id="shop-currencies" class="muted"></span>
+      </div>
+      <div class="filter-row">
+        <label for="shop-filter">舰型</label>
+        <select id="shop-filter">
+          <option value="">全部</option>
+          <option value="falcon">猎隼</option>
+          <option value="anvil">铁砧</option>
+          <option value="swift">蜂鸟</option>
+          <option value="thor">雷霆</option>
+          <option value="shade">幽影</option>
+          <option value="titan">泰坦</option>
+        </select>
+      </div>
+      <div id="shop-list" class="shop-list"></div>
+      <p id="shop-message" class="tip small"></p>
+    </div>
+  </div>
+
+  <!-- ══════════ 兑换码 ══════════ -->
+  <div id="redeem" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-redeem-back" type="button" class="icon-btn">‹</button>
+        <h2>兑换码</h2>
+      </div>
+      <div class="redeem-row">
+        <input id="redeem-code" type="text" placeholder="输入兑换码，如 VIP666" maxlength="32" autocomplete="off">
+        <button id="btn-redeem-code" type="button" class="primary">兑换</button>
+      </div>
+      <p id="redeem-message" class="tip small"></p>
+      <h3 class="section-title">兑换记录</h3>
+      <div id="redeem-history" class="coll-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 排行榜 ══════════ -->
+  <div id="leaderboard" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-leaderboard-back" type="button" class="icon-btn">‹</button>
+        <h2>排行榜</h2>
+        <button id="btn-leaderboard-refresh" type="button" class="link">刷新</button>
+      </div>
+      <div class="filter-row">
+        <label for="board-type">榜单</label>
+        <select id="board-type">
+          <option value="total_score">累计总分榜</option>
+          <option value="high_score">单关最高分榜</option>
+        </select>
+      </div>
+      <p id="leaderboard-note" class="tip small"></p>
+      <div id="leaderboard-list" class="coll-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 设置 ══════════ -->
+  <div id="settings" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-settings-back" type="button" class="icon-btn">‹</button>
+        <h2>设置</h2>
+      </div>
+      <div class="settings-grid">
+        <label>画质
+          <select id="set-quality">
+            <option value="high">高</option>
+            <option value="medium">中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+        <label>帧率上限
+          <select id="set-fps">
+            <option value="60">60 FPS</option>
+            <option value="30">30 FPS</option>
+          </select>
+        </label>
+        <label class="check"><input id="set-vibration" type="checkbox"> 震动反馈</label>
+        <label class="check"><input id="set-handed" type="checkbox"> 左手模式</label>
+        <label>音乐音量 <input id="set-music" type="range" min="0" max="1" step="0.05"></label>
+        <label>音效音量 <input id="set-sfx" type="range" min="0" max="1" step="0.05"></label>
+        <label>告警音量 <input id="set-alarm" type="range" min="0" max="1" step="0.05"></label>
+        <label>辅助瞄准 <input id="set-aim" type="range" min="0" max="1" step="0.05"></label>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-restart-tutorial" type="button" class="big">重看新手引导</button>
+      </div>
+      <p id="settings-message" class="tip small"></p>
     </div>
   </div>
 </div>

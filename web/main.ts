@@ -17,6 +17,7 @@ import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
+import { getShopConfig } from '../src/core/shop/index.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
 
@@ -894,6 +895,247 @@ function renderCollectionScreen(): void {
   }
 }
 
+// ── 商店 / 兑换码 / 排行榜 / 设置 ─────────────────────────
+
+const CURRENCY_LABELS: Record<string, string> = {
+  free: '免费',
+  starCoin: '星币',
+  skinShard: '碎片',
+  alloy: '合金',
+  crystal: '晶体',
+  sweepTicket: '扫荡券',
+};
+
+const RARITY_LABELS: Record<string, string> = {
+  common: '普通',
+  rare: '稀有',
+  epic: '史诗',
+};
+
+/** 渲染商店 */
+function renderShop(clearMessage = false): void {
+  const filter = document.getElementById('shop-filter') as HTMLSelectElement | null;
+  const vm = session.shop(filter?.value || undefined);
+  const currencies = document.getElementById('shop-currencies');
+  if (currencies) {
+    currencies.textContent =
+      `星币 ${vm.currencies.starCoin.toLocaleString()}　` +
+      `碎片 ${vm.currencies.skinShard}　扫荡券 ${vm.currencies.sweepTicket}`;
+  }
+
+  const container = document.getElementById('shop-list');
+  const message = document.getElementById('shop-message');
+  if (!container) return;
+  container.textContent = '';
+  if (clearMessage && message) message.textContent = '';
+
+  const report = (text: string): void => {
+    if (message) message.textContent = text;
+  };
+
+  for (const entry of vm.entries) {
+    const skin = getShopConfig().skins.find((s) => s.id === entry.id);
+    const item = document.createElement('div');
+    item.className = 'shop-item';
+    item.dataset.itemId = entry.id;
+    if (entry.owned) item.classList.add('owned');
+    if (!entry.purchasable && !entry.owned) item.classList.add('locked');
+
+    const info = document.createElement('div');
+    info.className = 'shop-info';
+    const name = document.createElement('div');
+    name.className = 'shop-name';
+    name.textContent = entry.name;
+    const meta = document.createElement('div');
+    meta.className = 'shop-meta';
+    const alt =
+      skin?.altCurrency && skin.altPrice !== undefined
+        ? ` / 碎片 ${skin.altPrice}`
+        : '';
+    meta.textContent =
+      `${entry.price.toLocaleString()} ${CURRENCY_LABELS[entry.currency] ?? entry.currency}${alt}　` +
+      `${RARITY_LABELS[entry.rarity] ?? entry.rarity}　${entry.description}`;
+    info.append(name, meta);
+    item.appendChild(info);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (entry.owned) {
+      const shipId = skin?.shipId;
+      const equipped = shipId
+        ? save.snapshot.ships[shipId]?.equippedSkin === entry.id
+        : false;
+      button.textContent = equipped ? '已装备' : '装备';
+      button.disabled = !shipId || equipped;
+      button.addEventListener('click', () => {
+        if (!shipId) return;
+        const r = session.equipSkin(shipId, entry.id);
+        report(r.success ? `已装备 ${entry.name}` : (r.error ?? '装备失败'));
+        renderShop();
+      });
+    } else if (!entry.purchasable) {
+      button.textContent = entry.lockedReason ?? '不可购买';
+      button.disabled = true;
+    } else {
+      button.textContent = '购买';
+      button.addEventListener('click', () => {
+        const r = session.purchaseItem(entry.id);
+        report(r.success ? `已购买 ${entry.name}` : (r.error ?? '购买失败'));
+        renderShop();
+        renderMainMenu();
+      });
+    }
+    item.appendChild(button);
+    container.appendChild(item);
+  }
+}
+
+/** 渲染兑换记录 */
+function renderRedeemHistory(): void {
+  const container = document.getElementById('redeem-history');
+  if (!container) return;
+  container.textContent = '';
+  for (const h of save.snapshot.redeemHistory.slice(0, 20)) {
+    const item = document.createElement('div');
+    item.className = 'rank-item';
+    const code = document.createElement('span');
+    code.className = 'rank-name';
+    code.textContent = h.code;
+    const rewards = document.createElement('span');
+    rewards.className = 'rank-score';
+    rewards.textContent = h.rewards;
+    const time = document.createElement('span');
+    time.className = 'muted';
+    time.textContent = new Date(h.timestamp).toLocaleDateString();
+    item.append(code, rewards, time);
+    container.appendChild(item);
+  }
+}
+
+/** 执行兑换 */
+function submitRedeem(): void {
+  const input = document.getElementById('redeem-code') as HTMLInputElement | null;
+  const message = document.getElementById('redeem-message');
+  if (!input) return;
+  const code = input.value.trim();
+  if (!code) {
+    if (message) message.textContent = '请输入兑换码';
+    return;
+  }
+  const r = session.redeem(code);
+  if (message) message.textContent = r.success ? '兑换成功，奖励已到账' : (r.error ?? '兑换失败');
+  if (r.success) {
+    input.value = '';
+    renderMainMenu();
+  }
+  renderRedeemHistory();
+}
+
+/** 渲染排行榜 */
+async function renderLeaderboard(): Promise<void> {
+  const container = document.getElementById('leaderboard-list');
+  const note = document.getElementById('leaderboard-note');
+  const select = document.getElementById('board-type') as HTMLSelectElement | null;
+  if (!container || !select) return;
+  const type = select.value as 'total_score' | 'high_score';
+  container.textContent = '';
+  if (note) note.textContent = '正在加载榜单…';
+
+  const entries = await session.fetchLeaderboard(type);
+  if (note) {
+    note.textContent = session.leaderboardApi
+      ? '在线排行榜'
+      : '离线模式：展示本地历史最佳成绩';
+  }
+  if (entries.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = '暂无成绩，先去闯关吧';
+    container.appendChild(empty);
+    return;
+  }
+  for (const e of entries) {
+    const item = document.createElement('div');
+    item.className = 'rank-item';
+    if (e.isSelf) item.classList.add('self');
+    const rank = document.createElement('span');
+    rank.className = 'rank-no';
+    rank.textContent = String(e.rank);
+    const name = document.createElement('span');
+    name.className = 'rank-name';
+    name.textContent = `${e.displayName}　${'★'.repeat(e.stars)}`;
+    const score = document.createElement('span');
+    score.className = 'rank-score';
+    score.textContent = e.score.toLocaleString();
+    item.append(rank, name, score);
+    container.appendChild(item);
+  }
+}
+
+/** 渲染设置 */
+function renderSettings(): void {
+  const s = session.settings();
+  const setSelect = (id: string, value: string): void => {
+    const el = document.getElementById(id) as HTMLSelectElement | null;
+    if (el) el.value = value;
+  };
+  const setCheckbox = (id: string, value: boolean): void => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (el) el.checked = value;
+  };
+  const setRange = (id: string, value: number): void => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (el) el.value = String(value);
+  };
+  setSelect('set-quality', s.quality);
+  setSelect('set-fps', String(s.maxFps));
+  setCheckbox('set-vibration', s.vibration);
+  setCheckbox('set-handed', s.leftHanded);
+  setRange('set-music', s.musicVolume);
+  setRange('set-sfx', s.sfxVolume);
+  setRange('set-alarm', s.alarmVolume);
+  setRange('set-aim', s.aimAssist);
+}
+
+/** 绑定设置控件（只绑定一次） */
+function bindSettingsControls(): void {
+  const message = document.getElementById('settings-message');
+  const changed = (text = '设置已保存'): void => {
+    if (message) message.textContent = text;
+  };
+  const select = (id: string, apply: (value: string) => void): void => {
+    document.getElementById(id)?.addEventListener('change', (e) => {
+      apply((e.target as HTMLSelectElement).value);
+      changed();
+    });
+  };
+  const checkbox = (id: string, apply: (value: boolean) => void): void => {
+    document.getElementById(id)?.addEventListener('change', (e) => {
+      apply((e.target as HTMLInputElement).checked);
+      changed();
+    });
+  };
+  const range = (id: string, apply: (value: number) => void): void => {
+    document.getElementById(id)?.addEventListener('input', (e) => {
+      apply(Number((e.target as HTMLInputElement).value));
+      changed();
+    });
+  };
+
+  select('set-quality', (v) => session.updateSettings({ quality: v as 'high' | 'medium' | 'low' }));
+  select('set-fps', (v) => session.updateSettings({ maxFps: Number(v) as 30 | 60 }));
+  checkbox('set-vibration', (v) => session.updateSettings({ vibration: v }));
+  checkbox('set-handed', (v) => session.updateSettings({ leftHanded: v }));
+  range('set-music', (v) => session.updateSettings({ musicVolume: v }));
+  range('set-sfx', (v) => session.updateSettings({ sfxVolume: v }));
+  range('set-alarm', (v) => session.updateSettings({ alarmVolume: v }));
+  range('set-aim', (v) => session.updateSettings({ aimAssist: v }));
+  document.getElementById('btn-restart-tutorial')?.addEventListener('click', () => {
+    session.restartTutorial();
+    changed('新手引导已重置，下次进入战斗时会重新显示');
+  });
+}
+
 // ── 界面切换 ──────────────────────────────────────────────
 
 /** 打开关卡选择 */
@@ -925,6 +1167,34 @@ function openShipyard(): void {
 function openCollection(): void {
   router.show('collection');
   renderCollectionScreen();
+}
+
+/** 打开商店 */
+function openShop(): void {
+  session.openShop();
+  router.show('shop');
+  renderShop(true);
+}
+
+/** 打开兑换码 */
+function openRedeem(): void {
+  session.openRedeem();
+  router.show('redeem');
+  renderRedeemHistory();
+}
+
+/** 打开排行榜 */
+function openLeaderboard(): void {
+  session.openLeaderboard();
+  router.show('leaderboard');
+  void renderLeaderboard();
+}
+
+/** 打开设置 */
+function openSettings(): void {
+  session.openSettings();
+  router.show('settings');
+  renderSettings();
 }
 
 /** 开始战斗 */
@@ -1033,10 +1303,27 @@ async function boot(): Promise<void> {
   document.getElementById('btn-play')!.addEventListener('click', openStageMap);
   document.getElementById('btn-shipyard')!.addEventListener('click', openShipyard);
   document.getElementById('btn-collection')!.addEventListener('click', openCollection);
+  document.getElementById('btn-shop')!.addEventListener('click', openShop);
+  document.getElementById('btn-redeem')!.addEventListener('click', openRedeem);
+  document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
+  document.getElementById('btn-settings')!.addEventListener('click', openSettings);
   document.getElementById('btn-map-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-brief-back')!.addEventListener('click', openStageMap);
   document.getElementById('btn-yard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-coll-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-shop-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-redeem-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-leaderboard-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-settings-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('shop-filter')!.addEventListener('change', () => renderShop());
+  document.getElementById('btn-redeem-code')!.addEventListener('click', submitRedeem);
+  document.getElementById('btn-leaderboard-refresh')!.addEventListener('click', () => {
+    void renderLeaderboard();
+  });
+  document.getElementById('board-type')!.addEventListener('change', () => {
+    void renderLeaderboard();
+  });
+  bindSettingsControls();
   document.getElementById('btn-reset')!.addEventListener('click', () => {
     localStorage.clear();
     location.reload();

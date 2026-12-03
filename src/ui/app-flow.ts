@@ -13,9 +13,17 @@ import { loadConfig } from '../config/index.ts';
 import { StageRunner } from '../core/stage/runner.ts';
 import type { BattleInput, BattleOutcome } from '../core/battle/world.ts';
 import { SaveManager } from '../core/save/index.ts';
-import type { SaveData } from '../core/save/index.ts';
+import type { SaveData, SaveSettings } from '../core/save/index.ts';
+import {
+  equipSkin,
+  listShop,
+  purchase,
+  redeemCode,
+} from '../core/shop/index.ts';
+import type { PurchaseResult, ShopEntry } from '../core/shop/index.ts';
 import type { ShipId } from '../core/types.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
+import { calculateTotalScore } from '../core/score/index.ts';
 import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
 import {
   applyBattleToWeekly,
@@ -164,6 +172,88 @@ export class GameSession {
     return buildCollection(this.save.snapshot);
   }
 
+  /** 商店数据 */
+  shop(shipId?: string): {
+    currencies: SaveData['currencies'];
+    entries: ShopEntry[];
+  } {
+    return {
+      currencies: { ...this.save.snapshot.currencies },
+      entries: listShop(this.save.snapshot, shipId),
+    };
+  }
+
+  /** 设置数据 */
+  settings(): SaveSettings & {
+    tutorialCompleted: boolean;
+    tutorialSkipped: boolean;
+  } {
+    return {
+      ...this.save.snapshot.settings,
+      tutorialCompleted: this.tutorial.snapshot.completed,
+      tutorialSkipped: this.tutorial.snapshot.skipped,
+    };
+  }
+
+  /** 本地榜单（未登录或服务端不可用时的降级展示） */
+  localLeaderboard(
+    type: LeaderboardType,
+    stageId?: string,
+  ): LeaderboardEntry[] {
+    const snapshot = this.save.snapshot;
+    const stageIds = stageId
+      ? [stageId]
+      : loadConfig().stageOrder.filter((id) => snapshot.stages[id]?.cleared);
+
+    if (type === 'total_score') {
+      const bestScores = Object.fromEntries(
+        Object.entries(snapshot.stages).map(([id, p]) => [id, p.bestScore]),
+      );
+      return [
+        {
+          rank: 1,
+          userId: 'self',
+          displayName: '我',
+          score: calculateTotalScore(bestScores),
+          stars: Object.values(snapshot.stages).reduce((s, p) => s + p.stars, 0),
+          isSelf: true,
+        },
+      ];
+    }
+
+    const entries = stageIds
+      .filter((id) => snapshot.stages[id]?.cleared)
+      .map((id) => ({
+        rank: 0,
+        userId: `self:${id}`,
+        displayName: `我 · ${id}`,
+        score: snapshot.stages[id]!.bestScore,
+        stars: snapshot.stages[id]!.stars,
+        isSelf: true,
+      }));
+    entries.sort((a, b) => b.score - a.score);
+    entries.forEach((e, i) => {
+      e.rank = i + 1;
+    });
+    return entries;
+  }
+
+  /** 拉取榜单（服务端不可用则回退本地） */
+  async fetchLeaderboard(
+    type: LeaderboardType,
+    stageId?: string,
+  ): Promise<LeaderboardEntry[]> {
+    const token = this.getSessionToken();
+    if (this.leaderboardApi && token) {
+      try {
+        return await this.leaderboardApi.fetch(token, type, { stageId });
+      } catch {
+        // 网络异常按本地榜展示
+      }
+    }
+    return this.localLeaderboard(type, stageId);
+  }
+
   // ── 导航 ──────────────────────────────────────────────
 
   /** 进入舰船坞 */
@@ -206,6 +296,61 @@ export class GameSession {
   /** 进入星系地图 */
   openStageMap(): void {
     this.screens.navigate('stage_map');
+  }
+
+  /** 进入商店 */
+  openShop(): void {
+    this.screens.navigate('shop');
+  }
+
+  /** 进入兑换码 */
+  openRedeem(): void {
+    this.screens.navigate('redeem');
+  }
+
+  /** 进入排行榜 */
+  openLeaderboard(): void {
+    this.screens.navigate('leaderboard');
+  }
+
+  /** 进入设置 */
+  openSettings(): void {
+    this.screens.navigate('settings');
+  }
+
+  // ── 商店 / 兑换码 / 设置操作 ──────────────────────────
+
+  /** 购买商品并立即写盘 */
+  purchaseItem(itemId: string): PurchaseResult {
+    const result = purchase(this.save.snapshot, itemId);
+    if (result.success) this.save.flush();
+    return result;
+  }
+
+  /** 装备已拥有的皮肤 */
+  equipSkin(shipId: string, skinId: string): PurchaseResult {
+    const result = equipSkin(this.save.snapshot, shipId, skinId);
+    if (result.success) this.save.flush();
+    return result;
+  }
+
+  /** 兑换码兑换并立即写盘 */
+  redeem(code: string): PurchaseResult {
+    const result = redeemCode(this.save.snapshot, code);
+    if (result.success) this.save.flush();
+    return result;
+  }
+
+  /** 更新设置项 */
+  updateSettings(patch: Partial<SaveSettings>): void {
+    this.save.mutate((data) => {
+      data.settings = { ...data.settings, ...patch };
+    });
+  }
+
+  /** 重看新手引导（设置页触发，不影响关卡进度） */
+  restartTutorial(): void {
+    this.tutorial.restart();
   }
 
   // ── 战斗 ──────────────────────────────────────────────

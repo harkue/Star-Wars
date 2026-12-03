@@ -245,6 +245,57 @@ describe('战斗中的界面数据', () => {
   });
 });
 
+describe('商店 / 兑换码 / 排行榜 / 设置入口', () => {
+  it('可导航到 V1.0 界面', () => {
+    const { session } = makeSession();
+    session.openShop();
+    expect(session.screens.screen).toBe('shop');
+    session.openRedeem();
+    expect(session.screens.screen).toBe('redeem');
+    session.openLeaderboard();
+    expect(session.screens.screen).toBe('leaderboard');
+    session.openSettings();
+    expect(session.screens.screen).toBe('settings');
+  });
+
+  it('购买与兑换直接写入存档', () => {
+    const { session, save } = makeSession();
+    save.mutate((d) => {
+      d.currencies.starCoin = 2000;
+      d.currencies.skinShard = 0;
+    });
+    expect(session.purchaseItem('sweep_ticket_5').success).toBe(true);
+    expect(session.snapshot.currencies.sweepTicket).toBe(5);
+    expect(session.redeem('VIP666').success).toBe(true);
+    expect(session.snapshot.currencies.starCoin).toBeGreaterThan(2000);
+  });
+
+  it('设置更新与引导重看可用', () => {
+    const { session } = makeSession();
+    session.tutorial.skip();
+    expect(session.settings().tutorialSkipped).toBe(true);
+    session.updateSettings({ quality: 'low', maxFps: 30 });
+    expect(session.settings().quality).toBe('low');
+    expect(session.settings().maxFps).toBe(30);
+    session.restartTutorial();
+    expect(session.settings().tutorialSkipped).toBe(false);
+  });
+
+  it('本地榜单从历史成绩生成', async () => {
+    const { session, save } = makeSession();
+    save.mutate((d) => {
+      d.stages['1-1'] = {
+        stars: 3, bestScore: 9000, bestTime: 60, cleared: true, sweepCount: 0,
+      };
+    });
+    const high = session.localLeaderboard('high_score');
+    expect(high).toHaveLength(1);
+    expect(high[0]!.score).toBe(9000);
+    const fetched = await session.fetchLeaderboard('total_score');
+    expect(fetched[0]!.score).toBe(9000);
+  });
+});
+
 describe('事件派发', () => {
   it('战斗结束派发 stageFinished', () => {
     const { session } = makeSession();

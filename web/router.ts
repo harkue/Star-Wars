@@ -20,6 +20,10 @@ export type WebScreen =
   | 'stage_briefing'
   | 'shipyard'
   | 'collection'
+  | 'shop'
+  | 'redeem'
+  | 'leaderboard'
+  | 'settings'
   | 'battle';
 
 /** 界面元素注册表 */
@@ -39,6 +43,10 @@ export class WebRouter {
     this.register('stage_briefing', 'stage-briefing');
     this.register('shipyard', 'shipyard');
     this.register('collection', 'collection');
+    this.register('shop', 'shop');
+    this.register('redeem', 'redeem');
+    this.register('leaderboard', 'leaderboard');
+    this.register('settings', 'settings');
     this.register('battle', 'game-stage');
   }
 
