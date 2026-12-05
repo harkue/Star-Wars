@@ -130,7 +130,9 @@ for (const id of REQUIRED_EFFECTS) {
   if (!resolveFile(path)) warn(`特效贴图缺失: ${path}`);
 }
 
-for (const id of ['energy', 'coin']) {
+// 逻辑层实际掉落的所有拾取物类型（world.ts spawnDrops，#67 接入渲染）
+const REQUIRED_PICKUPS = ['energy', 'coin', 'ammo', 'crystal', 'shield_module', 'skin_shard'];
+for (const id of REQUIRED_PICKUPS) {
   const path = ASSET_PATHS.pickup(id);
   checked += 1;
   if (!resolveFile(path)) error(`拾取物贴图缺失: ${path}`);
@@ -204,7 +206,7 @@ for (const boss of config.bosses.values()) {
 for (const skin of skins) referenced.add(ASSET_PATHS.playerSkin(skin.image));
 for (const id of REQUIRED_BULLETS) referenced.add(ASSET_PATHS.bullet(id));
 for (const id of REQUIRED_EFFECTS) referenced.add(ASSET_PATHS.effect(id));
-for (const id of ['energy', 'coin']) referenced.add(ASSET_PATHS.pickup(id));
+for (const id of REQUIRED_PICKUPS) referenced.add(ASSET_PATHS.pickup(id));
 for (const location of backgroundLocations) {
   for (const layer of ['far', 'mid', 'near']) {
     referenced.add(ASSET_PATHS.background(location, layer));
@@ -222,12 +224,21 @@ const EXT_PREFIXES = [
   'icon_',
 ];
 
+/** 已登记的预留资源（V1.5 特效包范围，PRD §3.3 引擎/护盾特效切换） */
+const RESERVED_ASSETS = new Set([
+  'resources/effects/effect_engine_trail_01',
+  'resources/effects/effect_explode_boss_01',
+  'resources/effects/effect_shield_break_01',
+]);
+
 const orphanCandidates: string[] = [];
 for (const dir of ['ships', 'bullets', 'effects', 'pickups', 'backgrounds', 'ui']) {
   for (const f of filesIn(dir)) {
     const stem = f.replace(/\.(png|jpg|jpeg|webp|ogg|wav)$/i, '');
     const path = `resources/${dir}/${stem}`;
     if (referenced.has(path)) continue;
+    // 已登记的预留资源（V1.5 特效包）不算孤儿
+    if (RESERVED_ASSETS.has(path)) continue;
     // 音频资源单独管理
     if (dir === 'audio') continue;
     // 扩展资源（多姿态/多涂装/后续版本敌舰）不算孤儿

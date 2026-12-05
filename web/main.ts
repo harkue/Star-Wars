@@ -438,7 +438,7 @@ async function preload(): Promise<void> {
   for (const e of ['explode_small', 'explode_mid', 'hit_spark']) {
     paths.add(RES.effect(e));
   }
-  for (const p of ['energy', 'coin']) {
+  for (const p of ['energy', 'coin', 'ammo', 'crystal', 'shield_module', 'skin_shard']) {
     paths.add(RES.pickup(p));
   }
 
@@ -554,8 +554,15 @@ function render(world: BattleWorld | null): void {
   });
 
   // 拾取物
+  // 拾取物（#67：贴图渲染，缺资源回退色块）
   world.pickups.forEach((p) => {
-    drawCircle(p.x, p.y, 10, '#7dff8a');
+    const path = RES.pickup(p.item);
+    const img = images.get(path);
+    if (img) {
+      drawSprite(img, p.x, p.y, 26);
+    } else {
+      drawCircle(p.x, p.y, 10, '#7dff8a');
+    }
   });
 
   // 敌舰
