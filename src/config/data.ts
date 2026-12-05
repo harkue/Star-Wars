@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-02T13:23:50.750Z
+ * 生成时间：2026-12-05T13:43:23.448Z
  */
 
 /** 来自 config/ships.json */
@@ -175,7 +175,7 @@ export const shipsData = {
           "contactDamage": 999
         }
       },
-      "unlockText": "通关「近域星区」"
+      "unlockText": "通关近域星区首关（半人马前哨）"
     },
     {
       "id": "titan",
@@ -1378,6 +1378,872 @@ export const stagesData = {
           "value": 40
         }
       ]
+    },
+    {
+      "id": "near-1",
+      "name": "半人马前哨",
+      "region": "near",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 6,
+              "interval": 2.6,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 2.0,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 150
+        },
+        {
+          "type": "graze_over",
+          "value": 45
+        }
+      ]
+    },
+    {
+      "id": "near-2",
+      "name": "耀斑穿越",
+      "region": "near",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.4,
+          "corridorLanes": 6,
+          "segments": 26,
+          "corridorTopY": 25,
+          "ambushRadius": 340
+        }
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.2,
+              "count": 5,
+              "interval": 0.8,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.0,
+              "count": 6,
+              "interval": 0.75,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 50
+        },
+        {
+          "type": "graze_over",
+          "value": 85
+        }
+      ]
+    },
+    {
+      "id": "near-3",
+      "name": "机械泰坦",
+      "region": "near",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "cygnus",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.0,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 100
+        },
+        {
+          "type": "graze_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "near-4",
+      "name": "冰雾护航",
+      "region": "near",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 600,
+          "escortShield": 250,
+          "escortSpeed": 110,
+          "checkpoints": 5,
+          "targetAttackProb": 0.5
+        }
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 2.0,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 2.0,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2.0,
+              "count": 3,
+              "interval": 2.6,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 2.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "near-5",
+      "name": "星门残骸",
+      "region": "near",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2.0,
+              "count": 6,
+              "interval": 2.0,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3.0,
+              "path": "hover",
+              "enemyType": "carrier"
+            },
+            {
+              "delay": 2.0,
+              "count": 3,
+              "interval": 2.8,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.9,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2.0,
+              "count": 12,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 150
+        },
+        {
+          "type": "graze_over",
+          "value": 50
+        }
+      ]
+    },
+    {
+      "id": "near-6",
+      "name": "X 射线据点",
+      "region": "near",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 800,
+          "outpostShield": 350,
+          "targetAttackProb": 0.6,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.55,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2.0,
+              "count": 6,
+              "interval": 2.0,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2.0,
+              "count": 6,
+              "interval": 1.85,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2.0,
+              "count": 2,
+              "interval": 2.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "near-7",
+      "name": "猎户尘幕",
+      "region": "near",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.35,
+          "corridorLanes": 6,
+          "segments": 24,
+          "corridorTopY": 20,
+          "ambushRadius": 400
+        }
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.0,
+              "count": 2,
+              "interval": 0.9,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.0,
+              "count": 3,
+              "interval": 0.9,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 6,
+              "interval": 0.7,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 0.6,
+              "count": 4,
+              "interval": 0.7,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 1.2,
+              "count": 3,
+              "interval": 0.9,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        },
+        {
+          "type": "graze_over",
+          "value": 100
+        }
+      ]
+    },
+    {
+      "id": "near-8",
+      "name": "跃迁伏击",
+      "region": "near",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 90,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 65,
+          "segments": 16,
+          "corridorTopY": 180,
+          "gateRadius": 220,
+          "ambushRadius": 420,
+          "corridorInterval": 0.5,
+          "corridorLanes": 5
+        }
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": 90,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.0,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 3,
+              "interval": 2.0,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "near-9",
+      "name": "旋臂终站",
+      "region": "near",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "near",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3.0,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2.0,
+              "count": 2,
+              "interval": 3.2,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2.0,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2.0,
+              "count": 8,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 70
+        }
+      ]
     }
   ]
 } as const;
@@ -1467,7 +2333,16 @@ export const economyData = {
     { "stageId": "1-7", "starCoin": 3600, "alloy": 480, "crystal": 3, "skinShard": 6 },
     { "stageId": "1-8", "starCoin": 4067, "alloy": 540, "crystal": 4, "skinShard": 6 },
     { "stageId": "1-9", "starCoin": 4533, "alloy": 600, "crystal": 5, "skinShard": 7 },
-    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 }
+    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 },
+    { "stageId": "near-1", "starCoin": 6000, "alloy": 800, "crystal": 4, "skinShard": 8 },
+    { "stageId": "near-2", "starCoin": 6950, "alloy": 900, "crystal": 5, "skinShard": 9 },
+    { "stageId": "near-3", "starCoin": 7900, "alloy": 1000, "crystal": 6, "skinShard": 10 },
+    { "stageId": "near-4", "starCoin": 8850, "alloy": 1100, "crystal": 7, "skinShard": 11 },
+    { "stageId": "near-5", "starCoin": 9800, "alloy": 1200, "crystal": 8, "skinShard": 12 },
+    { "stageId": "near-6", "starCoin": 10750, "alloy": 1300, "crystal": 9, "skinShard": 13 },
+    { "stageId": "near-7", "starCoin": 11700, "alloy": 1400, "crystal": 10, "skinShard": 14 },
+    { "stageId": "near-8", "starCoin": 12650, "alloy": 1500, "crystal": 11, "skinShard": 15 },
+    { "stageId": "near-9", "starCoin": 13600, "alloy": 1600, "crystal": 12, "skinShard": 16 }
   ],
   "repeatRewards": [
     { "stageId": "1-1", "starCoin": 120, "alloy": 30, "crystal": 0 },
@@ -1479,7 +2354,16 @@ export const economyData = {
     { "stageId": "1-7", "starCoin": 420, "alloy": 105, "crystal": 0 },
     { "stageId": "1-8", "starCoin": 480, "alloy": 120, "crystal": 0 },
     { "stageId": "1-9", "starCoin": 500, "alloy": 125, "crystal": 0 },
-    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 }
+    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 },
+    { "stageId": "near-1", "starCoin": 700, "alloy": 160, "crystal": 0 },
+    { "stageId": "near-2", "starCoin": 800, "alloy": 180, "crystal": 0 },
+    { "stageId": "near-3", "starCoin": 900, "alloy": 200, "crystal": 1 },
+    { "stageId": "near-4", "starCoin": 1000, "alloy": 220, "crystal": 1 },
+    { "stageId": "near-5", "starCoin": 1100, "alloy": 240, "crystal": 1 },
+    { "stageId": "near-6", "starCoin": 1200, "alloy": 260, "crystal": 1 },
+    { "stageId": "near-7", "starCoin": 1300, "alloy": 280, "crystal": 2 },
+    { "stageId": "near-8", "starCoin": 1400, "alloy": 300, "crystal": 2 },
+    { "stageId": "near-9", "starCoin": 1500, "alloy": 320, "crystal": 2 }
   ],
   "currencies": {
     "starCoin": "星币（关卡掉落）",

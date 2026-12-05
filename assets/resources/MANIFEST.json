@@ -1,7 +1,15 @@
 {
-  "total": 89,
-  "totalBytes": 8222484,
+  "total": 98,
+  "totalBytes": 8677375,
   "bundles": {
+    "solar": {
+      "count": 31,
+      "bytes": 2505584
+    },
+    "near": {
+      "count": 9,
+      "bytes": 454891
+    },
     "common": {
       "count": 22,
       "bytes": 2896521
@@ -9,10 +17,6 @@
     "main": {
       "count": 36,
       "bytes": 2820379
-    },
-    "solar": {
-      "count": 31,
-      "bytes": 2505584
     }
   },
   "assets": [
@@ -33,6 +37,42 @@
       "path": "resources/backgrounds/bg_asteroid_near_01",
       "size": 123153,
       "bundle": "solar"
+    },
+    {
+      "file": "backgrounds/bg_centauri_far_01.jpg",
+      "path": "resources/backgrounds/bg_centauri_far_01",
+      "size": 52138,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_centauri_mid_01.jpg",
+      "path": "resources/backgrounds/bg_centauri_mid_01",
+      "size": 50352,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_centauri_near_01.jpg",
+      "path": "resources/backgrounds/bg_centauri_near_01",
+      "size": 55924,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_cygnus_far_01.jpg",
+      "path": "resources/backgrounds/bg_cygnus_far_01",
+      "size": 52103,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_cygnus_mid_01.jpg",
+      "path": "resources/backgrounds/bg_cygnus_mid_01",
+      "size": 48626,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_cygnus_near_01.jpg",
+      "path": "resources/backgrounds/bg_cygnus_near_01",
+      "size": 49893,
+      "bundle": "near"
     },
     {
       "file": "backgrounds/bg_jupiter_far_01.jpg",
@@ -71,6 +111,24 @@
       "bundle": "common"
     },
     {
+      "file": "backgrounds/bg_orion_far_01.jpg",
+      "path": "resources/backgrounds/bg_orion_far_01",
+      "size": 50528,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_orion_mid_01.jpg",
+      "path": "resources/backgrounds/bg_orion_mid_01",
+      "size": 46182,
+      "bundle": "near"
+    },
+    {
+      "file": "backgrounds/bg_orion_near_01.jpg",
+      "path": "resources/backgrounds/bg_orion_near_01",
+      "size": 49145,
+      "bundle": "near"
+    },
+    {
       "file": "backgrounds/bg_venus_far_01.jpg",
       "path": "resources/backgrounds/bg_venus_far_01",
       "size": 60416,
@@ -86,36 +144,6 @@
       "file": "backgrounds/bg_venus_near_01.jpg",
       "path": "resources/backgrounds/bg_venus_near_01",
       "size": 128891,
-      "bundle": "solar"
-    },
-    {
-      "file": "ships/boss_archon_hive_01.png",
-      "path": "resources/ships/boss_archon_hive_01",
-      "size": 298988,
-      "bundle": "common"
-    },
-    {
-      "file": "ships/boss_magmion_hive_01.png",
-      "path": "resources/ships/boss_magmion_hive_01",
-      "size": 286299,
-      "bundle": "common"
-    },
-    {
-      "file": "ships/boss_nyx_hive_01.png",
-      "path": "resources/ships/boss_nyx_hive_01",
-      "size": 270170,
-      "bundle": "common"
-    },
-    {
-      "file": "ships/boss_omega_hive_01.png",
-      "path": "resources/ships/boss_omega_hive_01",
-      "size": 276740,
-      "bundle": "common"
-    },
-    {
-      "file": "ships/boss_seraph_hive_01.png",
-      "path": "resources/ships/boss_seraph_hive_01",
-      "size": 332189,
       "bundle": "solar"
     },
     {
@@ -176,6 +204,72 @@
       "file": "effects/effect_shield_break_01.png",
       "path": "resources/effects/effect_shield_break_01",
       "size": 84378,
+      "bundle": "solar"
+    },
+    {
+      "file": "pickups/pickup_ammo_common_01.png",
+      "path": "resources/pickups/pickup_ammo_common_01",
+      "size": 9778,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_coin_common_01.png",
+      "path": "resources/pickups/pickup_coin_common_01",
+      "size": 23858,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_crystal_common_01.png",
+      "path": "resources/pickups/pickup_crystal_common_01",
+      "size": 14556,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_energy_common_01.png",
+      "path": "resources/pickups/pickup_energy_common_01",
+      "size": 22174,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_shield_module_common_01.png",
+      "path": "resources/pickups/pickup_shield_module_common_01",
+      "size": 21253,
+      "bundle": "main"
+    },
+    {
+      "file": "pickups/pickup_skin_shard_common_01.png",
+      "path": "resources/pickups/pickup_skin_shard_common_01",
+      "size": 14907,
+      "bundle": "main"
+    },
+    {
+      "file": "ships/boss_archon_hive_01.png",
+      "path": "resources/ships/boss_archon_hive_01",
+      "size": 298988,
+      "bundle": "common"
+    },
+    {
+      "file": "ships/boss_magmion_hive_01.png",
+      "path": "resources/ships/boss_magmion_hive_01",
+      "size": 286299,
+      "bundle": "common"
+    },
+    {
+      "file": "ships/boss_nyx_hive_01.png",
+      "path": "resources/ships/boss_nyx_hive_01",
+      "size": 270170,
+      "bundle": "common"
+    },
+    {
+      "file": "ships/boss_omega_hive_01.png",
+      "path": "resources/ships/boss_omega_hive_01",
+      "size": 276740,
+      "bundle": "common"
+    },
+    {
+      "file": "ships/boss_seraph_hive_01.png",
+      "path": "resources/ships/boss_seraph_hive_01",
+      "size": 332189,
       "bundle": "solar"
     },
     {
@@ -243,126 +337,6 @@
       "path": "resources/ships/enemy_warper_common_01",
       "size": 34783,
       "bundle": "solar"
-    },
-    {
-      "file": "ui/icon_alloy_common_01.png",
-      "path": "resources/ui/icon_alloy_common_01",
-      "size": 74896,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_ammo_common_01.png",
-      "path": "resources/ui/icon_ammo_common_01",
-      "size": 51842,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_app_1024_01.jpg",
-      "path": "resources/ui/icon_app_1024_01",
-      "size": 170474,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_app_120_01.jpg",
-      "path": "resources/ui/icon_app_120_01",
-      "size": 7668,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_app_180_01.jpg",
-      "path": "resources/ui/icon_app_180_01",
-      "size": 18196,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_app_512_01.jpg",
-      "path": "resources/ui/icon_app_512_01",
-      "size": 55330,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_app_76_01.jpg",
-      "path": "resources/ui/icon_app_76_01",
-      "size": 5531,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_coin_common_01.png",
-      "path": "resources/ui/icon_coin_common_01",
-      "size": 71830,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_crystal_common_01.png",
-      "path": "resources/ui/icon_crystal_common_01",
-      "size": 50490,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_hp_common_01.png",
-      "path": "resources/ui/icon_hp_common_01",
-      "size": 54592,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_objective_common_01.png",
-      "path": "resources/ui/icon_objective_common_01",
-      "size": 58834,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_shield_common_01.png",
-      "path": "resources/ui/icon_shield_common_01",
-      "size": 62165,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_skill_common_01.png",
-      "path": "resources/ui/icon_skill_common_01",
-      "size": 58162,
-      "bundle": "main"
-    },
-    {
-      "file": "ui/icon_star_common_01.png",
-      "path": "resources/ui/icon_star_common_01",
-      "size": 37925,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_ammo_common_01.png",
-      "path": "resources/pickups/pickup_ammo_common_01",
-      "size": 9778,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_coin_common_01.png",
-      "path": "resources/pickups/pickup_coin_common_01",
-      "size": 23858,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_crystal_common_01.png",
-      "path": "resources/pickups/pickup_crystal_common_01",
-      "size": 14556,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_energy_common_01.png",
-      "path": "resources/pickups/pickup_energy_common_01",
-      "size": 22174,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_shield_module_common_01.png",
-      "path": "resources/pickups/pickup_shield_module_common_01",
-      "size": 21253,
-      "bundle": "main"
-    },
-    {
-      "file": "pickups/pickup_skin_shard_common_01.png",
-      "path": "resources/pickups/pickup_skin_shard_common_01",
-      "size": 14907,
-      "bundle": "main"
     },
     {
       "file": "ships/player_anvil_battle_01.png",
@@ -495,6 +469,90 @@
       "path": "resources/ships/player_titan_idle_01",
       "size": 87284,
       "bundle": "common"
+    },
+    {
+      "file": "ui/icon_alloy_common_01.png",
+      "path": "resources/ui/icon_alloy_common_01",
+      "size": 74896,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_ammo_common_01.png",
+      "path": "resources/ui/icon_ammo_common_01",
+      "size": 51842,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_1024_01.jpg",
+      "path": "resources/ui/icon_app_1024_01",
+      "size": 170474,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_120_01.jpg",
+      "path": "resources/ui/icon_app_120_01",
+      "size": 7668,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_180_01.jpg",
+      "path": "resources/ui/icon_app_180_01",
+      "size": 18196,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_512_01.jpg",
+      "path": "resources/ui/icon_app_512_01",
+      "size": 55330,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_app_76_01.jpg",
+      "path": "resources/ui/icon_app_76_01",
+      "size": 5531,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_coin_common_01.png",
+      "path": "resources/ui/icon_coin_common_01",
+      "size": 71830,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_crystal_common_01.png",
+      "path": "resources/ui/icon_crystal_common_01",
+      "size": 50490,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_hp_common_01.png",
+      "path": "resources/ui/icon_hp_common_01",
+      "size": 54592,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_objective_common_01.png",
+      "path": "resources/ui/icon_objective_common_01",
+      "size": 58834,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_shield_common_01.png",
+      "path": "resources/ui/icon_shield_common_01",
+      "size": 62165,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_skill_common_01.png",
+      "path": "resources/ui/icon_skill_common_01",
+      "size": 58162,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_star_common_01.png",
+      "path": "resources/ui/icon_star_common_01",
+      "size": 37925,
+      "bundle": "main"
     },
     {
       "file": "ui/ui_battle_hud_01.png",

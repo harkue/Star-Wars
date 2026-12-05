@@ -13,15 +13,44 @@ describe('配置表加载', () => {
     expect(config.ships.size).toBe(6);
     expect(config.enemies.size).toBe(11);
     expect(config.bosses.size).toBe(5);
-    expect(config.stages.size).toBe(10);
+    expect(config.stages.size).toBe(19);
     expect(config.difficulty.size).toBeGreaterThan(0);
   });
 
-  it('关卡顺序与 PRD §5.5 一致', () => {
+  it('关卡顺序与 PRD §5.5 / §5.7 一致', () => {
     expect(config.stageOrder).toEqual([
       '1-1', '1-2', '1-3', '1-4', '1-5',
       '1-6', '1-7', '1-8', '1-9', '1-10',
+      'near-1', 'near-2', 'near-3', 'near-4', 'near-5',
+      'near-6', 'near-7', 'near-8', 'near-9',
     ]);
+  });
+
+  it('近域 9 关使用 near 难度并覆盖 3 个背景地点', () => {
+    const nearStages = [...config.stages.values()].filter((s) => s.region === 'near');
+    expect(nearStages.map((s) => s.id)).toEqual([
+      'near-1', 'near-2', 'near-3', 'near-4', 'near-5',
+      'near-6', 'near-7', 'near-8', 'near-9',
+    ]);
+    for (const stage of nearStages) {
+      expect(stage.difficultyKey, stage.id).toBe('near');
+      expect(stage.waves.length, stage.id).toBeGreaterThan(0);
+      expect(stage.starConditions.length, stage.id).toBe(3);
+    }
+    expect(new Set(nearStages.map((s) => s.backgroundLocation))).toEqual(
+      new Set(['centauri', 'cygnus', 'orion']),
+    );
+  });
+
+  it('near-3 为 Archon Boss 关', () => {
+    const stage = config.stages.get('near-3')!;
+    expect(stage.hasBoss).toBe(true);
+    expect(stage.waves.some((w) => w.kind === 'boss')).toBe(true);
+    expect(config.bosses.get('archon')!.stageId).toBe('near-3');
+  });
+
+  it('幽影解锁文案与 near-1 规则一致', () => {
+    expect(config.ships.get('shade')!.unlockText).toContain('半人马前哨');
   });
 });
 
@@ -168,6 +197,8 @@ describe('经济数值与附录 A.6 对标一致', () => {
   it('太阳系 10 关首通星币合计 ≈ 29,000', () => {
     let total = 0;
     for (const stageId of config.stageOrder) {
+      const stage = config.stages.get(stageId)!;
+      if (stage.region !== 'solar') continue;
       total += config.firstClearRewards.get(stageId)!.starCoin;
     }
     expect(total).toBeGreaterThan(28000);
@@ -177,10 +208,31 @@ describe('经济数值与附录 A.6 对标一致', () => {
   it('VIP666 档位（30,000）≈ 太阳系首通产出', () => {
     let total = 0;
     for (const stageId of config.stageOrder) {
+      const stage = config.stages.get(stageId)!;
+      if (stage.region !== 'solar') continue;
       total += config.firstClearRewards.get(stageId)!.starCoin;
     }
     // 偏差应在 ±5% 内（PRD 附录 A.6 校验表）
     expect(Math.abs(30000 - total) / total).toBeLessThan(0.05);
+  });
+
+  it('近域 9 关首通星币线性递增且合计 88,200', () => {
+    const nearIds = config.stageOrder.filter(
+      (id) => config.stages.get(id)!.region === 'near',
+    );
+    const rewards = nearIds.map((id) => config.firstClearRewards.get(id)!.starCoin);
+    expect(rewards).toEqual([6000, 6950, 7900, 8850, 9800, 10750, 11700, 12650, 13600]);
+    expect(rewards.reduce((a, b) => a + b, 0)).toBe(88200);
+  });
+
+  it('VIP888 档位（88,000）≈ 近域首通产出', () => {
+    let total = 0;
+    for (const stageId of config.stageOrder) {
+      const stage = config.stages.get(stageId)!;
+      if (stage.region !== 'near') continue;
+      total += config.firstClearRewards.get(stageId)!.starCoin;
+    }
+    expect(Math.abs(88000 - total) / total).toBeLessThan(0.05);
   });
 });
 

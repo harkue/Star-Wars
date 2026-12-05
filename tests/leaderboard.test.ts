@@ -53,6 +53,10 @@ describe('榜单类型（PRD §11.2）', () => {
       type: 'region',
       region: 'solar',
     });
+    expect(buildBoardQuery('region', undefined, 'near')).toEqual({
+      type: 'region',
+      region: 'near',
+    });
     expect(buildBoardQuery('total_score')).toEqual({ type: 'total_score' });
   });
 });

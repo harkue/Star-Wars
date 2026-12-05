@@ -52,6 +52,26 @@ function gateBlocked(world: BattleWorld, segments: number): boolean {
   return blocked;
 }
 
+/** 关卡 ID 转可比较序号，避免 1-10 被字符串排序排到 1-2 之前 */
+function stageNumber(stageId: string): number {
+  const [chapter, index] = stageId.split('-').map(Number);
+  return (chapter ?? 0) * 100 + (index ?? 0);
+}
+
+/** 按 PRD 附录 A.5 的玩家成长曲线取得当前星域 DPS 倍率 */
+function dpsGrowthFor(stage: { id: string; region: string }): number {
+  const current = stageNumber(stage.id);
+  for (const entry of config.playerDpsGrowth) {
+    if (entry.stageRange === stage.region) return entry.multiplier;
+    const [from, to] = entry.stageRange.split('~');
+    if (!from || !to) continue;
+    if (current >= stageNumber(from) && current <= stageNumber(to)) {
+      return entry.multiplier;
+    }
+  }
+  return 1;
+}
+
 function simulate(
   stageId: string,
   shipId: string,
@@ -59,7 +79,20 @@ function simulate(
 ): SimResult {
   const stage = config.stages.get(stageId)!;
   const diff = config.difficulty.get(stage.difficultyKey)!;
-  const ship = config.ships.get(shipId)!;
+  const baseShip = config.ships.get(shipId)!;
+  const growth = dpsGrowthFor(stage);
+  const ship =
+    growth === 1
+      ? baseShip
+      : {
+          ...baseShip,
+          armor: Math.round(baseShip.armor * growth),
+          shield: Math.round(baseShip.shield * growth),
+          mainGun: {
+            ...baseShip.mainGun,
+            damage: baseShip.mainGun.damage * growth,
+          },
+        };
   const segments = Math.max(1, Number(stage.objective.params.segments ?? 1));
 
   // 目标单位

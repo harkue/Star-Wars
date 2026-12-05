@@ -195,4 +195,14 @@ describe('兑换码档位与星域产出对标（PRD 附录 A.6）', () => {
     expect(solar!.regionConfigured).toBe(true);
     expect(solar!.balanced).toBe(true);
   });
+
+  it('VIP888 与近域 9 关首通产出对标', () => {
+    const rows = verifyRedeemTierBalance();
+    const near = rows.find((r) => r.code === 'VIP888');
+    expect(near).toBeDefined();
+    expect(near!.regionConfigured).toBe(true);
+    expect(near!.regionTotal).toBe(88200);
+    expect(near!.reward).toBe(88000);
+    expect(near!.balanced).toBe(true);
+  });
 });

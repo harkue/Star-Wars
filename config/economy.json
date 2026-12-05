@@ -9,7 +9,16 @@
     { "stageId": "1-7", "starCoin": 3600, "alloy": 480, "crystal": 3, "skinShard": 6 },
     { "stageId": "1-8", "starCoin": 4067, "alloy": 540, "crystal": 4, "skinShard": 6 },
     { "stageId": "1-9", "starCoin": 4533, "alloy": 600, "crystal": 5, "skinShard": 7 },
-    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 }
+    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 },
+    { "stageId": "near-1", "starCoin": 6000, "alloy": 800, "crystal": 4, "skinShard": 8 },
+    { "stageId": "near-2", "starCoin": 6950, "alloy": 900, "crystal": 5, "skinShard": 9 },
+    { "stageId": "near-3", "starCoin": 7900, "alloy": 1000, "crystal": 6, "skinShard": 10 },
+    { "stageId": "near-4", "starCoin": 8850, "alloy": 1100, "crystal": 7, "skinShard": 11 },
+    { "stageId": "near-5", "starCoin": 9800, "alloy": 1200, "crystal": 8, "skinShard": 12 },
+    { "stageId": "near-6", "starCoin": 10750, "alloy": 1300, "crystal": 9, "skinShard": 13 },
+    { "stageId": "near-7", "starCoin": 11700, "alloy": 1400, "crystal": 10, "skinShard": 14 },
+    { "stageId": "near-8", "starCoin": 12650, "alloy": 1500, "crystal": 11, "skinShard": 15 },
+    { "stageId": "near-9", "starCoin": 13600, "alloy": 1600, "crystal": 12, "skinShard": 16 }
   ],
   "repeatRewards": [
     { "stageId": "1-1", "starCoin": 120, "alloy": 30, "crystal": 0 },
@@ -21,7 +30,16 @@
     { "stageId": "1-7", "starCoin": 420, "alloy": 105, "crystal": 0 },
     { "stageId": "1-8", "starCoin": 480, "alloy": 120, "crystal": 0 },
     { "stageId": "1-9", "starCoin": 500, "alloy": 125, "crystal": 0 },
-    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 }
+    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 },
+    { "stageId": "near-1", "starCoin": 700, "alloy": 160, "crystal": 0 },
+    { "stageId": "near-2", "starCoin": 800, "alloy": 180, "crystal": 0 },
+    { "stageId": "near-3", "starCoin": 900, "alloy": 200, "crystal": 1 },
+    { "stageId": "near-4", "starCoin": 1000, "alloy": 220, "crystal": 1 },
+    { "stageId": "near-5", "starCoin": 1100, "alloy": 240, "crystal": 1 },
+    { "stageId": "near-6", "starCoin": 1200, "alloy": 260, "crystal": 1 },
+    { "stageId": "near-7", "starCoin": 1300, "alloy": 280, "crystal": 2 },
+    { "stageId": "near-8", "starCoin": 1400, "alloy": 300, "crystal": 2 },
+    { "stageId": "near-9", "starCoin": 1500, "alloy": 320, "crystal": 2 }
   ],
   "currencies": {
     "starCoin": "星币（关卡掉落）",

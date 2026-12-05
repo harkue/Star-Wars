@@ -33,6 +33,23 @@ function progressedSave(): SaveData {
   return save;
 }
 
+/** 构造一份已通关太阳系与 near-1 的存档 */
+function nearClearedSave(): SaveData {
+  const save = createDefaultSave();
+  for (const id of [
+    '1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '1-8', '1-9', '1-10', 'near-1',
+  ]) {
+    save.stages[id] = {
+      stars: 3,
+      bestScore: 5000,
+      bestTime: 80,
+      cleared: true,
+      sweepCount: 0,
+    };
+  }
+  return save;
+}
+
 describe('舰船坞数据组装', () => {
   it('列出全部 6 艘舰船', () => {
     const vm = buildShipyard(saveWith());
@@ -54,6 +71,14 @@ describe('舰船坞数据组装', () => {
     const vm = buildShipyard(progressedSave());
     const anvil = vm.ships.find((s) => s.id === 'anvil')!;
     expect(anvil.unlocked).toBe(true);
+  });
+
+  it('通关 near-1 后解锁幽影', () => {
+    const vm = buildShipyard(nearClearedSave());
+    const shade = vm.ships.find((s) => s.id === 'shade')!;
+    expect(shade.unlocked).toBe(true);
+    expect(shade.lockHint).toBeUndefined();
+    expect(vm.unlockedCount).toBe(5);
   });
 
   it('属性摘要含总承伤与 DPS', () => {
@@ -101,6 +126,14 @@ describe('关卡摘要', () => {
   it('通关 1-5 后解锁 1-6，但 1-7 仍未解锁', () => {
     expect(buildStageSummary('1-6', progressedSave())!.unlocked).toBe(true);
     expect(buildStageSummary('1-7', progressedSave())!.unlocked).toBe(false);
+  });
+
+  it('近域首关在太阳系通关后解锁并显示正确星域名', () => {
+    const solarSave = nearClearedSave();
+    delete solarSave.stages['near-1'];
+    expect(buildStageSummary('near-1', solarSave)!.unlocked).toBe(true);
+    expect(buildStageSummary('near-2', solarSave)!.unlocked).toBe(false);
+    expect(buildStageSummary('near-1', nearClearedSave())!.regionLabel).toBe('近域星区');
   });
 
   it('目标类型有对应中文标签', () => {
@@ -281,6 +314,14 @@ describe('图鉴数据', () => {
     expect(vm.enemies).toHaveLength(11);
     expect(vm.bosses).toHaveLength(5);
     expect(vm.counts.enemies.collected).toBe(0);
+  });
+
+  it('图鉴包含近域 Archon Boss', () => {
+    const vm = buildCollection(saveWith());
+    const archon = vm.bosses.find((b) => b.id === 'archon');
+    expect(archon).toBeDefined();
+    expect(archon!.name).toContain('Archon');
+    expect(archon!.hp).toBe(5500);
   });
 
   it('收集后标记为已解锁', () => {

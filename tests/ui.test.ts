@@ -90,6 +90,24 @@ describe('关卡解锁（PRD §5.5）', () => {
     expect(unlocked.has('1-4')).toBe(true);
     expect(unlocked.has('1-5')).toBe(false);
   });
+
+  it('近域关卡接续太阳系且顺序固定', () => {
+    expect(all).toHaveLength(19);
+    expect(all[9]).toBe('1-10');
+    expect(all[10]).toBe('near-1');
+    expect(all[18]).toBe('near-9');
+  });
+
+  it('通关太阳系后解锁 near-1，通关 near-1 后解锁 near-2', () => {
+    const solar = all.slice(0, 10);
+    const afterSolar = computeUnlockedStages(solar, all);
+    expect(afterSolar.has('near-1')).toBe(true);
+    expect(afterSolar.has('near-2')).toBe(false);
+
+    const afterNear1 = computeUnlockedStages([...solar, 'near-1'], all);
+    expect(afterNear1.has('near-2')).toBe(true);
+    expect(afterNear1.has('near-3')).toBe(false);
+  });
 });
 
 describe('舰船解锁（PRD §3.2）', () => {

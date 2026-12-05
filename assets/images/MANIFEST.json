@@ -1,5 +1,5 @@
 {
-  "processed": 89,
+  "processed": 98,
   "mapping": {
     "falcon_battle": "player_falcon_battle_01",
     "falcon_idle": "player_falcon_idle_01",
@@ -89,6 +89,15 @@
     "app_icon_512": "icon_app_512_01",
     "app_icon_180": "icon_app_180_01",
     "app_icon_120": "icon_app_120_01",
-    "app_icon_76": "icon_app_76_01"
+    "app_icon_76": "icon_app_76_01",
+    "bg_centauri_far": "bg_centauri_far_01",
+    "bg_centauri_mid": "bg_centauri_mid_01",
+    "bg_centauri_near": "bg_centauri_near_01",
+    "bg_cygnus_far": "bg_cygnus_far_01",
+    "bg_cygnus_mid": "bg_cygnus_mid_01",
+    "bg_cygnus_near": "bg_cygnus_near_01",
+    "bg_orion_far": "bg_orion_far_01",
+    "bg_orion_mid": "bg_orion_mid_01",
+    "bg_orion_near": "bg_orion_near_01"
   }
 }

@@ -110,6 +110,30 @@ describe('关卡解锁', () => {
     expect(unlocked.has('1-3')).toBe(false);
   });
 
+  it('通关太阳系后进入近域，通关 near-1 解锁幽影', () => {
+    const { session, save } = makeSession();
+    save.mutate((d) => {
+      for (const id of [
+        '1-1', '1-2', '1-3', '1-4', '1-5', '1-6', '1-7', '1-8', '1-9', '1-10',
+      ]) {
+        d.stages[id] = {
+          stars: 3, bestScore: 100, bestTime: 60, cleared: true, sweepCount: 0,
+        };
+      }
+    });
+    expect(session.computeUnlockedStages().has('near-1')).toBe(true);
+    expect(session.computeUnlockedShips().has('shade')).toBe(false);
+
+    save.mutate((d) => {
+      d.stages['near-1'] = {
+        stars: 3, bestScore: 100, bestTime: 60, cleared: true, sweepCount: 0,
+      };
+    });
+    expect(session.computeUnlockedStages().has('near-2')).toBe(true);
+    expect(session.computeUnlockedShips().has('shade')).toBe(true);
+    expect(session.selectShip('shade')).toBe(true);
+  });
+
   it('未解锁关卡不能进入准备页', () => {
     const { session } = makeSession();
     expect(session.openBriefing('1-5')).toBe(false);
