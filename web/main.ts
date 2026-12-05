@@ -18,6 +18,7 @@ import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
+import { initAnalytics, HttpTransport, ConsoleTransport } from '../src/core/analytics/index.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
 
@@ -39,6 +40,22 @@ class WebStorage implements StorageAdapter {
 }
 
 const save = new SaveManager(new WebStorage());
+
+// ── 埋点通道接线（#55）────────────────────────────────────
+// 逻辑层（app-flow / shop）已调用 track()，这里在会话创建前绑定上报通道：
+// 开发环境（本地主机）用控制台输出避免上报噪音；生产环境上报同源 /api/events，
+// 并带上会话 token（与 app-flow getSessionToken 同一存储键）。
+const isDevHost = (): boolean => {
+  const host = globalThis.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
+};
+initAnalytics({
+  platform: 'web',
+  transport: isDevHost()
+    ? new ConsoleTransport()
+    : new HttpTransport('/api/events', () => localStorage.getItem('token')),
+});
+
 const session = new GameSession(save);
 
 // ── 输入 ──────────────────────────────────────────────────
@@ -140,6 +157,21 @@ async function loadImage(path: string): Promise<HTMLImageElement | null> {
  * Cocos 的 resources.load 不需要扩展名，浏览器需要 —— 这里按常见扩展名依次尝试。
  */
 const RES = ASSET_PATHS;
+
+/**
+ * 当前舰船实际使用的玩家贴图路径（#51）
+ * 已装备商店皮肤（且属于该舰船）→ 皮肤贴图；否则回退默认战斗涂装。
+ * 逐帧读取 snapshot，商店装备后无需额外刷新即立即生效。
+ */
+function playerImagePath(shipId: ShipId): string {
+  const skinId = save.snapshot.ships[shipId]?.equippedSkin;
+  const skin =
+    skinId && skinId !== 'default'
+      ? getShopConfig().skins.find((s) => s.id === skinId)
+      : undefined;
+  if (skin && skin.shipId === shipId) return RES.playerSkin(skin.image);
+  return RES.playerShip(shipId, 'battle');
+}
 
 /**
  * 资源扩展名探测
@@ -385,6 +417,10 @@ async function preload(): Promise<void> {
   for (const ship of config.ships.values()) {
     paths.add(RES.playerShip(ship.id, 'battle'));
   }
+  // 商店皮肤贴图一并预加载，装备后战斗画面立即可用（#51）
+  for (const skin of getShopConfig().skins) {
+    paths.add(RES.playerSkin(skin.image));
+  }
   for (const enemy of config.enemies.values()) {
     const variant = (enemy as { assetVariant?: string }).assetVariant ?? 'common';
     paths.add(RES.enemyShip(enemy.id, variant));
@@ -532,7 +568,7 @@ function render(world: BattleWorld | null): void {
   // 玩家
   const p = world.player;
   if (p.alive) {
-    const shipImg = images.get(RES.playerShip(session.snapshot.selectedShip, 'battle'));
+    const shipImg = images.get(playerImagePath(session.snapshot.selectedShip));
     drawSprite(shipImg ?? undefined, p.x, p.y, p.radius * 3.2);
     if (p.invincibleTimer > 0) {
       ctx.globalAlpha = 0.5;

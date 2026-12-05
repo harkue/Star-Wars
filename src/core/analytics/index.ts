@@ -129,11 +129,19 @@ export class ConsoleTransport implements Transport {
 
 /** HTTP Transport（生产） */
 export class HttpTransport implements Transport {
+  private readonly endpoint: string;
+  private readonly getToken: () => string | null;
+  private readonly timeoutMs: number;
+
   constructor(
-    private readonly endpoint: string,
-    private readonly getToken: () => string | null = () => null,
-    private readonly timeoutMs = 5000,
-  ) {}
+    endpoint: string,
+    getToken: () => string | null = () => null,
+    timeoutMs = 5000,
+  ) {
+    this.endpoint = endpoint;
+    this.getToken = getToken;
+    this.timeoutMs = timeoutMs;
+  }
 
   async send(event: TrackedEvent): Promise<void> {
     const token = this.getToken();

@@ -29,6 +29,7 @@ import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
 import { InputController } from '../core/InputController.ts';
+import { initAnalytics, HttpTransport, ConsoleTransport } from '../../../src/core/analytics/index.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -64,7 +65,24 @@ export class GameApp extends Component {
   private readonly maxStepsPerFrame = 5;
 
   override onLoad(): void {
-    this.save = new SaveManager(this.createStorage());
+    const storage = this.createStorage();
+    this.save = new SaveManager(storage);
+
+    // 埋点通道接线（#55）：逻辑层 track() 在会话初始化前就需要可用通道。
+    // 预览/本地环境用控制台输出避免上报噪音；正式环境上报同源 /api/events，
+    // token 与 GameSession.getSessionToken 使用同一存储键。
+    const g = globalThis as unknown as { wx?: unknown };
+    const isLocalHost = (): boolean => {
+      const loc = (globalThis as unknown as { location?: { hostname?: string } }).location;
+      return loc?.hostname === 'localhost' || loc?.hostname === '127.0.0.1';
+    };
+    initAnalytics({
+      platform: g.wx ? 'minigame' : 'cocos',
+      transport: isLocalHost()
+        ? new ConsoleTransport()
+        : new HttpTransport('/api/events', () => storage.read('token')),
+    });
+
     this.audio = new AudioManager(this.save.snapshot.settings);
     this.audio.attach(new CocosAudioPlayer());
     this.session = new GameSession(this.save);
