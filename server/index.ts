@@ -68,17 +68,27 @@ interface Store {
   byOpenId: Record<string, string>; // openId → token
   scores: ScoreRecord[]; // 全部成绩（按用户取最高）
   redeemed: Record<string, { code: string; userId: string; at: number }>;
+  /** 云存档（PRD §14）：openId → 最新存档 */
+  saves: Record<string, { save: Record<string, unknown>; updatedAt: number }>;
 }
 
 function loadStore(): Store {
   if (existsSync(DATA_FILE)) {
     try {
-      return JSON.parse(readFileSync(DATA_FILE, 'utf8')) as Store;
+      const parsed = JSON.parse(readFileSync(DATA_FILE, 'utf8')) as Partial<Store>;
+      // 兼容旧数据文件：缺失字段补默认值
+      return {
+        users: parsed.users ?? {},
+        byOpenId: parsed.byOpenId ?? {},
+        scores: parsed.scores ?? [],
+        redeemed: parsed.redeemed ?? {},
+        saves: parsed.saves ?? {},
+      };
     } catch {
       // 损坏则重建
     }
   }
-  return { users: {}, byOpenId: {}, scores: [], redeemed: {} };
+  return { users: {}, byOpenId: {}, scores: [], redeemed: {}, saves: {} };
 }
 
 const store = loadStore();
@@ -251,16 +261,17 @@ async function readBody(req: import('node:http').IncomingMessage): Promise<unkno
   }
 }
 
-/** 埋点专用：限制请求体大小，避免异常客户端刷爆内存 */
+/** 埋点/云存档专用：限制请求体大小，避免异常客户端刷爆内存 */
 async function readLimitedJson(
   req: import('node:http').IncomingMessage,
+  limit = EVENT_BODY_LIMIT,
 ): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const c of req) {
     const chunk = c as Buffer;
     size += chunk.length;
-    if (size > EVENT_BODY_LIMIT) return null;
+    if (size > limit) return null;
     chunks.push(chunk);
   }
   if (chunks.length === 0) return null;
@@ -271,10 +282,99 @@ async function readLimitedJson(
   }
 }
 
+/** 云存档请求体上限（PRD §14：存档体量小，64KB 足够） */
+const SAVE_BODY_LIMIT = 64 * 1024;
+
 function authUser(req: import('node:http').IncomingMessage): UserRecord | null {
   const header = req.headers.authorization ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   return store.users[token] ?? null;
+}
+
+// ── 云存档（PRD §14）──────────────────────────────────────
+
+/** 校验云存档请求体：结构完整性 + 货币不可为负 */
+function validateSave(
+  raw: unknown,
+): { ok: true; save: Record<string, unknown>; updatedAt: number } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: '存档必须是对象' };
+  }
+  const s = raw as Record<string, unknown>;
+  if (typeof s.schema_version !== 'number') {
+    return { ok: false, error: '缺少 schema_version' };
+  }
+  if (typeof s.updatedAt !== 'number' || !Number.isFinite(s.updatedAt)) {
+    return { ok: false, error: '缺少 updatedAt' };
+  }
+  if (!s.ships || typeof s.ships !== 'object' || Array.isArray(s.ships)) {
+    return { ok: false, error: '缺少 ships' };
+  }
+  if (!s.stages || typeof s.stages !== 'object' || Array.isArray(s.stages)) {
+    return { ok: false, error: '缺少 stages' };
+  }
+  const cur = s.currencies;
+  if (!cur || typeof cur !== 'object' || Array.isArray(cur)) {
+    return { ok: false, error: '缺少 currencies' };
+  }
+  for (const [k, v] of Object.entries(cur as Record<string, unknown>)) {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
+      return { ok: false, error: `货币数据非法: ${k}` };
+    }
+  }
+  return { ok: true, save: s, updatedAt: s.updatedAt };
+}
+
+/** 上传云存档（时间戳仲裁：云端较新时拒绝旧档覆盖） */
+async function handleSaveUpload(
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse,
+): Promise<void> {
+  const user = authUser(req);
+  if (!user) {
+    json(res, 401, { ok: false, error: '未登录' });
+    return;
+  }
+  const raw = await readLimitedJson(req, SAVE_BODY_LIMIT);
+  if (raw === null) {
+    json(res, 413, { ok: false, error: '存档过大（上限 64KB）' });
+    return;
+  }
+  const v = validateSave(raw);
+  if (!v.ok) {
+    json(res, 400, { ok: false, error: v.error });
+    return;
+  }
+  const existing = store.saves[user.openId];
+  if (existing && existing.updatedAt > v.updatedAt) {
+    json(res, 409, {
+      ok: false,
+      error: '云端存档较新，拒绝旧档覆盖',
+      serverUpdatedAt: existing.updatedAt,
+    });
+    return;
+  }
+  store.saves[user.openId] = { save: v.save, updatedAt: v.updatedAt };
+  saveStore();
+  json(res, 200, { ok: true, updatedAt: v.updatedAt });
+}
+
+/** 拉取云存档 */
+function handleSaveDownload(
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse,
+): void {
+  const user = authUser(req);
+  if (!user) {
+    json(res, 401, { ok: false, error: '未登录' });
+    return;
+  }
+  const rec = store.saves[user.openId];
+  if (!rec) {
+    json(res, 404, { ok: false, error: '暂无云存档' });
+    return;
+  }
+  json(res, 200, { ok: true, save: rec.save, updatedAt: rec.updatedAt });
 }
 
 /** 接收单条或批量埋点事件（失败不应影响游戏主流程） */
@@ -614,6 +714,14 @@ const server = createServer((req, res) => {
     void handleEvents(req, res);
     return;
   }
+  if (path === '/api/save' && req.method === 'POST') {
+    void handleSaveUpload(req, res);
+    return;
+  }
+  if (path === '/api/save' && req.method === 'GET') {
+    handleSaveDownload(req, res);
+    return;
+  }
 
   json(res, 404, { ok: false, error: '接口不存在' });
 });
@@ -630,5 +738,7 @@ server.listen(PORT, () => {
   console.log('  GET  /api/leaderboard/fetch?type=total_score');
   console.log('  POST /api/redeem              { code }');
   console.log('  POST /api/events              { name, params, timestamp, sessionId, platform }');
+  console.log('  POST /api/save                Authorization: Bearer <token>（存档体 ≤64KB）');
+  console.log('  GET  /api/save                Authorization: Bearer <token>');
   console.log('  GET  /api/health');
 });

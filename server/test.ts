@@ -346,6 +346,59 @@ test('不存在的接口返回 404', async () => {
   if (status !== 404) throw new Error('未知接口未返回 404');
 });
 
+// ── 云存档（PRD §14）─────────────────────────────────────
+
+function makeSave(updatedAt: number): Record<string, unknown> {
+  return {
+    schema_version: 1,
+    updatedAt,
+    stages: {},
+    ships: {},
+    selectedShip: 'falcon',
+    escorts: [],
+    currencies: { starCoin: 100, alloy: 50, crystal: 1, skinShard: 2, sweepTicket: 0 },
+    collection: { enemies: [], bosses: [], skins: [] },
+    settings: {},
+    redeemHistory: [],
+  };
+}
+
+test('云存档上传需要登录', async () => {
+  const { status } = await api('/api/save', { method: 'POST', body: makeSave(Date.now()) });
+  if (status !== 401) throw new Error(`未登录上传应 401，实际 ${status}`);
+});
+
+test('云存档上传与拉取闭环', async () => {
+  const save = makeSave(Date.now());
+  const up = await api('/api/save', { method: 'POST', body: save, token });
+  if (up.status !== 200 || up.data.ok !== true) throw new Error('上传失败');
+  const down = await api('/api/save', { token });
+  if (down.status !== 200 || down.data.ok !== true) throw new Error('拉取失败');
+  const remote = down.data.save as Record<string, unknown>;
+  if (remote.schema_version !== 1) throw new Error('拉取内容不完整');
+});
+
+test('云端较新时拒绝旧档覆盖（409）', async () => {
+  const now = Date.now();
+  const newer = await api('/api/save', { method: 'POST', body: makeSave(now + 5000), token });
+  if (newer.status !== 200) throw new Error('新档上传失败');
+  const older = await api('/api/save', { method: 'POST', body: makeSave(now), token });
+  if (older.status !== 409) throw new Error(`旧档覆盖应 409，实际 ${older.status}`);
+  if (typeof older.data.serverUpdatedAt !== 'number') throw new Error('应返回 serverUpdatedAt');
+});
+
+test('非法存档被拒绝（400）', async () => {
+  const bad = { schema_version: 1, updatedAt: Date.now(), currencies: { starCoin: -999 } };
+  const { status } = await api('/api/save', { method: 'POST', body: bad, token });
+  if (status !== 400) throw new Error(`负数货币应 400，实际 ${status}`);
+});
+
+test('超大存档被拒绝（413）', async () => {
+  const big = { ...makeSave(Date.now()), junk: 'x'.repeat(70 * 1024) };
+  const { status } = await api('/api/save', { method: 'POST', body: big, token });
+  if (status !== 413) throw new Error(`超限存档应 413，实际 ${status}`);
+});
+
 // ── 执行 ──────────────────────────────────────────────────
 async function main(): Promise<void> {
   // 独立数据文件，保证测试幂等（不污染开发数据，也不受历史数据影响）

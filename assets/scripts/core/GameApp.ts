@@ -30,6 +30,7 @@ import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
 import { InputController } from '../core/InputController.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport } from '../../../src/core/analytics/index.ts';
+import { pushSave } from '../../../src/core/save/cloud-sync.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -64,9 +65,13 @@ export class GameApp extends Component {
   /** 单帧最大补步数，避免卡顿后的死亡螺旋 */
   private readonly maxStepsPerFrame = 5;
 
+  /** 云存档上传用的存储引用（读 token） */
+  private cloudStorage: { read(key: string): string | null } | null = null;
+
   override onLoad(): void {
     const storage = this.createStorage();
     this.save = new SaveManager(storage);
+    this.cloudStorage = storage;
 
     // 埋点通道接线（#55）：逻辑层 track() 在会话初始化前就需要可用通道。
     // 预览/本地环境用控制台输出避免上报噪音；正式环境上报同源 /api/events，
@@ -97,6 +102,8 @@ export class GameApp extends Component {
       if (e.type === 'stageFinished') {
         this.resultView?.render(e.result);
         this.audio.playBgm(bgmForResult(this.regionOf(e.result.stageId)));
+        // 云存档上传（PRD §14）：失败静默降级，不影响本地游玩
+        void pushSave('/api/save', this.save.snapshot, this.cloudToken());
       }
     });
   }
@@ -279,6 +286,11 @@ export class GameApp extends Component {
   /** 再来一局 */
   onRetry(): void {
     this.session.retry();
+  }
+
+  /** 云存档上传用的会话 token（与 GameSession.getSessionToken 同键） */
+  private cloudToken(): string | null {
+    return this.cloudStorage?.read('token') ?? null;
   }
 
   /** 创建存储适配 */

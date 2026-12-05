@@ -19,6 +19,7 @@ import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
+import { pushSave } from '../src/core/save/cloud-sync.ts';
 import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
@@ -1404,6 +1405,8 @@ async function boot(): Promise<void> {
     const vm = e.result;
     const delay = vm.victory ? 500 : 1200;
     pendingResult = vm;
+    // 云存档上传（PRD §14）：结算入账后同步，失败静默降级
+    void pushSave('/api/save', save.snapshot, localStorage.getItem('token'));
     setTimeout(() => {
       if (pendingResult === vm) {
         showResult(vm);
