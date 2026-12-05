@@ -236,6 +236,33 @@ export interface LeaderboardApi {
   ): Promise<LeaderboardEntry[]>;
 }
 
+/**
+ * 好友榜开放数据域消息（PRD §11.4 / §14）
+ *
+ * 微信好友关系无法从服务端获得（隐私限制），好友榜由
+ * 开放数据域（openDataContext）在子域内拉取 wx.getFriendCloudStorage
+ * 并自行渲染。主域只负责 postMessage 传递成绩与指令。
+ *
+ * 子域工程（含 game.json openDataContext 配置与子域渲染脚本）需在
+ * 微信开发者工具中创建，属外部环境项（任务 #68 真机验收一并验证）。
+ */
+export interface FriendBoardMessage {
+  /** 指令：'report' 上报成绩 / 'show' 打开好友榜 */
+  kind: 'report' | 'show';
+  /** 上报的成绩（kind=report 时有效） */
+  score?: number;
+  stageId?: string;
+}
+
+/** 向开放数据域发送消息（开放数据域未配置时静默忽略） */
+export function postFriendBoardMessage(message: FriendBoardMessage): boolean {
+  const wx = getWx();
+  const ctx = wx?.getOpenDataContext?.();
+  if (!ctx) return false;
+  ctx.postMessage(message);
+  return true;
+}
+
 export class WechatLeaderboardAdapter implements LeaderboardAdapter {
   /** 离线时缓存的上报队列 */
   private readonly pending: ScoreReport[] = [];

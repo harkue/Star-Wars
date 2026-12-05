@@ -5,6 +5,7 @@ import {
   WechatLoginAdapter,
   WechatStorage,
   isWeChatMiniGame,
+  postFriendBoardMessage,
   resolvePerformanceTier,
 } from '../src/platform/wechat/index.ts';
 import type { ScoreReport } from '../src/platform/index.ts';
@@ -272,5 +273,29 @@ describe('微信设备信息', () => {
     removeWx();
     const adapter = new WechatDeviceAdapter();
     expect(() => adapter.vibrate('light')).not.toThrow();
+  });
+});
+
+describe('好友榜开放数据域（#63）', () => {
+  afterEach(removeWx);
+
+  it('开放数据域已配置时转发消息', () => {
+    const posted: unknown[] = [];
+    const g = globalThis as unknown as { wx?: unknown };
+    g.wx = {
+      getOpenDataContext: () => ({
+        postMessage: (msg: unknown) => posted.push(msg),
+      }),
+    };
+    const sent = postFriendBoardMessage({ kind: 'report', score: 12345 });
+    expect(sent).toBe(true);
+    expect(posted).toEqual([{ kind: 'report', score: 12345 }]);
+  });
+
+  it('开放数据域未配置时静默返回 false', () => {
+    installWxMock({});
+    expect(postFriendBoardMessage({ kind: 'show' })).toBe(false);
+    removeWx();
+    expect(postFriendBoardMessage({ kind: 'show' })).toBe(false);
   });
 });
