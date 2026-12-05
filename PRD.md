@@ -1148,7 +1148,7 @@ src/
 | Cocos 表现层契约 | `src/ui/cocos-contract.ts` | ⚠️ 契约已定义，Prefab/Scene 待编辑器内创建 |
 | 平台适配层 | `src/platform/index.ts` | ✅ 接口完成，微信/QQ/IAP 实现待接入 |
 | 音频管理 | `src/audio/manager.ts` | ✅ 完成（清单对齐 §9.1） |
-| 数值模拟工具 | `tools/simulate.ts` | ✅ 完成（200 局模拟，总体胜率 97.5%） |
+| 数值模拟工具 | `tools/simulate.ts` | ✅ 完成（5 舰 × 19 关 = 95 组合 × 40 局，总体胜率 98.2%） |
 | 配置校验工具 | `tools/validate-config.ts` | ✅ 完成（0 错误 0 警告） |
 | 资源校验工具 | `tools/validate-assets.ts` | ✅ 完成（命名/尺寸/透明通道/台账登记） |
 | 美术资源清单 | `assets/ART_ASSETS.md` | ✅ 完成（首批清单 + 提示词模板） |
@@ -1170,21 +1170,25 @@ src/
 | Cocos 界面组件 | `assets/scripts/ui/` | ✅ 完成（MainMenuView / ShipyardView / ResultView / StageBriefingView / SignInView / CollectionView） |
 | 新手引导 | `src/core/stage/tutorial.ts` + `src/ui/app-flow.ts` | ✅ 完成（6 步引导顺序推进、已接入战斗流程、8 项测试） |
 | 程序化音频生成 | `tools/generate-audio.py` | ✅ 完成（23 条，512 KB，授权风险为零） |
-| 后端服务 | `server/` | ✅ 完成（登录/排行/兑换码，23 项测试覆盖） |
+| 后端服务 | `server/` | ✅ 完成（登录/排行/兑换码/埋点收集 `/api/events`/云存档 `/api/save`，34 项测试覆盖） |
+| 埋点通道 | `src/core/analytics/index.ts` + `web/main.ts` + `assets/scripts/core/GameApp.ts` | ✅ 完成（Transport 可插拔；web/Cocos 启动时接线：本地 Console、生产同源 `/api/events`；定期 flush + 页面卸载补传） |
+| 云存档同步 | `src/core/save/cloud-sync.ts` + `server/` | ✅ 完成（结算入账后上传，updatedAt 时间戳仲裁，失败静默降级；PRD §14 离线可玩） |
+| 皮肤渲染 | `src/ui/player-image.ts` + `web/main.ts` + `assets/scripts/`（BattleView/ShipyardView/SpriteLoader） | ✅ 完成（web 与 Cocos 共用路径解析：皮肤优先、跨舰回退、缺资源回退默认涂装；Cocos 开战换肤带竞态保护） |
+| 好友榜适配 | `src/platform/wechat/index.ts` | ✅ 适配层完成（`postFriendBoardMessage` 转发开放数据域消息；子域工程与真机验证需外部环境） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 9 预制体 + 属性绑定） |
-| 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩） |
+| 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物贴图渲染） |
 | Headless 演示器 | `tools/demo.ts` + `tools/ascii-render.ts` | ✅ 完成（终端 ASCII 画面，端到端流程演示） |
 | 资源路径校验 | `tools/validate-paths.ts` | ✅ 完成（ASSET_PATHS 与真实文件一一核对） |
 | 配置编译 | `tools/sync-config.ts` | ✅ 完成（JSON → TS 数据模块，跨平台零 IO） |
 
-**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（287 项通过）｜`npm run test:server`（23 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（60 个资源 0 错误）｜`npm run validate:paths`（0 错误）｜`npm run simulate`（胜率 97.5%）｜`npm run bench`（全部指标在 §7.3 预算内）｜资源体积 4.8 MB（压缩后约 1.6 MB）
+**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（527 项通过）｜`npm run test:server`（34 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（101 个资源 0 错误）｜`npm run validate:paths`（117 条路径 0 错误 0 警告）｜`npm run simulate`（95 组合 × 40 局，总体胜率 98.2%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 
-**尚未完成（均需外部环境）**：
-1. **Cocos 编辑器内的实际操作** —— 扩展可一键搭出节点结构与组件绑定（`extensions/star-wars-builder/`），但 UI 布局、贴图绑定、按钮事件连线仍需在编辑器内完成
-2. **微信真实登录与支付** —— 后端已就绪且支持模拟模式，真实模式需配置 `WX_APPID` / `WX_SECRET` 与商户号
-3. **商店与节日活动界面** —— 商业化逻辑层未实现（V1.0 范围）
+**尚未完成（均需外部环境或属 V1.0 收尾任务）**：
+1. **Cocos 编辑器内的实际操作** —— 扩展可一键搭出节点结构与组件绑定（`extensions/star-wars-builder/`），但 UI 布局、贴图绑定、按钮事件连线仍需在编辑器内完成；商店/兑换码/设置/排行榜的 Cocos 界面组件待创建（web 端已实现，见 V1.0 任务 #64）
+2. **微信真实登录与支付** —— 后端已就绪且支持模拟模式，真实模式需配置 `WX_APPID` / `WX_SECRET` 与商户号；好友榜开放数据域子工程需在微信开发者工具中创建（任务 #68 真机验收）
+3. **节日活动界面** —— 活动逻辑层已实现（配置驱动），界面与排期待接入（任务 #66）
 
 ### 16.7 资源流水线与包体预算
 
@@ -1633,12 +1637,16 @@ interface DailyTask {
 | 1-1 ~ 1-2 | ×1.0 | ×1.0 | ×1.0 | ×1.0 | 90–120 s |
 | 1-3 ~ 1-4 | ×1.15 | ×1.1 | ×1.05 | ×1.15 | 100–130 s |
 | 1-5（Boss） | ×1.0（Boss 独立表） | ×1.1 | ×1.05 | ×1.0 | 50–70 s |
-| 1-6 ~ 1-7 | ×1.35 | ×1.25 | ×1.1 | ×1.3 | 110–140 s |
+| 1-6（护送） | ×1.35 | ×1.25 | ×1.1 | ×1.3 | 100–140 s |
+| 1-7 | ×1.35 | ×1.25 | ×1.1 | ×1.3 | 110–140 s |
 | 1-8（Boss） | ×1.15（Boss 独立表） | ×1.25 | ×1.1 | ×1.0 | 50–70 s |
 | 1-9 ~ 1-10 | ×1.6 | ×1.4 | ×1.15 | ×1.5 | 120–150 s |
-| 近域星区 | ×2.0 | ×1.7 | ×1.25 | ×1.7 | 130–160 s |
 | 银河系 | ×3.2 | ×2.4 | ×1.4 | ×2.2 | 140–170 s |
 | 深空 | ×5.0 | ×3.2 | ×1.55 | ×2.8 | 150–180 s |
+
+> **近域星区（V1.0 调平后拆分为按关卡难度键，见 `config/difficulty.json`）**：
+> 基准 ×2.0/×1.7/×1.25/×1.7 按关卡微调——穿越关（near-2/7）降伤害至 ×1.3、弹速 ×1.0、密度 ×1.45/×1.25（低机动舰通过性），歼灭关 near-5 降伤害 ×1.45；预期通关时长按 §5.8 各目标类型设定（歼灭 105–145s、护送 100s、防守 140s、撤离 40s（timeLimit=90 封顶，真人节奏更慢）、穿越 50–60s）。模拟器时长门限为 ±50% 相对容差（§A.8.1 理论值，舰种固有节奏差异大）。
+> 1-3 穿越与 1-6 护送、1-10 撤离亦拆出专用键（`solar_traverse` / `solar_escort` / `solar_extract`）；撤离关 `extractZoneY` 必须与 `corridorTopY` 对齐（避免提前触发胜利，V1.0 修复项）。
 
 **设计校验**：玩家侧通过改装、僚舰与升级成长，理想通关 DPS 约为猎隼基准的 2.0–3.4 倍（A.5 成长曲线），对应敌方 HP 系数从 ×1.0 提升到 ×5.0 时的挑战递进，曲线基本匹配（具体平衡待实测校准）。
 
