@@ -128,6 +128,53 @@ async function main(): Promise<void> {
   const browser = await chromium.launch(launchOptions);
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+  // ── 埋点链路（#57）+ 皮肤渲染（#53）前置准备 ──
+  // 1) 强制走 HTTP 通道，拦截 /api/events 收集请求体
+  const apiEvents: { name: string; platform: string }[] = [];
+  await page.route('**/api/events', (route) => {
+    const body = route.request().postDataJSON();
+    if (Array.isArray(body)) apiEvents.push(...body);
+    else if (body) apiEvents.push(body);
+    void route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ accepted: 1 }),
+    });
+  });
+  // 2) 预置存档：猎隼装备蓝白涂装（falcon_blue_white → player_falcon_blue_01）
+  await page.addInitScript(() => {
+    localStorage.setItem('starwars.force_http_events', '1');
+    const save = {
+      schema_version: 1,
+      stages: {},
+      ships: {
+        falcon: {
+          unlocked: true,
+          equippedSkin: 'falcon_blue_white',
+          modules: [],
+          level: 1,
+        },
+      },
+      selectedShip: 'falcon',
+      escorts: [],
+      currencies: { starCoin: 0, alloy: 0, crystal: 0, skinShard: 0, sweepTicket: 0 },
+      collection: { enemies: [], bosses: [], skins: ['falcon_blue_white'] },
+      settings: {
+        quality: 'high',
+        maxFps: 60,
+        vibration: true,
+        musicVolume: 0.7,
+        sfxVolume: 0.9,
+        alarmVolume: 0.8,
+        leftHanded: false,
+        aimAssist: 0,
+      },
+      redeemHistory: [],
+      updatedAt: Date.now(),
+    };
+    localStorage.setItem('starwars.save.v1', JSON.stringify(save));
+  });
+
   // 收集控制台错误与失败请求
   const jsErrors: string[] = [];
   const failedRequests: string[] = [];
@@ -175,6 +222,18 @@ async function main(): Promise<void> {
   });
   check('主菜单默认显示', mainMenuVisible);
 
+  // ── 3.5 商店曝光埋点（#57 埋点链路）──
+  await page.locator('#btn-shop').click();
+  await page.waitForTimeout(300);
+  await page.locator('#btn-shop-back').click();
+  await page.waitForTimeout(300);
+  await page.waitForTimeout(200);
+  check(
+    '埋点链路：商店曝光事件到达 /api/events',
+    apiEvents.some((e) => e.name === 'shop_show' && e.platform === 'web'),
+    `已收到 ${apiEvents.length} 条事件`,
+  );
+
   // ── 4. 资源实际加载 ──
   const resourceStatus = await page.evaluate(async () => {
     const results: { url: string; ok: boolean; size: number }[] = [];
@@ -203,7 +262,7 @@ async function main(): Promise<void> {
   // 主菜单 → 闯关 → 选第一关 → 开始战斗
   await page.locator('#btn-play').click();
   await page.waitForTimeout(250);
-  check('已进入关卡选择', await page.locator('#stage-list .stage-item').count() === 10);
+  check('已进入关卡选择', await page.locator('#stage-list .stage-item').count() === 19);
 
   await page.locator('#stage-list .stage-item').first().click();
   await page.waitForTimeout(250);
@@ -292,6 +351,25 @@ async function main(): Promise<void> {
     saved === null || saved.length > 0,
     saved ? `${saved.length} 字节` : '尚未通关，未写入',
   );
+
+  // ── 8.5 皮肤渲染（#53）：战斗使用已装备皮肤贴图 ──
+  const playerImagePath = await page.evaluate(
+    () =>
+      (window as unknown as { __starWarsPlayerImage?: () => string })
+        .__starWarsPlayerImage?.() ?? null,
+  );
+  check(
+    '皮肤渲染：战斗使用已装备皮肤贴图（falcon_blue_white）',
+    playerImagePath === 'resources/ships/player_falcon_blue_01',
+    playerImagePath ?? 'hook 未返回',
+  );
+  const skinLoaded = await page.evaluate(async () => {
+    const resp = await fetch('resources/ships/player_falcon_blue_01.png', {
+      method: 'HEAD',
+    });
+    return resp.ok;
+  });
+  check('皮肤贴图资源存在且可加载', skinLoaded);
 
   // ── 9. 战斗中的失败请求 ──
   // 未生成的 V0.5+ 舰型/敌舰资源属预期（PRD §15：MVP 只做 2 舰 + 5 敌舰）
