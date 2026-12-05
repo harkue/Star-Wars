@@ -43,6 +43,15 @@ describe('MVP 资源路径契约（PRD §15）', () => {
     }
   });
 
+  it('商店皮肤 image 均映射到真实贴图', () => {
+    const skins = config.shop.skins as { id: string; image: string }[];
+    expect(skins.length).toBeGreaterThan(0);
+    for (const skin of skins) {
+      const path = ASSET_PATHS.playerSkin(skin.image);
+      expect(resolveFile(path), `缺失: ${skin.id} → ${path}`).not.toBeNull();
+    }
+  });
+
   it('MVP 5 种敌舰贴图存在', () => {
     for (const enemyId of ['scout', 'interceptor', 'striker', 'turret', 'swarmling']) {
       const enemy = config.enemies.get(enemyId)! as { assetVariant?: string };
@@ -70,8 +79,14 @@ describe('MVP 资源路径契约（PRD §15）', () => {
     }
   });
 
-  it('背景资源存在（两个地点 × 三层）', () => {
-    for (const location of ['venus', 'asteroid']) {
+  it('全部配置背景存在（每地点 × 三层）', () => {
+    const locations = new Set(
+      [...config.stages.values()].map((stage) => stage.backgroundLocation),
+    );
+    expect(locations).toEqual(
+      new Set(['venus', 'asteroid', 'jupiter', 'neptune', 'centauri', 'cygnus', 'orion']),
+    );
+    for (const location of locations) {
       for (const layer of ['far', 'mid', 'near']) {
         const path = ASSET_PATHS.background(location, layer);
         expect(resolveFile(path), `缺失: ${path}`).not.toBeNull();

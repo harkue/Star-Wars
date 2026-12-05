@@ -91,6 +91,8 @@ export const ASSET_PATHS = {
   /** 玩家舰船贴图（变体：battle / idle / hit / 涂装名） */
   playerShip: (shipId: string, variant = 'battle'): string =>
     `resources/ships/player_${shipId}_${variant}_01`,
+  /** 商店皮肤贴图（image 为配置表中的完整资源名，如 player_falcon_blue_01） */
+  playerSkin: (image: string): string => `resources/ships/${image}`,
   /** 敌舰贴图（变体：common / core / void） */
   enemyShip: (enemyId: string, variant = 'common'): string =>
     `resources/ships/enemy_${enemyId}_${variant}_01`,

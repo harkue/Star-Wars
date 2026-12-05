@@ -23,6 +23,10 @@ interface Issue {
   level: 'ERROR' | 'WARN';
   message: string;
 }
+interface SkinConfig {
+  id: string;
+  image: string;
+}
 
 const issues: Issue[] = [];
 const error = (m: string) => issues.push({ level: 'ERROR', message: m });
@@ -53,6 +57,10 @@ function resolveFile(path: string): string | null {
 
 // ── 1. 玩家舰船 ──────────────────────────────────────────
 const config = loadConfig();
+const skins = config.shop.skins as SkinConfig[];
+const backgroundLocations = new Set(
+  [...config.stages.values()].map((stage) => stage.backgroundLocation),
+);
 let checked = 0;
 
 /** MVP 只开放猎隼与铁砧（PRD §15），其余舰型的资源属 V0.5+ */
@@ -72,6 +80,12 @@ for (const ship of config.ships.values()) {
       warn(`玩家舰姿态缺失（可接受）: ${path}`);
     }
   }
+}
+
+for (const skin of skins) {
+  const path = ASSET_PATHS.playerSkin(skin.image);
+  checked += 1;
+  if (!resolveFile(path)) error(`商店皮肤贴图缺失: ${path}（${skin.id}）`);
 }
 
 // ── 2. 敌舰与 Boss ───────────────────────────────────────
@@ -123,7 +137,7 @@ for (const id of ['energy', 'coin']) {
 }
 
 // ── 4. 背景（每个地点 3 层） ─────────────────────────────
-for (const location of ['venus', 'asteroid']) {
+for (const location of backgroundLocations) {
   for (const layer of ['far', 'mid', 'near']) {
     const path = ASSET_PATHS.background(location, layer);
     checked += 1;
@@ -187,10 +201,11 @@ for (const boss of config.bosses.values()) {
   const variant = (boss as { assetVariant?: string }).assetVariant ?? 'hive';
   referenced.add(ASSET_PATHS.boss(boss.id, variant));
 }
+for (const skin of skins) referenced.add(ASSET_PATHS.playerSkin(skin.image));
 for (const id of REQUIRED_BULLETS) referenced.add(ASSET_PATHS.bullet(id));
 for (const id of REQUIRED_EFFECTS) referenced.add(ASSET_PATHS.effect(id));
 for (const id of ['energy', 'coin']) referenced.add(ASSET_PATHS.pickup(id));
-for (const location of ['venus', 'asteroid']) {
+for (const location of backgroundLocations) {
   for (const layer of ['far', 'mid', 'near']) {
     referenced.add(ASSET_PATHS.background(location, layer));
   }
