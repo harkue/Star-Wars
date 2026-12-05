@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
 import {
   Analytics,
   EVENTS,
@@ -12,6 +12,21 @@ import {
   trackBattleStart,
   trackRedeem,
 } from '../src/core/analytics/index.ts';
+import type { TrackedEvent, Transport } from '../src/core/analytics/index.ts';
+
+/** 前几次 send 抛错、之后成功的 Transport（模拟网络恢复） */
+class FlakyTransport implements Transport {
+  attempts = 0;
+  readonly events: TrackedEvent[] = [];
+
+  constructor(private readonly failTimes = 1) {}
+
+  send(event: TrackedEvent): void {
+    this.attempts += 1;
+    if (this.attempts <= this.failTimes) throw new Error('network unavailable');
+    this.events.push(event);
+  }
+}
 
 describe('埋点事件名集中定义（PRD §16.3）', () => {
   it('事件名覆盖核心流程', () => {
@@ -211,5 +226,58 @@ describe('HttpTransport 容错', () => {
       analytics.track(EVENTS.APP_LAUNCH),
     ).not.toThrow();
     await new Promise((r) => setTimeout(r, 50));
+  });
+});
+
+describe('定期 flush 与失败重试（#56）', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('send 失败的事件入队，由 flush 重试', () => {
+    const t = new FlakyTransport(1);
+    const a = new Analytics();
+    a.setTransport(t);
+    a.track(EVENTS.APP_LAUNCH);
+    expect(t.events).toHaveLength(0);
+    expect(a.pendingCount).toBe(1);
+    a.flush();
+    expect(t.events).toHaveLength(1);
+    expect(a.pendingCount).toBe(0);
+  });
+
+  it('startAutoFlush 周期性补传失败事件', () => {
+    vi.useFakeTimers();
+    const t = new FlakyTransport(1);
+    const a = new Analytics();
+    a.setTransport(t);
+    a.track(EVENTS.APP_LAUNCH);
+    expect(a.pendingCount).toBe(1);
+    a.startAutoFlush(30_000);
+    vi.advanceTimersByTime(30_000);
+    expect(t.events).toHaveLength(1);
+    expect(a.pendingCount).toBe(0);
+    a.stopAutoFlush();
+  });
+
+  it('stopAutoFlush 停止后不再周期性补传', () => {
+    vi.useFakeTimers();
+    const t = new FlakyTransport(1);
+    const a = new Analytics();
+    a.setTransport(t);
+    a.track(EVENTS.APP_LAUNCH);
+    a.startAutoFlush(30_000);
+    a.stopAutoFlush();
+    vi.advanceTimersByTime(120_000);
+    expect(a.pendingCount).toBe(1);
+    expect(t.events).toHaveLength(0);
+  });
+
+  it('事件名覆盖商店装备与设置曝光（#56）', () => {
+    expect(EVENTS.SHOP_EQUIP_CLICK).toBe('shop_equip_click');
+    expect(EVENTS.SHOP_EQUIP_RESULT).toBe('shop_equip_result');
+    expect(EVENTS.SETTINGS_SHOW).toBe('settings_show');
+    expect(EVENTS.SHOP_SHOW).toBe('shop_show');
+    expect(EVENTS.LEADERBOARD_SHOW).toBe('leaderboard_show');
   });
 });

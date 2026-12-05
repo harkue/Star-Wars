@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultSave } from '../src/core/save/index.ts';
 import type { SaveData } from '../src/core/save/index.ts';
+import { EVENTS, initAnalytics, MemoryTransport } from '../src/core/analytics/index.ts';
 import {
   equipSkin,
   getShopConfig,
@@ -108,6 +109,28 @@ describe('皮肤购买与装备（PRD §12）', () => {
     const save = makeSave();
     const r = equipSkin(save, 'falcon', 'falcon_victory');
     expect(r.success).toBe(false);
+  });
+
+  it('装备皮肤上报点击与结果埋点（#56）', () => {
+    const transport = new MemoryTransport();
+    initAnalytics({ transport });
+
+    const save = makeSave();
+    purchase(save, 'falcon_victory');
+    equipSkin(save, 'falcon', 'falcon_victory');
+    equipSkin(save, 'falcon', 'falcon_blue_white');
+
+    const names = transport.events.map((e) => e.name);
+    expect(names).toContain(EVENTS.SHOP_EQUIP_CLICK);
+    expect(names).toContain(EVENTS.SHOP_EQUIP_RESULT);
+    const okResult = transport.events.find(
+      (e) => e.name === EVENTS.SHOP_EQUIP_RESULT && e.params.success === true,
+    );
+    expect(okResult?.params.skinId).toBe('falcon_victory');
+    const failResult = transport.events.find(
+      (e) => e.name === EVENTS.SHOP_EQUIP_RESULT && e.params.success === false,
+    );
+    expect(failResult?.params.reason).toBe('尚未拥有该皮肤');
   });
 
   it('经典涂装默认拥有', () => {

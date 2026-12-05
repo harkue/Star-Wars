@@ -278,8 +278,24 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
   return { success: false, error: '商品不存在' };
 }
 
-/** 装备已拥有的皮肤 */
+/** 装备已拥有的皮肤（带埋点：点击 + 结果） */
 export function equipSkin(
+  save: SaveData,
+  shipId: string,
+  skinId: string,
+): PurchaseResult {
+  track(EVENTS.SHOP_EQUIP_CLICK, { shipId, skinId });
+  const result = equipSkinUntracked(save, shipId, skinId);
+  track(EVENTS.SHOP_EQUIP_RESULT, {
+    shipId,
+    skinId,
+    success: result.success,
+    reason: result.error,
+  });
+  return result;
+}
+
+function equipSkinUntracked(
   save: SaveData,
   shipId: string,
   skinId: string,

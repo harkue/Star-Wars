@@ -52,6 +52,8 @@ export const EVENTS = {
   SHOP_SHOW: 'shop_show',
   SHOP_PURCHASE_CLICK: 'shop_purchase_click',
   SHOP_PURCHASE_RESULT: 'shop_purchase_result',
+  SHOP_EQUIP_CLICK: 'shop_equip_click',
+  SHOP_EQUIP_RESULT: 'shop_equip_result',
   REDEEM_ENTRY_SHOW: 'redeem_entry_show',
   REDEEM_CLICK: 'redeem_click',
   REDEEM_INPUT_LENGTH: 'redeem_input_length',
@@ -70,6 +72,9 @@ export const EVENTS = {
   LEADERBOARD_SHOW: 'leaderboard_show',
   LEADERBOARD_REPORT: 'leaderboard_report',
   LEADERBOARD_REPORT_RESULT: 'leaderboard_report_result',
+
+  // ── 设置 ──
+  SETTINGS_SHOW: 'settings_show',
 
   // ── 扫荡 ──
   SWEEP_CLICK: 'sweep_click',
@@ -173,6 +178,8 @@ export class Analytics {
   private platform: string;
   /** 累计上报数（用于自检） */
   private sentCount = 0;
+  /** 定期补传计时器（失败重试依赖 flush 重发队列） */
+  private flushTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     sessionId = `s_${Date.now().toString(36)}`,
@@ -233,6 +240,23 @@ export class Analytics {
       } catch {
         this.queue.push(event);
       }
+    }
+  }
+
+  /**
+   * 启动定期补传（PRD §16.3：离线缓存事件的失败重试）
+   * flush 失败的事件会重新入队，下一个周期自动重试。
+   */
+  startAutoFlush(intervalMs = 30_000): void {
+    this.stopAutoFlush();
+    this.flushTimer = setInterval(() => this.flush(), intervalMs);
+  }
+
+  /** 停止定期补传（页面卸载/组件销毁前调用） */
+  stopAutoFlush(): void {
+    if (this.flushTimer !== null) {
+      clearInterval(this.flushTimer);
+      this.flushTimer = null;
     }
   }
 
