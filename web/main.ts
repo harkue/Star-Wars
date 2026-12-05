@@ -377,6 +377,81 @@ function drawSprite(
   ctx.drawImage(img, cx(x) - w / 2, cy(y) - h / 2, w, h);
 }
 
+// ── 弹幕细化渲染（#炮弹效果：贴图旋转 + 辉光拖尾）─────────
+// 光晕用离屏画布预渲染缓存，避免逐帧创建渐变（弹幕量大时保持帧预算）
+const glowCache = new Map<string, HTMLCanvasElement>();
+function glowSprite(color: string): HTMLCanvasElement {
+  let c = glowCache.get(color);
+  if (!c) {
+    const size = 64;
+    c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g2 = c.getContext('2d')!;
+    const grad = g2.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, size, size);
+    glowCache.set(color, c);
+  }
+  return c;
+}
+
+/** 在逻辑坐标绘制旋转贴图（贴图默认朝上，angle 为速度方向相对「上」的偏角） */
+function drawRotatedSprite(
+  img: HTMLImageElement | undefined,
+  x: number,
+  y: number,
+  angle: number,
+  w: number,
+  h: number,
+): void {
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  ctx.save();
+  ctx.translate(cx(x), cy(y));
+  ctx.rotate(angle);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+/** 速度方向相对「上」的偏角（贴图按朝上绘制） */
+function headingAngle(vx: number, vy: number): number {
+  return Math.atan2(vx, -vy);
+}
+
+/**
+ * 单发弹幕绘制：辉光拖尾 → 贴图（缺资源回退细化色块）
+ * @param glowColor 拖尾光晕主色
+ * @param path 弹幕贴图路径
+ * @param size 弹体宽度（px）
+ */
+function drawBullet(
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
+  glowColor: string,
+  path: string,
+  size: number,
+  fallback: () => void,
+): void {
+  // 拖尾：沿速度反方向叠两层渐隐光晕
+  const speed = Math.hypot(vx, vy) || 1;
+  const nx = vx / speed;
+  const ny = vy / speed;
+  const glow = glowSprite(glowColor);
+  const gs = size * 2.2;
+  ctx.drawImage(glow, cx(x - nx * size * 0.9) - gs / 2, cy(y - ny * size * 0.9) - gs / 2, gs, gs);
+  ctx.drawImage(glow, cx(x - nx * size * 2.0) - gs / 2, cy(y - ny * size * 2.0) - gs / 2, gs * 0.7, gs * 0.7);
+  const img = images.get(path);
+  if (img) {
+    drawRotatedSprite(img, x, y, headingAngle(vx, vy), size, size * 1.6);
+  } else {
+    fallback();
+  }
+}
+
 /** 圆点 */
 function drawCircle(x: number, y: number, r: number, color: string): void {
   ctx.fillStyle = color;
@@ -543,15 +618,50 @@ function render(world: BattleWorld | null): void {
     ctx.strokeRect(cx(t.x) - 24, cy(t.y) - 24, 48, 48);
   }
 
-  // 敌方弹幕
+  // 敌方弹幕（细化）：直射 → 紫红光珠贴图；散射/抛物 → 紫红散射珠
   world.enemyBullets.forEach((b) => {
-    drawCircle(b.x, b.y, b.radius * 0.7, '#ff5ce0');
+    const lobbed = b.gravity > 0 || Math.abs(b.vx) > 40;
+    const path = lobbed ? RES.bullet('enemy_spread') : RES.bullet('enemy_direct');
+    drawBullet(
+      b.x, b.y, b.vx, b.vy,
+      'rgba(255,92,224,0.55)',
+      path,
+      Math.max(10, b.radius * 1.6),
+      () => {
+        // 回退：辉光珠 + 白芯
+        ctx.fillStyle = '#ff5ce0';
+        ctx.beginPath();
+        ctx.arc(cx(b.x), cy(b.y), b.radius * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.arc(cx(b.x), cy(b.y), b.radius * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      },
+    );
   });
 
-  // 玩家弹幕
+  // 玩家弹幕（细化）：主炮 → 等离子激光弹；僚舰 → 追踪导弹
   world.playerBullets.forEach((b) => {
-    ctx.fillStyle = '#7fe8ff';
-    ctx.fillRect(cx(b.x) - 3, cy(b.y) - 12, 6, 24);
+    const isMissile = b.homingTarget > 0;
+    const path = RES.bullet(isMissile ? 'player_missile' : 'player_laser');
+    drawBullet(
+      b.x, b.y, b.vx, b.vy,
+      isMissile ? 'rgba(255,196,92,0.5)' : 'rgba(127,232,255,0.5)',
+      path,
+      isMissile ? 12 : 10,
+      () => {
+        // 回退：等离子胶囊（白芯 + 青辉光壳）
+        const g = ctx.createLinearGradient(0, cy(b.y) - 14, 0, cy(b.y) + 14);
+        g.addColorStop(0, 'rgba(127,232,255,0.1)');
+        g.addColorStop(0.5, '#7fe8ff');
+        g.addColorStop(1, 'rgba(127,232,255,0.1)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx(b.x) - 3, cy(b.y) - 14, 6, 28);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx(b.x) - 1.5, cy(b.y) - 10, 3, 20);
+      },
+    );
   });
 
   // 拾取物

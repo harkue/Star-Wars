@@ -1176,7 +1176,7 @@ src/
 | 皮肤渲染 | `src/ui/player-image.ts` + `web/main.ts` + `assets/scripts/`（BattleView/ShipyardView/SpriteLoader） | ✅ 完成（web 与 Cocos 共用路径解析：皮肤优先、跨舰回退、缺资源回退默认涂装；Cocos 开战换肤带竞态保护） |
 | 好友榜适配 | `src/platform/wechat/index.ts` | ✅ 适配层完成（`postFriendBoardMessage` 转发开放数据域消息；子域工程与真机验证需外部环境） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 9 预制体 + 属性绑定） |
-| 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物贴图渲染） |
+| 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |
 | Headless 演示器 | `tools/demo.ts` + `tools/ascii-render.ts` | ✅ 完成（终端 ASCII 画面，端到端流程演示） |
 | 资源路径校验 | `tools/validate-paths.ts` | ✅ 完成（ASSET_PATHS 与真实文件一一核对） |
 | 配置编译 | `tools/sync-config.ts` | ✅ 完成（JSON → TS 数据模块，跨平台零 IO） |
