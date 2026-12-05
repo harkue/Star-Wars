@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolvePlayerImagePath, resolvePlayerImage } from '../web/player-image.ts';
+import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
 import type { SaveData } from '../src/core/save/index.ts';
 import type { SkinConfig } from '../src/core/shop/index.ts';
 

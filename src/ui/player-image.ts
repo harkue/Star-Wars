@@ -6,10 +6,9 @@
  * - 未装备 / 'default' / 未知 ID / 跨舰皮肤 → 默认战斗涂装
  * - 皮肤贴图资源缺失时渲染层回退默认涂装
  */
-import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
-import type { ShipId } from '../src/core/types.ts';
-import type { SaveData } from '../src/core/save/index.ts';
-import type { SkinConfig } from '../src/core/shop/index.ts';
+import { ASSET_PATHS } from './cocos-contract.ts';
+import type { SaveData } from '../core/save/index.ts';
+import type { SkinConfig } from '../core/shop/index.ts';
 
 type ShipMap = SaveData['ships'];
 
@@ -17,7 +16,7 @@ type ShipMap = SaveData['ships'];
 export function resolvePlayerImagePath(
   ships: ShipMap,
   skins: SkinConfig[],
-  shipId: ShipId,
+  shipId: string,
 ): string {
   const skinId = ships[shipId]?.equippedSkin;
   const skin =
@@ -35,7 +34,7 @@ export function resolvePlayerImagePath(
 export function resolvePlayerImage<T>(
   ships: ShipMap,
   skins: SkinConfig[],
-  shipId: ShipId,
+  shipId: string,
   images: ReadonlyMap<string, T>,
 ): T | undefined {
   const skinPath = resolvePlayerImagePath(ships, skins, shipId);

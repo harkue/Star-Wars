@@ -10,6 +10,8 @@
 import { _decorator, Component, Node, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import type { BattleWorld } from '../../../src/core/battle/world.ts';
 import { SCREEN } from '../../../src/core/types.ts';
+import type { SaveData } from '../../../src/core/save/index.ts';
+import { loadPlayerSprite } from '../core/SpriteLoader.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -61,6 +63,9 @@ export class BattleView extends Component {
 
   /** 逻辑坐标 → 节点坐标的换算比例 */
   private scaleFactor = 1;
+
+  /** 当前请求中的玩家贴图舰型（防止异步换肤竞态，#52） */
+  private playerSkinRequest: string | null = null;
 
   override onLoad(): void {
     this.enemyPool = new NodePool(this.node, () => this.instantiate(this.enemyTemplate));
@@ -264,6 +269,27 @@ export class BattleView extends Component {
   /** 设置逻辑坐标 → 节点坐标的缩放 */
   setScaleFactor(factor: number): void {
     this.scaleFactor = factor;
+  }
+
+  /**
+   * 按存档装备状态加载玩家贴图（#52）
+   * 皮肤优先；皮肤资源缺失时回退默认涂装。
+   * 开战与换肤时调用，异步完成不阻塞渲染。
+   */
+  setPlayerImage(ships: SaveData['ships'], shipId: string): void {
+    if (this.playerSkinRequest === shipId) return;
+    this.playerSkinRequest = shipId;
+    void loadPlayerSprite(ships, shipId).then((frame) => {
+      if (this.playerSkinRequest !== shipId) return;
+      this.applyPlayerFrame(frame);
+    });
+  }
+
+  /** 应用玩家贴图；加载失败时保留默认帧（不做任何处理） */
+  private applyPlayerFrame(frame: SpriteFrame | null): void {
+    if (!frame) return;
+    const sprite = this.playerNode?.getComponent(Sprite);
+    if (sprite) sprite.spriteFrame = frame;
   }
 
   /** 逻辑分辨率常量（供外部换算） */

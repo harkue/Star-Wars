@@ -172,7 +172,8 @@ export class GameApp extends Component {
 
       case 'shipyard': {
         const vm = this.session.shipyard();
-        this.shipyardView?.renderList(vm.ships, vm.selectedShipId);
+        // 传入存档舰船状态，条目预览显示当前涂装（#52）
+        this.shipyardView?.renderList(vm.ships, vm.selectedShipId, this.save.snapshot.ships);
         this.audio.playBgm('menu');
         break;
       }
@@ -184,6 +185,11 @@ export class GameApp extends Component {
         break;
 
       case 'battle':
+        // 开战按装备状态加载玩家涂装（#52：皮肤优先，缺资源回退默认）
+        this.battleView?.setPlayerImage(
+          this.save.snapshot.ships,
+          this.save.snapshot.selectedShip,
+        );
         if (stageId) {
           this.audio.playBgm(bgmForStage(stageId));
         }

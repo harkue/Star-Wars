@@ -19,7 +19,7 @@ import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
-import { resolvePlayerImagePath, resolvePlayerImage } from './player-image.ts';
+import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
 

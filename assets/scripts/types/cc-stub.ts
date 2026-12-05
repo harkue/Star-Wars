@@ -267,14 +267,25 @@ export const input = {
 };
 
 /** 资源管理 */
-export const resources = {
+interface ResourceLoader {
+  getAllWithPath(path: string): unknown[];
+  load<T>(path: string, onComplete?: (asset: T) => void): void;
+  load<T>(
+    path: string,
+    type: new (...args: never[]) => T,
+    onComplete?: (err: Error | null, asset: T | null) => void,
+  ): void;
+}
+
+export const resources: ResourceLoader = {
   getAllWithPath(path: string): unknown[] {
     void path;
     return [];
   },
-  load<T>(path: string, onComplete?: (asset: T) => void): void {
+  load(path: string, typeOrCb?: unknown, cb?: unknown): void {
     void path;
-    void onComplete;
+    void typeOrCb;
+    void cb;
   },
 };
 

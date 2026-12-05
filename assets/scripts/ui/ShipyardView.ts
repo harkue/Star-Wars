@@ -6,6 +6,8 @@
  */
 import { _decorator, Component, Node, Label, Sprite } from 'cc';
 import type { ShipSummary } from '../../../src/ui/view-models.ts';
+import type { SaveData } from '../../../src/core/save/index.ts';
+import { loadPlayerSprite } from '../core/SpriteLoader.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -84,8 +86,9 @@ export class ShipyardView extends Component {
    * 刷新舰船坞列表
    * @param ships 舰船列表
    * @param selectedId 当前选中的舰船 ID
+   * @param shipsMap 存档舰船状态（传入后条目预览显示当前涂装，#52）
    */
-  renderList(ships: ShipSummary[], selectedId: string): void {
+  renderList(ships: ShipSummary[], selectedId: string, shipsMap?: SaveData['ships']): void {
     this.currentShips = ships;
     this.selectedId = selectedId;
 
@@ -107,7 +110,15 @@ export class ShipyardView extends Component {
 
     // 填充数据
     ships.forEach((ship, i) => {
-      this.items[i]?.bind(ship);
+      const item = this.items[i];
+      if (!item) return;
+      item.bind(ship);
+      // 条目预览同步当前涂装（#52）：皮肤优先，缺资源回退默认涂装
+      if (shipsMap && item.shipSprite) {
+        void loadPlayerSprite(shipsMap, ship.id).then((frame) => {
+          if (frame) item.shipSprite!.spriteFrame = frame;
+        });
+      }
     });
 
     // 详情面板显示当前选中舰船

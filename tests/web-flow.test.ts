@@ -92,13 +92,13 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       expect(await isVisible(page, 'stage-map'), '点闯关后应显示关卡选择').toBe(true);
       expect(await isVisible(page, 'main-menu'), '此时主菜单应隐藏').toBe(false);
 
-      // 关卡列表有 10 个
+      // 关卡列表有 19 个（太阳系 10 + 近域 9）
       const stageCount = await page.locator('#stage-list .stage-item').count();
-      expect(stageCount, '应有 10 个关卡').toBe(10);
+      expect(stageCount, '应有 19 个关卡').toBe(19);
 
       // 线性解锁：只有第 1 关可点
       const lockedCount = await page.locator('#stage-list .stage-item.locked').count();
-      expect(lockedCount, '新存档应有 9 关未解锁').toBe(9);
+      expect(lockedCount, '新存档应有 18 关未解锁').toBe(18);
 
       // ── 3. 选第 1 关 → 关卡准备 ──
       await page.locator('#stage-list .stage-item').first().click();
