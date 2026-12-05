@@ -18,7 +18,8 @@ import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
-import { initAnalytics, HttpTransport, ConsoleTransport } from '../src/core/analytics/index.ts';
+import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
+import { resolvePlayerImagePath, resolvePlayerImage } from './player-image.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
 import { WebRouter, renderStageList, renderShipList, renderCollection } from './router.ts';
 
@@ -41,20 +42,27 @@ class WebStorage implements StorageAdapter {
 
 const save = new SaveManager(new WebStorage());
 
-// ── 埋点通道接线（#55）────────────────────────────────────
+// ── 埋点通道接线（#55/#56）────────────────────────────────
 // 逻辑层（app-flow / shop）已调用 track()，这里在会话创建前绑定上报通道：
 // 开发环境（本地主机）用控制台输出避免上报噪音；生产环境上报同源 /api/events，
 // 并带上会话 token（与 app-flow getSessionToken 同一存储键）。
+// E2E 可用 localStorage 标记强制走 HTTP 通道，以便验证完整链路。
 const isDevHost = (): boolean => {
   const host = globalThis.location.hostname;
   return host === 'localhost' || host === '127.0.0.1';
 };
-initAnalytics({
+const forceHttpEvents = localStorage.getItem('starwars.force_http_events') === '1';
+const analytics = initAnalytics({
   platform: 'web',
-  transport: isDevHost()
-    ? new ConsoleTransport()
-    : new HttpTransport('/api/events', () => localStorage.getItem('token')),
+  transport:
+    isDevHost() && !forceHttpEvents
+      ? new ConsoleTransport()
+      : new HttpTransport('/api/events', () => localStorage.getItem('token')),
 });
+// 失败重试：上报失败的事件留在队列，由定期 flush 与页面卸载前 flush 补传
+analytics.startAutoFlush(30_000);
+window.addEventListener('pagehide', () => analytics.flush());
+window.addEventListener('beforeunload', () => analytics.flush());
 
 const session = new GameSession(save);
 
@@ -164,13 +172,11 @@ const RES = ASSET_PATHS;
  * 逐帧读取 snapshot，商店装备后无需额外刷新即立即生效。
  */
 function playerImagePath(shipId: ShipId): string {
-  const skinId = save.snapshot.ships[shipId]?.equippedSkin;
-  const skin =
-    skinId && skinId !== 'default'
-      ? getShopConfig().skins.find((s) => s.id === skinId)
-      : undefined;
-  if (skin && skin.shipId === shipId) return RES.playerSkin(skin.image);
-  return RES.playerShip(shipId, 'battle');
+  return resolvePlayerImagePath(
+    session.snapshot.ships,
+    getShopConfig().skins,
+    shipId,
+  );
 }
 
 /**
@@ -568,7 +574,12 @@ function render(world: BattleWorld | null): void {
   // 玩家
   const p = world.player;
   if (p.alive) {
-    const shipImg = images.get(playerImagePath(session.snapshot.selectedShip));
+    const shipImg = resolvePlayerImage(
+      session.snapshot.ships,
+      getShopConfig().skins,
+      session.snapshot.selectedShip,
+      images,
+    );
     drawSprite(shipImg ?? undefined, p.x, p.y, p.radius * 3.2);
     if (p.invincibleTimer > 0) {
       ctx.globalAlpha = 0.5;
@@ -1208,6 +1219,7 @@ function openCollection(): void {
 /** 打开商店 */
 function openShop(): void {
   session.openShop();
+  track(EVENTS.SHOP_SHOW);
   router.show('shop');
   renderShop(true);
 }
@@ -1215,6 +1227,7 @@ function openShop(): void {
 /** 打开兑换码 */
 function openRedeem(): void {
   session.openRedeem();
+  trackRedeem('entry_show');
   router.show('redeem');
   renderRedeemHistory();
 }
@@ -1222,6 +1235,7 @@ function openRedeem(): void {
 /** 打开排行榜 */
 function openLeaderboard(): void {
   session.openLeaderboard();
+  track(EVENTS.LEADERBOARD_SHOW);
   router.show('leaderboard');
   void renderLeaderboard();
 }
@@ -1229,6 +1243,7 @@ function openLeaderboard(): void {
 /** 打开设置 */
 function openSettings(): void {
   session.openSettings();
+  track(EVENTS.SETTINGS_SHOW);
   router.show('settings');
   renderSettings();
 }
@@ -1284,6 +1299,8 @@ declare global {
     };
     __starWarsKill?: () => void;
     __starWarsSetTime?: (seconds: number) => void;
+    /** E2E 用：当前战斗使用的玩家贴图路径（#53 皮肤渲染断言） */
+    __starWarsPlayerImage?: () => string;
   }
 }
 
@@ -1329,6 +1346,9 @@ window.__starWarsKill = () => {
   world.player.hp = 0;
   world.player.alive = false;
 };
+
+/** 当前战斗使用的玩家贴图路径（皮肤渲染 E2E 断言） */
+window.__starWarsPlayerImage = () => playerImagePath(session.snapshot.selectedShip);
 
 // ── 启动 ──────────────────────────────────────────────────
 async function boot(): Promise<void> {
