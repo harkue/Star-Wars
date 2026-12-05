@@ -8,6 +8,7 @@
  *   POST /api/leaderboard/submit 上报成绩
  *   GET  /api/leaderboard/fetch  拉取榜单
  *   POST /api/redeem             兑换码兑换
+ *   POST /api/events             埋点事件上报
  *   GET  /api/health             健康检查
  *
  * 设计：
@@ -21,6 +22,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EVENTS } from '../src/core/analytics/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -96,6 +98,108 @@ function saveStore(): void {
   }
 }
 
+// ── 埋点事件（PRD §16.3）──────────────────────────────────
+interface EventRecord {
+  name: string;
+  params: Record<string, string | number | boolean>;
+  timestamp: number;
+  sessionId: string;
+  platform: string;
+  receivedAt: number;
+  /** 登录用户（若上报时携带有效 token）；不记录原始 token */
+  userId?: string;
+}
+
+const EVENT_NAMES = new Set<string>(Object.values(EVENTS));
+const EVENT_BUFFER_LIMIT = 5000;
+const EVENT_RATE_WINDOW_MS = 10_000;
+const EVENT_RATE_LIMIT = 100;
+const EVENT_BODY_LIMIT = 64 * 1024;
+const PII_PARAM_KEYS = new Set([
+  'email', 'phone', 'mobile', 'idcard', 'id_card', 'address',
+  'openid', 'open_id', 'unionid', 'token', 'authorization',
+  'password', 'secret', 'realname', 'real_name',
+]);
+const eventBuffer: EventRecord[] = [];
+const eventRate = new Map<string, number[]>();
+
+/** 简单滑动窗口限流：同一个会话/用户 10s 内最多 100 条 */
+function allowEvents(key: string, count: number): boolean {
+  const now = Date.now();
+  const recent = (eventRate.get(key) ?? []).filter((t) => now - t < EVENT_RATE_WINDOW_MS);
+  if (recent.length + count > EVENT_RATE_LIMIT) {
+    eventRate.set(key, recent);
+    return false;
+  }
+  for (let i = 0; i < count; i++) recent.push(now);
+  eventRate.set(key, recent);
+  return true;
+}
+
+/** 校验单条事件；不采集可识别个人身份的字段 */
+function validateEvent(
+  raw: unknown,
+  userId: string | undefined,
+): { ok: true; event: EventRecord } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { ok: false, error: '事件格式非法' };
+  }
+  const value = raw as Record<string, unknown>;
+  if (typeof value.name !== 'string' || !EVENT_NAMES.has(value.name)) {
+    return { ok: false, error: '未知事件名' };
+  }
+  if (
+    typeof value.timestamp !== 'number' ||
+    !Number.isFinite(value.timestamp) ||
+    value.timestamp <= 0
+  ) {
+    return { ok: false, error: '时间戳非法' };
+  }
+  if (typeof value.sessionId !== 'string' || value.sessionId.length > 64) {
+    return { ok: false, error: '会话 ID 非法' };
+  }
+  if (typeof value.platform !== 'string' || value.platform.length > 32) {
+    return { ok: false, error: '平台字段非法' };
+  }
+  if (!value.params || typeof value.params !== 'object' || Array.isArray(value.params)) {
+    return { ok: false, error: '事件参数非法' };
+  }
+
+  const params: Record<string, string | number | boolean> = {};
+  for (const [key, param] of Object.entries(value.params as Record<string, unknown>)) {
+    if (PII_PARAM_KEYS.has(key.toLowerCase())) {
+      return { ok: false, error: `参数 ${key} 涉及隐私，禁止上报` };
+    }
+    if (key.length > 32 || Object.keys(params).length >= 24) {
+      return { ok: false, error: '事件参数过多' };
+    }
+    if (typeof param === 'string') {
+      if (param.length > 128) return { ok: false, error: '字符串参数过长' };
+      params[key] = param;
+    } else if (typeof param === 'number') {
+      if (!Number.isFinite(param)) return { ok: false, error: '数值参数非法' };
+      params[key] = param;
+    } else if (typeof param === 'boolean') {
+      params[key] = param;
+    } else {
+      return { ok: false, error: '参数类型非法' };
+    }
+  }
+
+  return {
+    ok: true,
+    event: {
+      name: value.name,
+      params,
+      timestamp: value.timestamp,
+      sessionId: value.sessionId,
+      platform: value.platform,
+      receivedAt: Date.now(),
+      ...(userId ? { userId } : {}),
+    },
+  };
+}
+
 // ── 兑换码（PRD §13.2）────────────────────────────────────
 /**
  * 兑换码档位（PRD §13.3）
@@ -147,10 +251,71 @@ async function readBody(req: import('node:http').IncomingMessage): Promise<unkno
   }
 }
 
+/** 埋点专用：限制请求体大小，避免异常客户端刷爆内存 */
+async function readLimitedJson(
+  req: import('node:http').IncomingMessage,
+): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const c of req) {
+    const chunk = c as Buffer;
+    size += chunk.length;
+    if (size > EVENT_BODY_LIMIT) return null;
+    chunks.push(chunk);
+  }
+  if (chunks.length === 0) return null;
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
 function authUser(req: import('node:http').IncomingMessage): UserRecord | null {
   const header = req.headers.authorization ?? '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   return store.users[token] ?? null;
+}
+
+/** 接收单条或批量埋点事件（失败不应影响游戏主流程） */
+async function handleEvents(
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse,
+): Promise<void> {
+  const body = await readLimitedJson(req);
+  if (body === null) {
+    json(res, 400, { ok: false, error: '请求体为空或过大' });
+    return;
+  }
+  const rawEvents = Array.isArray(body) ? body : [body];
+  if (rawEvents.length === 0 || rawEvents.length > 20) {
+    json(res, 400, { ok: false, error: '单次最多上报 20 条事件' });
+    return;
+  }
+
+  const user = authUser(req);
+  const accepted: EventRecord[] = [];
+  for (const raw of rawEvents) {
+    const result = validateEvent(raw, user?.openId);
+    if (!result.ok) {
+      json(res, 400, { ok: false, error: result.error });
+      return;
+    }
+    accepted.push(result.event);
+  }
+
+  const first = accepted[0]!;
+  const rateKey = user?.openId ?? `${first.platform}:${first.sessionId}`;
+  if (!allowEvents(rateKey, accepted.length)) {
+    json(res, 429, { ok: false, error: '上报过于频繁' });
+    return;
+  }
+
+  for (const event of accepted) eventBuffer.push(event);
+  if (eventBuffer.length > EVENT_BUFFER_LIMIT) {
+    eventBuffer.splice(0, eventBuffer.length - EVENT_BUFFER_LIMIT);
+  }
+  json(res, 200, { ok: true, accepted: accepted.length, buffered: eventBuffer.length });
 }
 
 /** 微信 code2session（真实模式） */
@@ -445,6 +610,10 @@ const server = createServer((req, res) => {
     void handleRedeem(req, res);
     return;
   }
+  if (path === '/api/events' && req.method === 'POST') {
+    void handleEvents(req, res);
+    return;
+  }
 
   json(res, 404, { ok: false, error: '接口不存在' });
 });
@@ -460,5 +629,6 @@ server.listen(PORT, () => {
   console.log('  POST /api/leaderboard/submit  Authorization: Bearer <token>');
   console.log('  GET  /api/leaderboard/fetch?type=total_score');
   console.log('  POST /api/redeem              { code }');
+  console.log('  POST /api/events              { name, params, timestamp, sessionId, platform }');
   console.log('  GET  /api/health');
 });

@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rmSync } from 'node:fs';
+import { EVENTS } from '../src/core/analytics/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PORT = 3199;
@@ -217,6 +218,21 @@ test('关卡筛选生效', async () => {
   }
 });
 
+test('近域星域榜只返回 near 关卡成绩', async () => {
+  await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { stageId: 'near-1', score: 12345, stars: 3, elapsed: 90 },
+  });
+  const { status, data } = await api('/api/leaderboard/fetch?type=region&region=near', {
+    token,
+  });
+  const entries = data.entries as { score: number }[];
+  if (status !== 200 || entries.length !== 1 || entries[0]!.score !== 12345) {
+    throw new Error('近域榜筛选未生效');
+  }
+});
+
 test('兑换码可兑换', async () => {
   const { status, data } = await api('/api/redeem', {
     method: 'POST',
@@ -252,6 +268,77 @@ test('未登录兑换被拒绝', async () => {
     body: { code: 'VIP888' },
   });
   if (status !== 401) throw new Error('未登录兑换未被拒绝');
+});
+
+test('埋点事件可上报', async () => {
+  const { status, data } = await api('/api/events', {
+    method: 'POST',
+    body: {
+      name: EVENTS.APP_LAUNCH,
+      params: { platform: 'web' },
+      timestamp: Date.now(),
+      sessionId: 'events-valid',
+      platform: 'web',
+    },
+  });
+  if (status !== 200 || data.accepted !== 1) throw new Error('埋点上报失败');
+});
+
+test('埋点支持批量上报', async () => {
+  const event = {
+    name: EVENTS.STAGE_MAP_SHOW,
+    params: {},
+    timestamp: Date.now(),
+    sessionId: 'events-batch',
+    platform: 'web',
+  };
+  const { status, data } = await api('/api/events', {
+    method: 'POST',
+    body: [event, { ...event, name: EVENTS.SHIPYARD_SHOW }],
+  });
+  if (status !== 200 || data.accepted !== 2) throw new Error('批量埋点失败');
+});
+
+test('未知埋点事件被拒绝', async () => {
+  const { status } = await api('/api/events', {
+    method: 'POST',
+    body: {
+      name: 'not_a_registered_event', params: {},
+      timestamp: Date.now(), sessionId: 'events-invalid', platform: 'web',
+    },
+  });
+  if (status !== 400) throw new Error('未知事件未被拒绝');
+});
+
+test('含隐私字段的埋点被拒绝', async () => {
+  const { status } = await api('/api/events', {
+    method: 'POST',
+    body: {
+      name: EVENTS.APP_LAUNCH, params: { email: 'a@b.com' },
+      timestamp: Date.now(), sessionId: 'events-pii', platform: 'web',
+    },
+  });
+  if (status !== 400) throw new Error('隐私字段未被拒绝');
+});
+
+test('埋点频率限制生效', async () => {
+  const event = {
+    name: EVENTS.APP_LAUNCH, params: {},
+    timestamp: Date.now(), sessionId: 'events-rate', platform: 'web',
+  };
+  // 先发满 100 条（每批最多 20 条），下一条应被限流
+  for (let i = 0; i < 5; i++) {
+    const ok = await api('/api/events', {
+      method: 'POST',
+      body: Array.from({ length: 20 }, () => event),
+    });
+    if (ok.status !== 200) throw new Error('批量上报未成功');
+  }
+  const { status } = await api('/api/events', {
+    method: 'POST',
+    body: event,
+  });
+  if (status !== 429) throw new Error(`频率限制未生效: ${status}`);
 });
 
 test('不存在的接口返回 404', async () => {
