@@ -26,14 +26,16 @@ describe('配置表加载', () => {
     ]);
   });
 
-  it('近域 9 关使用 near 难度并覆盖 3 个背景地点', () => {
+  it('近域 9 关使用专属难度键并覆盖 3 个背景地点', () => {
     const nearStages = [...config.stages.values()].filter((s) => s.region === 'near');
     expect(nearStages.map((s) => s.id)).toEqual([
       'near-1', 'near-2', 'near-3', 'near-4', 'near-5',
       'near-6', 'near-7', 'near-8', 'near-9',
     ]);
-    for (const stage of nearStages) {
-      expect(stage.difficultyKey, stage.id).toBe('near');
+    for (const [i, stage] of nearStages.entries()) {
+      // 按关卡拆分难度键（#67：期望时长对齐 PRD §5.8 各目标类型）
+      expect(stage.difficultyKey, stage.id).toBe(`near_${i + 1}`);
+      expect(config.difficulty.has(stage.difficultyKey), stage.id).toBe(true);
       expect(stage.waves.length, stage.id).toBeGreaterThan(0);
       expect(stage.starConditions.length, stage.id).toBe(3);
     }

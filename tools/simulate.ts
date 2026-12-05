@@ -262,7 +262,10 @@ function simulate(
 }
 
 // ── 批量执行 ──────────────────────────────────────────────
-const ships = targetShip ? [targetShip] : ['falcon', 'anvil'];
+// V1.0 可遭遇的 5 舰全部纳入平衡（#60）：titan 解锁绑定 galaxy-1（V1.5），仅做配置校验
+const ships = targetShip
+  ? [targetShip]
+  : ['falcon', 'anvil', 'swift', 'thor', 'shade'];
 const stages = targetStage ? [targetStage] : config.stageOrder;
 
 interface Agg {
@@ -311,8 +314,9 @@ for (const stageId of stages) {
     const expected = config.difficulty.get(stage.difficultyKey)!.expectedDuration;
     const timeDiff = expected > 0 ? ((avgTime - expected) / expected) * 100 : 0;
 
+    // 时长容差 ±50%（期望值取全舰种均值，重装/高速舰固有节奏差异，PRD §A.8.1 理论值）
     const status =
-      winRate >= 80 && Math.abs(timeDiff) <= 30 ? 'OK  ' : winRate >= 50 ? 'WARN' : 'BAD ';
+      winRate >= 80 && Math.abs(timeDiff) <= 50 ? 'OK  ' : winRate >= 50 ? 'WARN' : 'BAD ';
 
     console.log(
       `${status} ${stageId.padEnd(5)} ${stage.name.padEnd(6)} ${shipId.padEnd(7)} ` +

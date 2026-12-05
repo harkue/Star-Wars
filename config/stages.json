@@ -167,7 +167,7 @@
           "ambushRadius": 300
         }
       },
-      "difficultyKey": "solar_3_4",
+      "difficultyKey": "solar_traverse",
       "backgroundLocation": "asteroid",
       "hasBoss": false,
       "timeLimit": null,
@@ -386,7 +386,7 @@
           "targetAttackProb": 0.4
         }
       },
-      "difficultyKey": "solar_6_7",
+      "difficultyKey": "solar_escort",
       "backgroundLocation": "jupiter",
       "hasBoss": false,
       "timeLimit": null,
@@ -754,15 +754,16 @@
           "timeLimit": 90,
           "eliteKillTimeBonus": 5,
           "windPushSpeed": 60,
-          "segments": 12,
-          "corridorTopY": 260,
+          "segments": 16,
+          "corridorTopY": 40,
           "gateRadius": 220,
           "ambushRadius": 520,
           "corridorInterval": 0.5,
-          "corridorLanes": 5
+          "corridorLanes": 5,
+          "extractZoneY": 40
         }
       },
-      "difficultyKey": "solar_9_10",
+      "difficultyKey": "solar_extract",
       "backgroundLocation": "neptune",
       "hasBoss": false,
       "timeLimit": 90,
@@ -855,7 +856,7 @@
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_1",
       "backgroundLocation": "centauri",
       "hasBoss": false,
       "timeLimit": null,
@@ -947,7 +948,7 @@
           "ambushRadius": 340
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_2",
       "backgroundLocation": "centauri",
       "hasBoss": false,
       "timeLimit": null,
@@ -1028,7 +1029,7 @@
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_3",
       "backgroundLocation": "cygnus",
       "hasBoss": true,
       "timeLimit": null,
@@ -1106,7 +1107,7 @@
           "targetAttackProb": 0.5
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_4",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1192,7 +1193,7 @@
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_5",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1283,7 +1284,7 @@
           "waves": 5
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_6",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1399,14 +1400,14 @@
       "objective": {
         "type": "traverse",
         "params": {
-          "corridorInterval": 0.35,
+          "corridorInterval": 0.45,
           "corridorLanes": 6,
           "segments": 24,
           "corridorTopY": 20,
-          "ambushRadius": 400
+          "ambushRadius": 360
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_7",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": null,
@@ -1516,14 +1517,15 @@
           "eliteKillTimeBonus": 5,
           "windPushSpeed": 65,
           "segments": 16,
-          "corridorTopY": 180,
+          "corridorTopY": 40,
           "gateRadius": 220,
           "ambushRadius": 420,
           "corridorInterval": 0.5,
-          "corridorLanes": 5
+          "corridorLanes": 5,
+          "extractZoneY": 40
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_8",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": 90,
@@ -1616,7 +1618,7 @@
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_9",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": null,

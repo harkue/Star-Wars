@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-05T13:43:23.448Z
+ * 生成时间：2026-12-05T14:51:28.467Z
  */
 
 /** 来自 config/ships.json */
@@ -699,7 +699,7 @@ export const stagesData = {
           "ambushRadius": 300
         }
       },
-      "difficultyKey": "solar_3_4",
+      "difficultyKey": "solar_traverse",
       "backgroundLocation": "asteroid",
       "hasBoss": false,
       "timeLimit": null,
@@ -918,7 +918,7 @@ export const stagesData = {
           "targetAttackProb": 0.4
         }
       },
-      "difficultyKey": "solar_6_7",
+      "difficultyKey": "solar_escort",
       "backgroundLocation": "jupiter",
       "hasBoss": false,
       "timeLimit": null,
@@ -1286,15 +1286,16 @@ export const stagesData = {
           "timeLimit": 90,
           "eliteKillTimeBonus": 5,
           "windPushSpeed": 60,
-          "segments": 12,
-          "corridorTopY": 260,
+          "segments": 16,
+          "corridorTopY": 40,
           "gateRadius": 220,
           "ambushRadius": 520,
           "corridorInterval": 0.5,
-          "corridorLanes": 5
+          "corridorLanes": 5,
+          "extractZoneY": 40
         }
       },
-      "difficultyKey": "solar_9_10",
+      "difficultyKey": "solar_extract",
       "backgroundLocation": "neptune",
       "hasBoss": false,
       "timeLimit": 90,
@@ -1387,7 +1388,7 @@ export const stagesData = {
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_1",
       "backgroundLocation": "centauri",
       "hasBoss": false,
       "timeLimit": null,
@@ -1479,7 +1480,7 @@ export const stagesData = {
           "ambushRadius": 340
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_2",
       "backgroundLocation": "centauri",
       "hasBoss": false,
       "timeLimit": null,
@@ -1560,7 +1561,7 @@ export const stagesData = {
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_3",
       "backgroundLocation": "cygnus",
       "hasBoss": true,
       "timeLimit": null,
@@ -1638,7 +1639,7 @@ export const stagesData = {
           "targetAttackProb": 0.5
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_4",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1724,7 +1725,7 @@ export const stagesData = {
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_5",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1815,7 +1816,7 @@ export const stagesData = {
           "waves": 5
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_6",
       "backgroundLocation": "cygnus",
       "hasBoss": false,
       "timeLimit": null,
@@ -1931,14 +1932,14 @@ export const stagesData = {
       "objective": {
         "type": "traverse",
         "params": {
-          "corridorInterval": 0.35,
+          "corridorInterval": 0.45,
           "corridorLanes": 6,
           "segments": 24,
           "corridorTopY": 20,
-          "ambushRadius": 400
+          "ambushRadius": 360
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_7",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": null,
@@ -2048,14 +2049,15 @@ export const stagesData = {
           "eliteKillTimeBonus": 5,
           "windPushSpeed": 65,
           "segments": 16,
-          "corridorTopY": 180,
+          "corridorTopY": 40,
           "gateRadius": 220,
           "ambushRadius": 420,
           "corridorInterval": 0.5,
-          "corridorLanes": 5
+          "corridorLanes": 5,
+          "extractZoneY": 40
         }
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_8",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": 90,
@@ -2148,7 +2150,7 @@ export const stagesData = {
         "type": "exterminate",
         "params": {}
       },
-      "difficultyKey": "near",
+      "difficultyKey": "near_9",
       "backgroundLocation": "orion",
       "hasBoss": false,
       "timeLimit": null,
@@ -2251,23 +2253,182 @@ export const stagesData = {
 /** 来自 config/difficulty.json */
 export const difficultyData = {
   "difficulty": [
-    { "key": "solar_1_2", "hpMultiplier": 1.0, "damageMultiplier": 1.0, "bulletSpeedMultiplier": 1.0, "countMultiplier": 1.0, "expectedDuration": 105 },
-    { "key": "solar_3_4", "hpMultiplier": 1.15, "damageMultiplier": 1.1, "bulletSpeedMultiplier": 1.05, "countMultiplier": 1.15, "expectedDuration": 115 },
-    { "key": "boss_1_5", "hpMultiplier": 1.0, "damageMultiplier": 1.1, "bulletSpeedMultiplier": 1.05, "countMultiplier": 1.0, "expectedDuration": 60 },
-    { "key": "solar_6_7", "hpMultiplier": 1.35, "damageMultiplier": 1.25, "bulletSpeedMultiplier": 1.1, "countMultiplier": 1.3, "expectedDuration": 125 },
-    { "key": "boss_1_8", "hpMultiplier": 1.15, "damageMultiplier": 1.25, "bulletSpeedMultiplier": 1.1, "countMultiplier": 1.0, "expectedDuration": 60 },
-    { "key": "solar_9_10", "hpMultiplier": 1.6, "damageMultiplier": 1.4, "bulletSpeedMultiplier": 1.15, "countMultiplier": 1.5, "expectedDuration": 135 },
-    { "key": "near", "hpMultiplier": 2.0, "damageMultiplier": 1.7, "bulletSpeedMultiplier": 1.25, "countMultiplier": 1.7, "expectedDuration": 145 },
-    { "key": "galaxy", "hpMultiplier": 3.2, "damageMultiplier": 2.4, "bulletSpeedMultiplier": 1.4, "countMultiplier": 2.2, "expectedDuration": 155 },
-    { "key": "void", "hpMultiplier": 5.0, "damageMultiplier": 3.2, "bulletSpeedMultiplier": 1.55, "countMultiplier": 2.8, "expectedDuration": 165 }
+    {
+      "key": "solar_1_2",
+      "hpMultiplier": 1.0,
+      "damageMultiplier": 1.0,
+      "bulletSpeedMultiplier": 1.0,
+      "countMultiplier": 1.0,
+      "expectedDuration": 50
+    },
+    {
+      "key": "solar_3_4",
+      "hpMultiplier": 1.15,
+      "damageMultiplier": 1.1,
+      "bulletSpeedMultiplier": 1.05,
+      "countMultiplier": 1.15,
+      "expectedDuration": 48
+    },
+    {
+      "key": "boss_1_5",
+      "hpMultiplier": 1.0,
+      "damageMultiplier": 1.1,
+      "bulletSpeedMultiplier": 1.05,
+      "countMultiplier": 1.0,
+      "expectedDuration": 60
+    },
+    {
+      "key": "solar_6_7",
+      "hpMultiplier": 1.35,
+      "damageMultiplier": 1.25,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.3,
+      "expectedDuration": 125
+    },
+    {
+      "key": "boss_1_8",
+      "hpMultiplier": 1.15,
+      "damageMultiplier": 1.25,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.0,
+      "expectedDuration": 85
+    },
+    {
+      "key": "solar_9_10",
+      "hpMultiplier": 1.6,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.5,
+      "expectedDuration": 95
+    },
+    {
+      "key": "near_1",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 105
+    },
+    {
+      "key": "near_2",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.3,
+      "bulletSpeedMultiplier": 1.0,
+      "countMultiplier": 1.45,
+      "expectedDuration": 60
+    },
+    {
+      "key": "near_3",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 105
+    },
+    {
+      "key": "near_4",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 100
+    },
+    {
+      "key": "near_5",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.45,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 115
+    },
+    {
+      "key": "near_6",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 140
+    },
+    {
+      "key": "near_7",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.0,
+      "bulletSpeedMultiplier": 1.0,
+      "countMultiplier": 1.25,
+      "expectedDuration": 55
+    },
+    {
+      "key": "near_8",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 40
+    },
+    {
+      "key": "near_9",
+      "hpMultiplier": 2.0,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.25,
+      "countMultiplier": 1.7,
+      "expectedDuration": 145
+    },
+    {
+      "key": "solar_traverse",
+      "hpMultiplier": 1.15,
+      "damageMultiplier": 0.95,
+      "bulletSpeedMultiplier": 1.05,
+      "countMultiplier": 1.0,
+      "expectedDuration": 50
+    },
+    {
+      "key": "solar_extract",
+      "hpMultiplier": 1.6,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.5,
+      "expectedDuration": 62
+    },
+    {
+      "key": "solar_escort",
+      "hpMultiplier": 1.35,
+      "damageMultiplier": 1.25,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.3,
+      "expectedDuration": 85
+    }
   ],
   "playerDpsGrowth": [
-    { "stageRange": "1-1~1-3", "multiplier": 1.0, "source": "仅主舰（MVP）" },
-    { "stageRange": "1-4~1-5", "multiplier": 1.4, "source": "僚舰上线（+40%）" },
-    { "stageRange": "1-6~1-10", "multiplier": 1.8, "source": "改装槽 + 舰船升级" },
-    { "stageRange": "near", "multiplier": 2.0, "source": "升级 + 改装 + 僚舰满配" },
-    { "stageRange": "galaxy", "multiplier": 2.6, "source": "升级 + 改装 + 僚舰满配" },
-    { "stageRange": "void", "multiplier": 3.4, "source": "升级 + 改装 + 僚舰满配" }
+    {
+      "stageRange": "1-1~1-3",
+      "multiplier": 1.0,
+      "source": "仅主舰（MVP）"
+    },
+    {
+      "stageRange": "1-4~1-5",
+      "multiplier": 1.4,
+      "source": "僚舰上线（+40%）"
+    },
+    {
+      "stageRange": "1-6~1-10",
+      "multiplier": 1.8,
+      "source": "改装槽 + 舰船升级"
+    },
+    {
+      "stageRange": "near",
+      "multiplier": 2.0,
+      "source": "升级 + 改装 + 僚舰满配"
+    },
+    {
+      "stageRange": "galaxy",
+      "multiplier": 2.6,
+      "source": "升级 + 改装 + 僚舰满配"
+    },
+    {
+      "stageRange": "void",
+      "multiplier": 3.4,
+      "source": "升级 + 改装 + 僚舰满配"
+    }
   ]
 } as const;
 
