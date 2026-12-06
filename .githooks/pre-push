@@ -1,0 +1,11 @@
+#!/bin/sh
+# pre-push 资源完整性守门：音频缺失时阻断推送
+# 背景：资源处理脚本曾短暂删除 OGG（已还原），此钩子防止再次漏网。
+# CI 负责全量测试；本地只跑快速校验（<1s）。
+
+set -e
+
+echo "pre-push: 校验资源完整性..."
+npm run --silent validate:assets
+npm run --silent validate:paths
+echo "pre-push: 通过"
