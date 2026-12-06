@@ -264,6 +264,6 @@ describe('关卡目标类型覆盖 PRD §5.3', () => {
 
   it('撤离关配置了倒计时', () => {
     const stage = config.stages.get('1-10')!;
-    expect(stage.timeLimit).toBe(90);
+    expect(stage.timeLimit).toBe(120);
   });
 });

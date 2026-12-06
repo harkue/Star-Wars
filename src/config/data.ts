@@ -1283,7 +1283,7 @@ export const stagesData = {
       "objective": {
         "type": "extract",
         "params": {
-          "timeLimit": 90,
+          "timeLimit": 120,
           "eliteKillTimeBonus": 5,
           "windPushSpeed": 60,
           "segments": 16,
@@ -1298,7 +1298,7 @@ export const stagesData = {
       "difficultyKey": "solar_extract",
       "backgroundLocation": "neptune",
       "hasBoss": false,
-      "timeLimit": 90,
+      "timeLimit": 120,
       "waves": [
         {
           "kind": "trash",
