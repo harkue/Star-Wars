@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-05T14:51:28.467Z
+ * 生成时间：2026-12-06T07:15:26.347Z
  */
 
 /** 来自 config/ships.json */

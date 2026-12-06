@@ -30,11 +30,18 @@ const SCRIPT = {
   StageBriefingView: 'db://assets/scripts/ui/StageBriefingView.ts',
   SignInView: 'db://assets/scripts/ui/SignInView.ts',
   CollectionView: 'db://assets/scripts/ui/CollectionView.ts',
+  LeaderboardView: 'db://assets/scripts/ui/LeaderboardView.ts',
+  ShopView: 'db://assets/scripts/ui/ShopView.ts',
+  RedeemView: 'db://assets/scripts/ui/RedeemView.ts',
+  SettingsView: 'db://assets/scripts/ui/SettingsView.ts',
   ShipyardItem: 'db://assets/scripts/ui/ShipyardView.ts',
   StarItem: 'db://assets/scripts/ui/ResultView.ts',
   SignInCell: 'db://assets/scripts/ui/SignInView.ts',
   DailyTaskItem: 'db://assets/scripts/ui/SignInView.ts',
   CollectionEntry: 'db://assets/scripts/ui/CollectionView.ts',
+  LeaderboardItem: 'db://assets/scripts/ui/LeaderboardView.ts',
+  ShopItem: 'db://assets/scripts/ui/ShopView.ts',
+  RedeemHistoryItem: 'db://assets/scripts/ui/RedeemView.ts',
 };
 
 /** 界面层定义 */
@@ -45,6 +52,10 @@ const LAYERS = [
   { name: 'StageBriefingLayer', script: 'StageBriefingView' },
   { name: 'SignInLayer', script: 'SignInView' },
   { name: 'CollectionLayer', script: 'CollectionView' },
+  { name: 'LeaderboardLayer', script: 'LeaderboardView' },
+  { name: 'ShopLayer', script: 'ShopView' },
+  { name: 'RedeemLayer', script: 'RedeemView' },
+  { name: 'SettingsLayer', script: 'SettingsView' },
   { name: 'BattleLayer', script: 'BattleView' },
   { name: 'ResultLayer', script: 'ResultView' },
 ];
@@ -72,6 +83,9 @@ const PREFABS = [
   { name: 'SignInCellTemplate', width: 120, height: 120, script: 'SignInCell' },
   { name: 'DailyTaskTemplate', width: 640, height: 140, script: 'DailyTaskItem' },
   { name: 'CollectionEntryTemplate', width: 200, height: 260, script: 'CollectionEntry' },
+  { name: 'LeaderboardItemTemplate', width: 640, height: 96, script: 'LeaderboardItem' },
+  { name: 'ShopItemTemplate', width: 640, height: 180, script: 'ShopItem' },
+  { name: 'RedeemHistoryTemplate', width: 640, height: 96, script: 'RedeemHistoryItem' },
 ];
 
 /** 调用场景脚本 */
@@ -161,6 +175,14 @@ function propOf(layerName) {
       return 'battleView';
     case 'ResultLayer':
       return 'resultView';
+    case 'LeaderboardLayer':
+      return 'leaderboardView';
+    case 'ShopLayer':
+      return 'shopView';
+    case 'RedeemLayer':
+      return 'redeemView';
+    case 'SettingsLayer':
+      return 'settingsView';
     default:
       return 'battleRoot';
   }

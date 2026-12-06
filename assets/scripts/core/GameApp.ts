@@ -15,6 +15,7 @@ import { loadConfig } from '../../../src/config/index.ts';
 import { buildStageSummary } from '../../../src/ui/view-models.ts';
 import { BattleWorld } from '../../../src/core/battle/world.ts';
 import type { BattleInput } from '../../../src/core/battle/world.ts';
+import type { LeaderboardType } from '../../../src/platform/index.ts';
 import { calculateLiveScore } from '../../../src/core/score/index.ts';
 import { BattleView } from '../battle/BattleView.ts';
 import { HudView } from '../ui/HudView.ts';
@@ -25,6 +26,10 @@ import { ResultViewPanel } from '../ui/ResultViewPanel.ts';
 import { StageBriefingView } from '../ui/StageBriefingView.ts';
 import { StageMapView } from '../ui/StageMapView.ts';
 import { CollectionView } from '../ui/CollectionView.ts';
+import { ShopView } from '../ui/ShopView.ts';
+import { RedeemView } from '../ui/RedeemView.ts';
+import { SettingsView } from '../ui/SettingsView.ts';
+import { LeaderboardView } from '../ui/LeaderboardView.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
@@ -47,12 +52,20 @@ export class GameApp extends Component {
   @property(ResultViewPanel) resultPanel: ResultViewPanel | null = null;
   @property(StageMapView) stageMapView: StageMapView | null = null;
   @property(CollectionView) collectionView: CollectionView | null = null;
+  @property(ShopView) shopView: ShopView | null = null;
+  @property(RedeemView) redeemView: RedeemView | null = null;
+  @property(SettingsView) settingsView: SettingsView | null = null;
+  @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
   /** 各界面层节点（用于显隐切换） */
   @property(Node) mainMenuRoot: Node | null = null;
   @property(Node) stageMapRoot: Node | null = null;
   @property(Node) briefingRoot: Node | null = null;
   @property(Node) shipyardRoot: Node | null = null;
   @property(Node) collectionRoot: Node | null = null;
+  @property(Node) shopRoot: Node | null = null;
+  @property(Node) redeemRoot: Node | null = null;
+  @property(Node) settingsRoot: Node | null = null;
+  @property(Node) leaderboardRoot: Node | null = null;
 
   // ── 运行时状态 ──
   private session!: GameSession;
@@ -96,6 +109,17 @@ export class GameApp extends Component {
     this.session.screens.subscribe((screen, context) => {
       this.refreshScreen(screen, context.stageId);
     });
+
+    // 设置界面回调 → 更新存档并同步音频参数
+    if (this.settingsView) {
+      this.settingsView.onChanged = (patch) => {
+        this.session.updateSettings(patch);
+        this.audio.updateSettings(this.save.snapshot.settings);
+      };
+      this.settingsView.onRestartTutorial = () => {
+        this.session.restartTutorial();
+      };
+    }
 
     // 战斗结束 → 刷新结算页
     this.session.on((e) => {
@@ -158,6 +182,10 @@ export class GameApp extends Component {
     this.briefingRoot?.setActive(screen === 'stage_briefing');
     this.shipyardRoot?.setActive(screen === 'shipyard');
     this.collectionRoot?.setActive(screen === 'collection');
+    this.shopRoot?.setActive(screen === 'shop');
+    this.redeemRoot?.setActive(screen === 'redeem');
+    this.settingsRoot?.setActive(screen === 'settings');
+    this.leaderboardRoot?.setActive(screen === 'leaderboard');
 
     switch (screen) {
       case 'main_menu':
@@ -208,9 +236,46 @@ export class GameApp extends Component {
         break;
       }
 
+      case 'shop': {
+        const vm = this.session.shop();
+        this.shopView?.render(vm.currencies, vm.entries);
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'redeem': {
+        this.redeemView?.render(
+          this.save.snapshot.redeemHistory.map((r) => ({
+            code: r.code,
+            rewardText: r.rewards,
+            timeText: new Date(r.timestamp).toLocaleString(),
+          })),
+        );
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'settings': {
+        this.settingsView?.render(this.session.settings());
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'leaderboard': {
+        void this.refreshLeaderboard();
+        this.audio.playBgm('menu');
+        break;
+      }
+
       default:
         break;
     }
+  }
+
+  /** 拉取并渲染榜单（服务端不可用时自动回退本地榜） */
+  private async refreshLeaderboard(type: LeaderboardType = 'total_score'): Promise<void> {
+    const entries = await this.session.fetchLeaderboard(type);
+    this.leaderboardView?.render(entries, type, 'self', false);
   }
 
   /** 渲染关卡选择列表 */
