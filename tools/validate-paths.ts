@@ -174,6 +174,12 @@ for (const id of REQUIRED_ICONS) {
   checked += 1;
   if (!resolveFile(path)) warn(`图标缺失: ${path}`);
 }
+// 六舰专属技能图标（PRD §3.2；V1.0 技能图标优化）
+for (const ship of config.ships.values()) {
+  const path = ASSET_PATHS.icon(ship.skill.id);
+  checked += 1;
+  if (!resolveFile(path)) error(`技能图标缺失: ${path}（${ship.name}）`);
+}
 
 // ── 6. 音频 ─────────────────────────────────────────────
 for (const [id, fileName] of Object.entries(SFX_FILE_NAMES)) {

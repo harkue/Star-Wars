@@ -82,6 +82,13 @@
 | `ui_shipyard_bg_01.jpg` | 1920×1920 | 背景/不透明 | ✅ |
 | `ui_stage_map_bg_01.jpg` | 1920×1920 | 背景/不透明 | ✅ |
 
+| `icon_phase_dash_common_01.png` | 256×256 | PNG + 透明通道 | ✅ AI 生成（去水印+边缘连通抠底） |
+| `icon_shield_expand_common_01.png` | 256×256 | PNG + 透明通道 | ✅ 程序化绘制（AI 积分不足） |
+| `icon_decoy_common_01.png` | 256×256 | PNG + 透明通道 | ✅ 程序化绘制（AI 积分不足） |
+| `icon_missile_salvo_common_01.png` | 256×256 | PNG + 透明通道 | ✅ 程序化绘制（AI 积分不足） |
+| `icon_phase_cloak_common_01.png` | 256×256 | PNG + 透明通道 | ✅ 程序化绘制（AI 积分不足） |
+| `icon_titan_wall_common_01.png` | 256×256 | PNG + 透明通道 | ✅ 程序化绘制（AI 积分不足） |
+
 ## 4. 与引擎的对应关系
 
 资源命名与 `src/ui/cocos-contract.ts` 的 `ASSET_PATHS` 约定一致：
@@ -105,6 +112,7 @@ ui('logo')             → resources/ui/ui_logo_main
 | 批次 | 内容 | 数量 | 状态 |
 | --- | --- | --- | --- |
 | 首批 | MVP 必需（2 玩家舰 + 5 敌舰 + 1 Boss + 4 弹幕 + 4 特效 + 2 拾取 + 9 图标 + 4 UI + 6 背景 + 1 应用图标） | 49 | ✅ 已生成并校验通过 |
+| 技能图标批次（V1.0） | 6 舰专属技能图标（相位闪避 AI 生成；其余 5 张程序化绘制，AI 生成积分不足） | 6 | ✅ 已入库、校验通过 |
 | 下一批 | 其余玩家舰姿态（猎隼胜利涂装、铁砧受击/胜利）、其余敌舰（自爆虫、精英、航母、渗透者等）、其余星域 BGM 对应背景 | ~30 | 待生成 |
 | V1.0+ | 全 4 星域 / 6 舰型 / 11 敌舰 / 5 Boss 全覆盖 | ~366 | 待生成 |
 

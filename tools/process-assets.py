@@ -137,6 +137,13 @@ MAPPING: dict[str, tuple[str, int, str]] = {
     'app_icon_180':       ('icon_app_180_01', 256, 'opaque'),
     'app_icon_120':       ('icon_app_120_01', 128, 'opaque'),
     'app_icon_76':        ('icon_app_76_01', 128, 'opaque'),
+    # ── 技能图标（PRD §3.2 六舰技能；V1.0 优化批次）──
+    'phase_dash':         ('icon_phase_dash_common_01', 256, 'icon'),
+    'shield_expand':      ('icon_shield_expand_common_01', 256, 'icon'),
+    'decoy':              ('icon_decoy_common_01', 256, 'icon'),
+    'missile_salvo':      ('icon_missile_salvo_common_01', 256, 'icon'),
+    'phase_cloak':        ('icon_phase_cloak_common_01', 256, 'icon'),
+    'titan_wall':         ('icon_titan_wall_common_01', 256, 'icon'),
 
 }
 
@@ -161,6 +168,47 @@ def key_white(img: Image.Image) -> Image.Image:
     out_rgb = np.clip(rgb - (255.0 - rgb) * f, 0, 255)
 
     result = np.dstack([out_rgb, a[:, :, None]]).astype(np.uint8)
+    return Image.fromarray(result, 'RGBA')
+
+
+def key_white_edge(img: Image.Image, tol: int = 24) -> Image.Image:
+    """边缘连通白底去除（图标专用）。
+
+    与 key_white 的逐像素阈值不同：只把「与图像边界连通的近白区域」变透明，
+    保留图标内部的白色高光/闪电细节不被误抠成洞。
+    """
+    import numpy as np
+    from collections import deque
+
+    img = img.convert('RGBA')
+    arr = np.asarray(img).astype(np.int16)
+    h, w = arr.shape[:2]
+    mn = arr[:, :, :3].min(axis=2)
+    near_white = mn >= 255 - tol  # 近白像素候选
+
+    visited = np.zeros((h, w), dtype=bool)
+    queue: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if near_white[y, x] and not visited[y, x]:
+                visited[y, x] = True
+                queue.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if near_white[y, x] and not visited[y, x]:
+                visited[y, x] = True
+                queue.append((y, x))
+    while queue:
+        y, x = queue.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and near_white[ny, nx] and not visited[ny, nx]:
+                visited[ny, nx] = True
+                queue.append((ny, nx))
+
+    alpha = np.where(visited, 0, arr[:, :, 3]).astype(np.uint8)
+    out = arr[:, :, :3].astype(np.uint8)
+    result = np.dstack([out, alpha])
     return Image.fromarray(result, 'RGBA')
 
 
@@ -229,7 +277,8 @@ def main() -> int:
             out_path = OUT_DIR / f'{name}.jpg'
             out.save(out_path, 'JPEG', quality=80, optimize=True, progressive=True)
         else:
-            img = key_white(img)
+            # 图标走边缘连通抠底，保留内部白色高光；其余逐像素抠白底
+            img = key_white_edge(img) if kind == 'icon' else key_white(img)
             img = crop_to_content(img)
             if kind == 'icon':
                 out = fit_into(img, size, 0.12)

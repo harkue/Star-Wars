@@ -12,6 +12,7 @@
  */
 import type { ShipId } from '../src/core/types.ts';
 import type { ShipSummary, StageSummary } from '../src/ui/view-models.ts';
+import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 
 /** 界面 id（与 ScreenManager 的 ScreenId 对应） */
 export type WebScreen =
@@ -220,7 +221,15 @@ export function renderShipList(
       addStat('承伤', s.stats.durability);
       addStat('移速', s.stats.speed);
       addStat('DPS', s.stats.dps);
-      addStat('技能', s.skill.name);
+      // 技能名 + 专属图标（V1.0 技能图标优化；图标均为 PNG）
+      const skillStat = document.createElement('span');
+      const skillIcon = document.createElement('img');
+      skillIcon.className = 'ship-skill-icon';
+      skillIcon.src = `${ASSET_PATHS.icon(s.skill.id)}.png`;
+      skillIcon.alt = '';
+      skillStat.appendChild(skillIcon);
+      skillStat.appendChild(document.createTextNode(` 技能 ${s.skill.name}`));
+      stats.appendChild(skillStat);
     } else {
       stats.textContent = s.lockHint ?? '';
     }

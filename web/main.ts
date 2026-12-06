@@ -798,7 +798,11 @@ function updateHud(world: BattleWorld | null): void {
 
   const ready = p.skillCooldown <= 0;
   skill.disabled = !ready;
-  skill.textContent = ready ? '技能 (空格)' : `技能 ${p.skillCooldown.toFixed(1)}s`;
+  // 只更新文字节点，避免 textContent 覆盖技能图标 <img>
+  const skillLabel = document.getElementById('skill-label');
+  if (skillLabel) {
+    skillLabel.textContent = ready ? '技能 (空格)' : `技能 ${p.skillCooldown.toFixed(1)}s`;
+  }
 }
 
 function updateTutorial(world: BattleWorld | null): void {
@@ -1392,6 +1396,13 @@ function applyShipIcons(): void {
     if (!ship) continue;
     const path = RES.playerShip(shipId, 'battle');
     el.style.backgroundImage = `url(${path}${imageExt(path)})`;
+  }
+  // 战斗 HUD 技能按钮：按当前出战舰显示专属技能图标
+  const skillIcon = document.getElementById('skill-icon') as HTMLImageElement | null;
+  if (skillIcon) {
+    const skillId = config.ships.get(session.snapshot.selectedShip)?.skill.id ?? 'skill';
+    const path = RES.icon(skillId);
+    skillIcon.src = `${path}${imageExt(path)}`;
   }
 }
 

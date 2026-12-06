@@ -1,5 +1,5 @@
 {
-  "processed": 98,
+  "processed": 104,
   "mapping": {
     "falcon_battle": "player_falcon_battle_01",
     "falcon_idle": "player_falcon_idle_01",
@@ -98,6 +98,12 @@
     "bg_cygnus_near": "bg_cygnus_near_01",
     "bg_orion_far": "bg_orion_far_01",
     "bg_orion_mid": "bg_orion_mid_01",
-    "bg_orion_near": "bg_orion_near_01"
+    "bg_orion_near": "bg_orion_near_01",
+    "phase_dash": "icon_phase_dash_common_01",
+    "shield_expand": "icon_shield_expand_common_01",
+    "decoy": "icon_decoy_common_01",
+    "missile_salvo": "icon_missile_salvo_common_01",
+    "phase_cloak": "icon_phase_cloak_common_01",
+    "titan_wall": "icon_titan_wall_common_01"
   }
 }

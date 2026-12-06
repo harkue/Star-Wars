@@ -1,6 +1,6 @@
 {
-  "total": 98,
-  "totalBytes": 8677375,
+  "total": 104,
+  "totalBytes": 8868800,
   "bundles": {
     "solar": {
       "count": 31,
@@ -15,8 +15,8 @@
       "bytes": 2896521
     },
     "main": {
-      "count": 36,
-      "bytes": 2820379
+      "count": 42,
+      "bytes": 3011804
     }
   },
   "assets": [
@@ -552,6 +552,42 @@
       "file": "ui/icon_star_common_01.png",
       "path": "resources/ui/icon_star_common_01",
       "size": 37925,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_decoy_common_01.png",
+      "path": "resources/ui/icon_decoy_common_01",
+      "size": 17181,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_missile_salvo_common_01.png",
+      "path": "resources/ui/icon_missile_salvo_common_01",
+      "size": 28312,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_phase_cloak_common_01.png",
+      "path": "resources/ui/icon_phase_cloak_common_01",
+      "size": 40848,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_phase_dash_common_01.png",
+      "path": "resources/ui/icon_phase_dash_common_01",
+      "size": 75739,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_shield_expand_common_01.png",
+      "path": "resources/ui/icon_shield_expand_common_01",
+      "size": 17633,
+      "bundle": "main"
+    },
+    {
+      "file": "ui/icon_titan_wall_common_01.png",
+      "path": "resources/ui/icon_titan_wall_common_01",
+      "size": 11712,
       "bundle": "main"
     },
     {

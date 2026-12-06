@@ -148,6 +148,19 @@ html, body {
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.1s, opacity 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+#skill-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(127, 232, 255, 0.65));
+  pointer-events: none;
 }
 
 #skill:active:not(:disabled) {
@@ -912,6 +925,13 @@ button.link {
 .ship-stats b {
   color: #a8c4e0;
   font-variant-numeric: tabular-nums;
+}
+
+.ship-skill-icon {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+  object-fit: contain;
 }
 
 .ship-mark {

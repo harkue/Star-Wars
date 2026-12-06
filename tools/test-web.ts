@@ -268,6 +268,21 @@ async function main(): Promise<void> {
   await page.waitForTimeout(250);
   check('已进入关卡准备', (await page.locator('#ship-list .ship-item').count()) === 6);
 
+  const shipSkillIcons = await page.evaluate(() => {
+    const imgs = Array.from(
+      document.querySelectorAll<HTMLImageElement>('#ship-list .ship-skill-icon'),
+    );
+    return {
+      count: imgs.length,
+      loaded: imgs.filter((img) => img.naturalWidth > 0).length,
+    };
+  });
+  check(
+    '舰船列表技能图标已加载',
+    shipSkillIcons.count >= 1 && shipSkillIcons.loaded === shipSkillIcons.count,
+    `${shipSkillIcons.loaded}/${shipSkillIcons.count}`,
+  );
+
   await page.locator('#btn-start').click();
   await page.waitForTimeout(400);
   check('已进入战斗界面', true);
@@ -278,6 +293,34 @@ async function main(): Promise<void> {
     '画布已渲染',
     !!canvasSize && canvasSize.width > 100 && canvasSize.height > 100,
     canvasSize ? `${canvasSize.width}×${canvasSize.height}` : '未找到',
+  );
+
+  // ── 5.5 战斗 HUD 技能图标（V1.0 技能图标优化）──
+  const skillIcon = await page.evaluate(() => {
+    const img = document.getElementById('skill-icon') as HTMLImageElement | null;
+    if (!img) return null;
+    const rect = img.getBoundingClientRect();
+    const style = getComputedStyle(img);
+    return {
+      src: img.getAttribute('src'),
+      naturalWidth: img.naturalWidth,
+      width: rect.width,
+      height: rect.height,
+      display: style.display,
+      visibility: style.visibility,
+    };
+  });
+  check(
+    '战斗 HUD 技能图标已加载并可见',
+    !!skillIcon &&
+      skillIcon.naturalWidth > 0 &&
+      skillIcon.width > 0 &&
+      skillIcon.height > 0 &&
+      skillIcon.display !== 'none' &&
+      skillIcon.visibility !== 'hidden',
+    skillIcon
+      ? `${skillIcon.src} / naturalWidth=${skillIcon.naturalWidth} / ${skillIcon.width}×${skillIcon.height} / ${skillIcon.display}`
+      : '未找到 #skill-icon',
   );
 
   // ── 6. 战斗真的在跑 ──
