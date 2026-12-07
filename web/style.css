@@ -1085,49 +1085,139 @@ button.link {
   font: inherit;
 }
 
+/* ── 商店：宫格布局 ── */
 .shop-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
   margin-bottom: 12px;
 }
 
 .shop-item {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 11px;
+  flex-direction: column;
+  padding: 0 0 10px;
   background: rgba(10, 22, 44, 0.6);
-  border: 1px solid rgba(90, 180, 255, 0.12);
-  border-radius: 8px;
+  border: 1px solid rgba(90, 180, 255, 0.18);
+  border-radius: 10px;
   font-size: 11.5px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.shop-item:hover {
+  border-color: rgba(90, 180, 255, 0.45);
+  transform: translateY(-1px);
 }
 
 .shop-item.owned {
-  opacity: 0.7;
+  opacity: 0.72;
+  border-color: rgba(74, 222, 128, 0.35);
 }
 
 .shop-item.locked {
-  opacity: 0.45;
+  opacity: 0.5;
+}
+
+/* 皮肤缩略图 */
+.shop-thumb {
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(80% 100% at 50% 100%, rgba(76, 224, 255, 0.14), transparent 70%),
+    rgba(6, 14, 30, 0.7);
+  border-bottom: 1px solid rgba(90, 180, 255, 0.14);
+  flex: 0 0 auto;
+}
+
+.shop-thumb-img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+}
+
+/* 非皮肤商品的图标缩略图 */
+.shop-thumb-icon {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 8px rgba(76, 224, 255, 0.3));
 }
 
 .shop-info {
   flex: 1;
   min-width: 0;
+  padding: 8px 10px 0;
 }
 
 .shop-name {
   font-weight: 600;
-  margin-bottom: 3px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* 价格行：货币小图标 + 数值 */
 .shop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.shop-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px 2px 4px;
+  background: rgba(20, 40, 76, 0.7);
+  border: 1px solid rgba(90, 180, 255, 0.25);
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.shop-price .cur-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.shop-tags {
   color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+/* 顶部货币栏 chip */
+.cur-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  background: rgba(20, 40, 76, 0.65);
+  border: 1px solid rgba(90, 180, 255, 0.3);
+  border-radius: 999px;
+}
+
+.cur-chip .cur-icon {
+  width: 16px;
+  height: 16px;
+}
+
+#shop-currencies {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .shop-item button {
   flex-shrink: 0;
-  padding: 5px 12px;
+  margin: 8px 10px 0;
+  padding: 6px 12px;
   border: 1px solid var(--cyan);
   border-radius: 7px;
   background: rgba(20, 60, 110, 0.7);

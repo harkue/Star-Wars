@@ -1082,14 +1082,56 @@ const RARITY_LABELS: Record<string, string> = {
 };
 
 /** 渲染商店 */
+/** 货币图标资源映射（星币/皮肤碎片/扫荡券） */
+const CURRENCY_ICONS: Record<string, string> = {
+  starCoin: 'coin',
+  skinShard: 'star',
+  sweepTicket: 'ammo',
+};
+
+/** 渲染单个货币图标 chip（img + 数值），用于商店货币栏与商品价格 */
+function currencyChip(
+  iconId: string,
+  value: string,
+  cls = 'cur-chip',
+): HTMLSpanElement {
+  const chip = document.createElement('span');
+  chip.className = cls;
+  const img = document.createElement('img');
+  img.className = 'cur-icon';
+  img.alt = '';
+  resolveImage(RES.icon(iconId))
+    .then((ext) => {
+      img.src = RES.icon(iconId) + ext;
+    })
+    .catch(() => img.remove());
+  img.onerror = () => img.remove();
+  const num = document.createElement('b');
+  num.textContent = value;
+  chip.append(img, num);
+  return chip;
+}
+
+/** 非皮肤商品的语义化图标映射（扫荡券/僚舰位/修理券/主题礼包） */
+function shopFallbackIcon(itemId: string): string | null {
+  if (itemId.startsWith('sweep_ticket')) return 'ammo';
+  if (itemId === 'extra_escort_slot') return 'skill';
+  if (itemId === 'repair_discount') return 'shield';
+  if (itemId.startsWith('theme_pack')) return 'star';
+  return null;
+}
+
 function renderShop(clearMessage = false): void {
   const filter = document.getElementById('shop-filter') as HTMLSelectElement | null;
   const vm = session.shop(filter?.value || undefined);
   const currencies = document.getElementById('shop-currencies');
   if (currencies) {
-    currencies.textContent =
-      `星币 ${vm.currencies.starCoin.toLocaleString()}　` +
-      `碎片 ${vm.currencies.skinShard}　扫荡券 ${vm.currencies.sweepTicket}`;
+    currencies.textContent = '';
+    currencies.append(
+      currencyChip('coin', vm.currencies.starCoin.toLocaleString()),
+      currencyChip('star', String(vm.currencies.skinShard)),
+      currencyChip('ammo', String(vm.currencies.sweepTicket)),
+    );
   }
 
   const container = document.getElementById('shop-list');
@@ -1110,21 +1152,60 @@ function renderShop(clearMessage = false): void {
     if (entry.owned) item.classList.add('owned');
     if (!entry.purchasable && !entry.owned) item.classList.add('locked');
 
+    // 商品缩略图：皮肤用贴图；消耗品/礼包用语义化图标（加载失败隐藏，不占位）
+    const thumb = document.createElement('div');
+    thumb.className = 'shop-thumb';
+    const fallbackIcon = shopFallbackIcon(entry.id);
+    if (skin?.image) {
+      loadImage(RES.playerSkin(skin.image)).then((img) => {
+        if (img && thumb.isConnected) {
+          img.className = 'shop-thumb-img';
+          img.alt = entry.name;
+          thumb.appendChild(img);
+        } else {
+          thumb.remove();
+        }
+      });
+    } else if (fallbackIcon) {
+      const icon = document.createElement('img');
+      icon.className = 'shop-thumb-icon';
+      icon.alt = '';
+      resolveImage(RES.icon(fallbackIcon))
+        .then((ext) => {
+          icon.src = RES.icon(fallbackIcon) + ext;
+        })
+        .catch(() => thumb.remove());
+      icon.onerror = () => thumb.remove();
+      thumb.appendChild(icon);
+    } else {
+      thumb.remove();
+    }
+    item.appendChild(thumb);
+
     const info = document.createElement('div');
     info.className = 'shop-info';
     const name = document.createElement('div');
     name.className = 'shop-name';
     name.textContent = entry.name;
+
+    // 价格行：主货币 + 可选碎片价，均用小图标
     const meta = document.createElement('div');
     meta.className = 'shop-meta';
-    const alt =
-      skin?.altCurrency && skin.altPrice !== undefined
-        ? ` / 碎片 ${skin.altPrice}`
-        : '';
-    meta.textContent =
-      `${entry.price.toLocaleString()} ${CURRENCY_LABELS[entry.currency] ?? entry.currency}${alt}　` +
+    meta.append(
+      currencyChip(CURRENCY_ICONS[entry.currency] ?? 'coin',
+        entry.price.toLocaleString(), 'shop-price'),
+    );
+    if (skin?.altCurrency && skin.altPrice !== undefined) {
+      meta.append(
+        currencyChip(CURRENCY_ICONS[skin.altCurrency] ?? 'star',
+          String(skin.altPrice), 'shop-price'),
+      );
+    }
+    const tags = document.createElement('div');
+    tags.className = 'shop-tags';
+    tags.textContent =
       `${RARITY_LABELS[entry.rarity] ?? entry.rarity}　${entry.description}`;
-    info.append(name, meta);
+    info.append(name, meta, tags);
     item.appendChild(info);
 
     const button = document.createElement('button');
