@@ -2,10 +2,10 @@
   "difficulty": [
     {
       "key": "solar_1_2",
-      "hpMultiplier": 1.0,
-      "damageMultiplier": 1.0,
-      "bulletSpeedMultiplier": 1.0,
-      "countMultiplier": 1.0,
+      "hpMultiplier": 1,
+      "damageMultiplier": 1,
+      "bulletSpeedMultiplier": 1,
+      "countMultiplier": 1,
       "expectedDuration": 50
     },
     {
@@ -18,10 +18,10 @@
     },
     {
       "key": "boss_1_5",
-      "hpMultiplier": 1.0,
+      "hpMultiplier": 1,
       "damageMultiplier": 1.1,
       "bulletSpeedMultiplier": 1.05,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 60
     },
     {
@@ -37,7 +37,7 @@
       "hpMultiplier": 1.15,
       "damageMultiplier": 1.25,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 85
     },
     {
@@ -50,7 +50,7 @@
     },
     {
       "key": "near_1",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -58,15 +58,15 @@
     },
     {
       "key": "near_2",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.3,
-      "bulletSpeedMultiplier": 1.0,
+      "bulletSpeedMultiplier": 1,
       "countMultiplier": 1.45,
       "expectedDuration": 60
     },
     {
       "key": "near_3",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -74,7 +74,7 @@
     },
     {
       "key": "near_4",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -82,7 +82,7 @@
     },
     {
       "key": "near_5",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.45,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -90,7 +90,7 @@
     },
     {
       "key": "near_6",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -98,15 +98,15 @@
     },
     {
       "key": "near_7",
-      "hpMultiplier": 2.0,
-      "damageMultiplier": 1.0,
-      "bulletSpeedMultiplier": 1.0,
+      "hpMultiplier": 2,
+      "damageMultiplier": 1,
+      "bulletSpeedMultiplier": 1,
       "countMultiplier": 1.25,
       "expectedDuration": 55
     },
     {
       "key": "near_8",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -114,7 +114,7 @@
     },
     {
       "key": "near_9",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -125,7 +125,7 @@
       "hpMultiplier": 1.15,
       "damageMultiplier": 0.95,
       "bulletSpeedMultiplier": 1.05,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 50
     },
     {
@@ -143,12 +143,84 @@
       "bulletSpeedMultiplier": 1.1,
       "countMultiplier": 1.3,
       "expectedDuration": 85
+    },
+    {
+      "key": "galaxy_1",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.3,
+      "countMultiplier": 1.7,
+      "expectedDuration": 105
+    },
+    {
+      "key": "galaxy_2",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.5,
+      "expectedDuration": 65
+    },
+    {
+      "key": "galaxy_3",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.3,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.2,
+      "expectedDuration": 95
+    },
+    {
+      "key": "galaxy_4",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 100
+    },
+    {
+      "key": "galaxy_5",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.5,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 115
+    },
+    {
+      "key": "galaxy_6",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.6,
+      "expectedDuration": 140
+    },
+    {
+      "key": "galaxy_7",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 1.2,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.5,
+      "expectedDuration": 60
+    },
+    {
+      "key": "galaxy_8",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 45
+    },
+    {
+      "key": "galaxy_9",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 155
     }
   ],
   "playerDpsGrowth": [
     {
       "stageRange": "1-1~1-3",
-      "multiplier": 1.0,
+      "multiplier": 1,
       "source": "仅主舰（MVP）"
     },
     {
@@ -163,7 +235,7 @@
     },
     {
       "stageRange": "near",
-      "multiplier": 2.0,
+      "multiplier": 2,
       "source": "升级 + 改装 + 僚舰满配"
     },
     {

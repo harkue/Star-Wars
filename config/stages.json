@@ -24,7 +24,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 2.4,
               "path": "arc",
@@ -43,7 +43,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 2.25,
               "path": "arc",
@@ -91,7 +91,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 2.1,
               "path": "straight_dive",
@@ -110,7 +110,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.95,
               "path": "straight_dive",
@@ -129,7 +129,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 1.95,
               "path": "straight_dive",
@@ -176,7 +176,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 8,
               "interval": 0.5,
               "path": "straight_dive",
@@ -202,7 +202,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.45,
               "path": "straight_dive",
@@ -264,7 +264,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.1,
               "path": "straight_dive",
@@ -324,7 +324,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.3,
               "path": "straight_dive",
@@ -338,7 +338,7 @@
             {
               "delay": 0.6,
               "count": 12,
-              "interval": 1.0,
+              "interval": 1,
               "path": "straight_dive",
               "enemyType": "swarmling"
             }
@@ -402,7 +402,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.8,
               "path": "straight_dive",
@@ -421,7 +421,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 11,
               "interval": 1.65,
               "path": "straight_dive",
@@ -440,7 +440,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.65,
               "path": "straight_dive",
@@ -488,7 +488,7 @@
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.4,
               "path": "hover",
@@ -507,7 +507,7 @@
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 2.25,
               "path": "hover",
@@ -526,7 +526,7 @@
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 2.25,
               "path": "hover",
@@ -574,7 +574,7 @@
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.2,
               "path": "straight_dive",
@@ -651,7 +651,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.89,
               "path": "straight_dive",
@@ -670,7 +670,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -689,7 +689,7 @@
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -708,7 +708,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -772,7 +772,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.4,
               "path": "straight_dive",
@@ -786,7 +786,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.45,
               "path": "side_cut",
@@ -810,7 +810,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.35,
               "path": "straight_dive",
@@ -872,7 +872,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 2.6,
               "path": "straight_dive",
@@ -891,9 +891,9 @@
               "enemyType": "interceptor"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "scout"
             }
@@ -910,7 +910,7 @@
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.2,
               "path": "arc",
@@ -957,7 +957,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.5,
               "path": "straight_dive",
@@ -983,7 +983,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -997,7 +997,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.75,
               "path": "hover",
@@ -1040,12 +1040,12 @@
             {
               "delay": 0.6,
               "count": 12,
-              "interval": 1.0,
+              "interval": 1,
               "path": "straight_dive",
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.2,
               "path": "straight_dive",
@@ -1118,12 +1118,12 @@
             {
               "delay": 0.6,
               "count": 10,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.1,
               "path": "straight_dive",
@@ -1137,12 +1137,12 @@
             {
               "delay": 0.6,
               "count": 8,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 3,
               "interval": 2.6,
               "path": "straight_dive",
@@ -1161,7 +1161,7 @@
               "enemyType": "phantom"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.9,
               "path": "straight_dive",
@@ -1209,9 +1209,9 @@
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
-              "interval": 2.0,
+              "interval": 2,
               "path": "flank",
               "enemyType": "phantom"
             }
@@ -1223,12 +1223,12 @@
             {
               "delay": 0.6,
               "count": 2,
-              "interval": 3.0,
+              "interval": 3,
               "path": "hover",
               "enemyType": "carrier"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 3,
               "interval": 2.8,
               "path": "arc",
@@ -1247,7 +1247,7 @@
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 12,
               "interval": 1.6,
               "path": "straight_dive",
@@ -1300,7 +1300,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 5,
               "interval": 2.1,
               "path": "straight_dive",
@@ -1319,9 +1319,9 @@
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
-              "interval": 2.0,
+              "interval": 2,
               "path": "arc",
               "enemyType": "interceptor"
             }
@@ -1338,7 +1338,7 @@
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 1.85,
               "path": "straight_dive",
@@ -1357,7 +1357,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 2,
               "interval": 2.8,
               "path": "flank",
@@ -1416,7 +1416,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1430,7 +1430,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 2,
               "interval": 0.9,
               "path": "hover",
@@ -1442,7 +1442,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1456,7 +1456,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 3,
               "interval": 0.9,
               "path": "hover",
@@ -1468,7 +1468,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 6,
               "interval": 0.7,
               "path": "straight_dive",
@@ -1534,7 +1534,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1548,7 +1548,7 @@
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.55,
               "path": "side_cut",
@@ -1562,7 +1562,7 @@
             {
               "delay": 0.8,
               "count": 3,
-              "interval": 2.0,
+              "interval": 2,
               "path": "arc",
               "enemyType": "elite"
             }
@@ -1572,7 +1572,7 @@
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 14,
               "interval": 0.4,
               "path": "straight_dive",
@@ -1634,7 +1634,7 @@
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.8,
               "path": "straight_dive",
@@ -1648,12 +1648,12 @@
             {
               "delay": 0.6,
               "count": 2,
-              "interval": 3.0,
+              "interval": 3,
               "path": "flank",
               "enemyType": "phantom"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 2,
               "interval": 3.2,
               "path": "hover",
@@ -1672,7 +1672,7 @@
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.7,
               "path": "straight_dive",
@@ -1691,7 +1691,7 @@
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.2,
               "path": "straight_dive",
@@ -1712,6 +1712,861 @@
         {
           "type": "graze_over",
           "value": 70
+        }
+      ]
+    },
+    {
+      "id": "galaxy-1",
+      "name": "仙女座边境",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_1",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "galaxy-2",
+      "name": "猎户星云",
+      "region": "galaxy",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.42,
+          "corridorLanes": 6,
+          "segments": 26,
+          "corridorTopY": 25,
+          "ambushRadius": 350
+        }
+      },
+      "difficultyKey": "galaxy_2",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.2,
+              "count": 5,
+              "interval": 0.8,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.75,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 55
+        },
+        {
+          "type": "graze_over",
+          "value": 90
+        }
+      ]
+    },
+    {
+      "id": "galaxy-3",
+      "name": "星门守卫",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_3",
+      "backgroundLocation": "centauri",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 120
+        },
+        {
+          "type": "graze_over",
+          "value": 45
+        }
+      ]
+    },
+    {
+      "id": "galaxy-4",
+      "name": "双星轨道",
+      "region": "galaxy",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 700,
+          "escortShield": 300,
+          "escortSpeed": 105,
+          "checkpoints": 5,
+          "targetAttackProb": 0.55
+        }
+      },
+      "difficultyKey": "galaxy_4",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.4,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 2.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "galaxy-5",
+      "name": "脉冲风暴",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_5",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 2,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "hover",
+              "enemyType": "carrier"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.8,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.9,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 12,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 155
+        },
+        {
+          "type": "graze_over",
+          "value": 55
+        }
+      ]
+    },
+    {
+      "id": "galaxy-6",
+      "name": "深空信标",
+      "region": "galaxy",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 900,
+          "outpostShield": 400,
+          "targetAttackProb": 0.65,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "galaxy_6",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "galaxy-7",
+      "name": "超新星走廊",
+      "region": "galaxy",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.4,
+          "corridorLanes": 6,
+          "segments": 28,
+          "corridorTopY": 20,
+          "ambushRadius": 380
+        }
+      },
+      "difficultyKey": "galaxy_7",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        },
+        {
+          "type": "graze_over",
+          "value": 100
+        }
+      ]
+    },
+    {
+      "id": "galaxy-8",
+      "name": "黑洞视界",
+      "region": "galaxy",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 130,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 70,
+          "segments": 18,
+          "corridorTopY": 40,
+          "gateRadius": 220,
+          "ambushRadius": 450,
+          "corridorInterval": 0.5,
+          "corridorLanes": 5,
+          "extractZoneY": 40
+        }
+      },
+      "difficultyKey": "galaxy_8",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": 130,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 3,
+              "interval": 2,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "galaxy-9",
+      "name": "银河中心",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_9",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3.2,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 170
+        },
+        {
+          "type": "graze_over",
+          "value": 80
         }
       ]
     }

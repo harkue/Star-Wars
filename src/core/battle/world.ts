@@ -234,6 +234,9 @@ export class BattleWorld {
   private readonly stage: StageConfig;
 
   constructor(opts: BattleWorldOptions) {
+    // 实体 ID 参与弹幕角度计算（如幻影 `%7`），需逐场重置以保证
+    // 数值模拟按关卡/按用例可复现（PRD §16.4）；ID 只需在单场内唯一。
+    nextEntityId = 1;
     this.opts = opts;
     this.stage = opts.stage;
     this.rng = new Rng(opts.rngSeed ?? 12345);

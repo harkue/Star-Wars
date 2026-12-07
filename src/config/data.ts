@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-07T08:55:15.649Z
+ * 生成时间：2026-12-07T11:11:18.360Z
  */
 
 /** 来自 config/ships.json */
@@ -499,7 +499,7 @@ export const enemiesData = {
       "id": "nyx",
       "name": "噬星者 Nyx",
       "faction": "void",
-      "hp": 7800,
+      "hp": 2500,
       "phaseThresholds": [
         0.7,
         0.4
@@ -556,7 +556,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 2.4,
               "path": "arc",
@@ -575,7 +575,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 2.25,
               "path": "arc",
@@ -623,7 +623,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 2.1,
               "path": "straight_dive",
@@ -642,7 +642,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.95,
               "path": "straight_dive",
@@ -661,7 +661,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 7,
               "interval": 1.95,
               "path": "straight_dive",
@@ -708,7 +708,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 8,
               "interval": 0.5,
               "path": "straight_dive",
@@ -734,7 +734,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.45,
               "path": "straight_dive",
@@ -796,7 +796,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.1,
               "path": "straight_dive",
@@ -856,7 +856,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.3,
               "path": "straight_dive",
@@ -870,7 +870,7 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 12,
-              "interval": 1.0,
+              "interval": 1,
               "path": "straight_dive",
               "enemyType": "swarmling"
             }
@@ -934,7 +934,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.8,
               "path": "straight_dive",
@@ -953,7 +953,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 11,
               "interval": 1.65,
               "path": "straight_dive",
@@ -972,7 +972,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.65,
               "path": "straight_dive",
@@ -1020,7 +1020,7 @@ export const stagesData = {
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.4,
               "path": "hover",
@@ -1039,7 +1039,7 @@ export const stagesData = {
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 2.25,
               "path": "hover",
@@ -1058,7 +1058,7 @@ export const stagesData = {
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 2.25,
               "path": "hover",
@@ -1106,7 +1106,7 @@ export const stagesData = {
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 1.2,
               "path": "straight_dive",
@@ -1183,7 +1183,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.89,
               "path": "straight_dive",
@@ -1202,7 +1202,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -1221,7 +1221,7 @@ export const stagesData = {
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -1240,7 +1240,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 4,
               "interval": 1.76,
               "path": "straight_dive",
@@ -1304,7 +1304,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.4,
               "path": "straight_dive",
@@ -1318,7 +1318,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.45,
               "path": "side_cut",
@@ -1342,7 +1342,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.35,
               "path": "straight_dive",
@@ -1404,7 +1404,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 2.6,
               "path": "straight_dive",
@@ -1423,9 +1423,9 @@ export const stagesData = {
               "enemyType": "interceptor"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "scout"
             }
@@ -1442,7 +1442,7 @@ export const stagesData = {
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.2,
               "path": "arc",
@@ -1489,7 +1489,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 10,
               "interval": 0.5,
               "path": "straight_dive",
@@ -1515,7 +1515,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1529,7 +1529,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.75,
               "path": "hover",
@@ -1572,12 +1572,12 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 12,
-              "interval": 1.0,
+              "interval": 1,
               "path": "straight_dive",
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.2,
               "path": "straight_dive",
@@ -1650,12 +1650,12 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 10,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.1,
               "path": "straight_dive",
@@ -1669,12 +1669,12 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 8,
-              "interval": 2.0,
+              "interval": 2,
               "path": "straight_dive",
               "enemyType": "striker"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 3,
               "interval": 2.6,
               "path": "straight_dive",
@@ -1693,7 +1693,7 @@ export const stagesData = {
               "enemyType": "phantom"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.9,
               "path": "straight_dive",
@@ -1741,9 +1741,9 @@ export const stagesData = {
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
-              "interval": 2.0,
+              "interval": 2,
               "path": "flank",
               "enemyType": "phantom"
             }
@@ -1755,12 +1755,12 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 2,
-              "interval": 3.0,
+              "interval": 3,
               "path": "hover",
               "enemyType": "carrier"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 3,
               "interval": 2.8,
               "path": "arc",
@@ -1779,7 +1779,7 @@ export const stagesData = {
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 12,
               "interval": 1.6,
               "path": "straight_dive",
@@ -1832,7 +1832,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 5,
               "interval": 2.1,
               "path": "straight_dive",
@@ -1851,9 +1851,9 @@ export const stagesData = {
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
-              "interval": 2.0,
+              "interval": 2,
               "path": "arc",
               "enemyType": "interceptor"
             }
@@ -1870,7 +1870,7 @@ export const stagesData = {
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 6,
               "interval": 1.85,
               "path": "straight_dive",
@@ -1889,7 +1889,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 2,
               "interval": 2.8,
               "path": "flank",
@@ -1948,7 +1948,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1962,7 +1962,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 2,
               "interval": 0.9,
               "path": "hover",
@@ -1974,7 +1974,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -1988,7 +1988,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 3,
               "interval": 0.9,
               "path": "hover",
@@ -2000,7 +2000,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 6,
               "interval": 0.7,
               "path": "straight_dive",
@@ -2066,7 +2066,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 12,
               "interval": 0.45,
               "path": "straight_dive",
@@ -2080,7 +2080,7 @@ export const stagesData = {
               "enemyType": "swarmling"
             },
             {
-              "delay": 1.0,
+              "delay": 1,
               "count": 6,
               "interval": 0.55,
               "path": "side_cut",
@@ -2094,7 +2094,7 @@ export const stagesData = {
             {
               "delay": 0.8,
               "count": 3,
-              "interval": 2.0,
+              "interval": 2,
               "path": "arc",
               "enemyType": "elite"
             }
@@ -2104,7 +2104,7 @@ export const stagesData = {
           "kind": "trash",
           "entries": [
             {
-              "delay": 0.0,
+              "delay": 0,
               "count": 14,
               "interval": 0.4,
               "path": "straight_dive",
@@ -2166,7 +2166,7 @@ export const stagesData = {
               "enemyType": "bomber"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.8,
               "path": "straight_dive",
@@ -2180,12 +2180,12 @@ export const stagesData = {
             {
               "delay": 0.6,
               "count": 2,
-              "interval": 3.0,
+              "interval": 3,
               "path": "flank",
               "enemyType": "phantom"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 2,
               "interval": 3.2,
               "path": "hover",
@@ -2204,7 +2204,7 @@ export const stagesData = {
               "enemyType": "turret"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 10,
               "interval": 1.7,
               "path": "straight_dive",
@@ -2223,7 +2223,7 @@ export const stagesData = {
               "enemyType": "scout"
             },
             {
-              "delay": 2.0,
+              "delay": 2,
               "count": 8,
               "interval": 2.2,
               "path": "straight_dive",
@@ -2246,6 +2246,861 @@ export const stagesData = {
           "value": 70
         }
       ]
+    },
+    {
+      "id": "galaxy-1",
+      "name": "仙女座边境",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_1",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        }
+      ]
+    },
+    {
+      "id": "galaxy-2",
+      "name": "猎户星云",
+      "region": "galaxy",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.42,
+          "corridorLanes": 6,
+          "segments": 26,
+          "corridorTopY": 25,
+          "ambushRadius": 350
+        }
+      },
+      "difficultyKey": "galaxy_2",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 0.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1.2,
+              "count": 5,
+              "interval": 0.8,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.75,
+              "path": "hover",
+              "enemyType": "turret"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 55
+        },
+        {
+          "type": "graze_over",
+          "value": 90
+        }
+      ]
+    },
+    {
+      "id": "galaxy-3",
+      "name": "星门守卫",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_3",
+      "backgroundLocation": "centauri",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 120
+        },
+        {
+          "type": "graze_over",
+          "value": 45
+        }
+      ]
+    },
+    {
+      "id": "galaxy-4",
+      "name": "双星轨道",
+      "region": "galaxy",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 700,
+          "escortShield": 300,
+          "escortSpeed": 105,
+          "checkpoints": 5,
+          "targetAttackProb": 0.55
+        }
+      },
+      "difficultyKey": "galaxy_4",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.4,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 2.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "galaxy-5",
+      "name": "脉冲风暴",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_5",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 2,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "hover",
+              "enemyType": "carrier"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.8,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.9,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 12,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 155
+        },
+        {
+          "type": "graze_over",
+          "value": 55
+        }
+      ]
+    },
+    {
+      "id": "galaxy-6",
+      "name": "深空信标",
+      "region": "galaxy",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 900,
+          "outpostShield": 400,
+          "targetAttackProb": 0.65,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "galaxy_6",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 2,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "galaxy-7",
+      "name": "超新星走廊",
+      "region": "galaxy",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.4,
+          "corridorLanes": 6,
+          "segments": 28,
+          "corridorTopY": 20,
+          "ambushRadius": 380
+        }
+      },
+      "difficultyKey": "galaxy_7",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 60
+        },
+        {
+          "type": "graze_over",
+          "value": 100
+        }
+      ]
+    },
+    {
+      "id": "galaxy-8",
+      "name": "黑洞视界",
+      "region": "galaxy",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 130,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 70,
+          "segments": 18,
+          "corridorTopY": 40,
+          "gateRadius": 220,
+          "ambushRadius": 450,
+          "corridorInterval": 0.5,
+          "corridorLanes": 5,
+          "extractZoneY": 40
+        }
+      },
+      "difficultyKey": "galaxy_8",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": 130,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.45,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 3,
+              "interval": 2,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "galaxy-9",
+      "name": "银河中心",
+      "region": "galaxy",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "galaxy_9",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 8,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 3,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3.2,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 5,
+              "interval": 2.1,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 170
+        },
+        {
+          "type": "graze_over",
+          "value": 80
+        }
+      ]
     }
   ]
 } as const;
@@ -2255,10 +3110,10 @@ export const difficultyData = {
   "difficulty": [
     {
       "key": "solar_1_2",
-      "hpMultiplier": 1.0,
-      "damageMultiplier": 1.0,
-      "bulletSpeedMultiplier": 1.0,
-      "countMultiplier": 1.0,
+      "hpMultiplier": 1,
+      "damageMultiplier": 1,
+      "bulletSpeedMultiplier": 1,
+      "countMultiplier": 1,
       "expectedDuration": 50
     },
     {
@@ -2271,10 +3126,10 @@ export const difficultyData = {
     },
     {
       "key": "boss_1_5",
-      "hpMultiplier": 1.0,
+      "hpMultiplier": 1,
       "damageMultiplier": 1.1,
       "bulletSpeedMultiplier": 1.05,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 60
     },
     {
@@ -2290,7 +3145,7 @@ export const difficultyData = {
       "hpMultiplier": 1.15,
       "damageMultiplier": 1.25,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 85
     },
     {
@@ -2303,7 +3158,7 @@ export const difficultyData = {
     },
     {
       "key": "near_1",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2311,15 +3166,15 @@ export const difficultyData = {
     },
     {
       "key": "near_2",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.3,
-      "bulletSpeedMultiplier": 1.0,
+      "bulletSpeedMultiplier": 1,
       "countMultiplier": 1.45,
       "expectedDuration": 60
     },
     {
       "key": "near_3",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2327,7 +3182,7 @@ export const difficultyData = {
     },
     {
       "key": "near_4",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2335,7 +3190,7 @@ export const difficultyData = {
     },
     {
       "key": "near_5",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.45,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2343,7 +3198,7 @@ export const difficultyData = {
     },
     {
       "key": "near_6",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2351,15 +3206,15 @@ export const difficultyData = {
     },
     {
       "key": "near_7",
-      "hpMultiplier": 2.0,
-      "damageMultiplier": 1.0,
-      "bulletSpeedMultiplier": 1.0,
+      "hpMultiplier": 2,
+      "damageMultiplier": 1,
+      "bulletSpeedMultiplier": 1,
       "countMultiplier": 1.25,
       "expectedDuration": 55
     },
     {
       "key": "near_8",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2367,7 +3222,7 @@ export const difficultyData = {
     },
     {
       "key": "near_9",
-      "hpMultiplier": 2.0,
+      "hpMultiplier": 2,
       "damageMultiplier": 1.7,
       "bulletSpeedMultiplier": 1.25,
       "countMultiplier": 1.7,
@@ -2378,7 +3233,7 @@ export const difficultyData = {
       "hpMultiplier": 1.15,
       "damageMultiplier": 0.95,
       "bulletSpeedMultiplier": 1.05,
-      "countMultiplier": 1.0,
+      "countMultiplier": 1,
       "expectedDuration": 50
     },
     {
@@ -2396,12 +3251,84 @@ export const difficultyData = {
       "bulletSpeedMultiplier": 1.1,
       "countMultiplier": 1.3,
       "expectedDuration": 85
+    },
+    {
+      "key": "galaxy_1",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.3,
+      "countMultiplier": 1.7,
+      "expectedDuration": 105
+    },
+    {
+      "key": "galaxy_2",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.5,
+      "expectedDuration": 65
+    },
+    {
+      "key": "galaxy_3",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.3,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.2,
+      "expectedDuration": 95
+    },
+    {
+      "key": "galaxy_4",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 100
+    },
+    {
+      "key": "galaxy_5",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.5,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 115
+    },
+    {
+      "key": "galaxy_6",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.6,
+      "expectedDuration": 140
+    },
+    {
+      "key": "galaxy_7",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 1.2,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.5,
+      "expectedDuration": 60
+    },
+    {
+      "key": "galaxy_8",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 45
+    },
+    {
+      "key": "galaxy_9",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 155
     }
   ],
   "playerDpsGrowth": [
     {
       "stageRange": "1-1~1-3",
-      "multiplier": 1.0,
+      "multiplier": 1,
       "source": "仅主舰（MVP）"
     },
     {
@@ -2416,7 +3343,7 @@ export const difficultyData = {
     },
     {
       "stageRange": "near",
-      "multiplier": 2.0,
+      "multiplier": 2,
       "source": "升级 + 改装 + 僚舰满配"
     },
     {
@@ -2485,46 +3412,318 @@ export const dropsData = {
 /** 来自 config/economy.json */
 export const economyData = {
   "stageFirstClearRewards": [
-    { "stageId": "1-1", "starCoin": 800, "alloy": 120, "crystal": 0, "skinShard": 2 },
-    { "stageId": "1-2", "starCoin": 1267, "alloy": 180, "crystal": 0, "skinShard": 3 },
-    { "stageId": "1-3", "starCoin": 1733, "alloy": 240, "crystal": 0, "skinShard": 3 },
-    { "stageId": "1-4", "starCoin": 2200, "alloy": 300, "crystal": 1, "skinShard": 4 },
-    { "stageId": "1-5", "starCoin": 2667, "alloy": 360, "crystal": 2, "skinShard": 5 },
-    { "stageId": "1-6", "starCoin": 3133, "alloy": 420, "crystal": 2, "skinShard": 5 },
-    { "stageId": "1-7", "starCoin": 3600, "alloy": 480, "crystal": 3, "skinShard": 6 },
-    { "stageId": "1-8", "starCoin": 4067, "alloy": 540, "crystal": 4, "skinShard": 6 },
-    { "stageId": "1-9", "starCoin": 4533, "alloy": 600, "crystal": 5, "skinShard": 7 },
-    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 },
-    { "stageId": "near-1", "starCoin": 6000, "alloy": 800, "crystal": 4, "skinShard": 8 },
-    { "stageId": "near-2", "starCoin": 6950, "alloy": 900, "crystal": 5, "skinShard": 9 },
-    { "stageId": "near-3", "starCoin": 7900, "alloy": 1000, "crystal": 6, "skinShard": 10 },
-    { "stageId": "near-4", "starCoin": 8850, "alloy": 1100, "crystal": 7, "skinShard": 11 },
-    { "stageId": "near-5", "starCoin": 9800, "alloy": 1200, "crystal": 8, "skinShard": 12 },
-    { "stageId": "near-6", "starCoin": 10750, "alloy": 1300, "crystal": 9, "skinShard": 13 },
-    { "stageId": "near-7", "starCoin": 11700, "alloy": 1400, "crystal": 10, "skinShard": 14 },
-    { "stageId": "near-8", "starCoin": 12650, "alloy": 1500, "crystal": 11, "skinShard": 15 },
-    { "stageId": "near-9", "starCoin": 13600, "alloy": 1600, "crystal": 12, "skinShard": 16 }
+    {
+      "stageId": "1-1",
+      "starCoin": 800,
+      "alloy": 120,
+      "crystal": 0,
+      "skinShard": 2
+    },
+    {
+      "stageId": "1-2",
+      "starCoin": 1267,
+      "alloy": 180,
+      "crystal": 0,
+      "skinShard": 3
+    },
+    {
+      "stageId": "1-3",
+      "starCoin": 1733,
+      "alloy": 240,
+      "crystal": 0,
+      "skinShard": 3
+    },
+    {
+      "stageId": "1-4",
+      "starCoin": 2200,
+      "alloy": 300,
+      "crystal": 1,
+      "skinShard": 4
+    },
+    {
+      "stageId": "1-5",
+      "starCoin": 2667,
+      "alloy": 360,
+      "crystal": 2,
+      "skinShard": 5
+    },
+    {
+      "stageId": "1-6",
+      "starCoin": 3133,
+      "alloy": 420,
+      "crystal": 2,
+      "skinShard": 5
+    },
+    {
+      "stageId": "1-7",
+      "starCoin": 3600,
+      "alloy": 480,
+      "crystal": 3,
+      "skinShard": 6
+    },
+    {
+      "stageId": "1-8",
+      "starCoin": 4067,
+      "alloy": 540,
+      "crystal": 4,
+      "skinShard": 6
+    },
+    {
+      "stageId": "1-9",
+      "starCoin": 4533,
+      "alloy": 600,
+      "crystal": 5,
+      "skinShard": 7
+    },
+    {
+      "stageId": "1-10",
+      "starCoin": 5000,
+      "alloy": 660,
+      "crystal": 6,
+      "skinShard": 8
+    },
+    {
+      "stageId": "near-1",
+      "starCoin": 6000,
+      "alloy": 800,
+      "crystal": 4,
+      "skinShard": 8
+    },
+    {
+      "stageId": "near-2",
+      "starCoin": 6950,
+      "alloy": 900,
+      "crystal": 5,
+      "skinShard": 9
+    },
+    {
+      "stageId": "near-3",
+      "starCoin": 7900,
+      "alloy": 1000,
+      "crystal": 6,
+      "skinShard": 10
+    },
+    {
+      "stageId": "near-4",
+      "starCoin": 8850,
+      "alloy": 1100,
+      "crystal": 7,
+      "skinShard": 11
+    },
+    {
+      "stageId": "near-5",
+      "starCoin": 9800,
+      "alloy": 1200,
+      "crystal": 8,
+      "skinShard": 12
+    },
+    {
+      "stageId": "near-6",
+      "starCoin": 10750,
+      "alloy": 1300,
+      "crystal": 9,
+      "skinShard": 13
+    },
+    {
+      "stageId": "near-7",
+      "starCoin": 11700,
+      "alloy": 1400,
+      "crystal": 10,
+      "skinShard": 14
+    },
+    {
+      "stageId": "near-8",
+      "starCoin": 12650,
+      "alloy": 1500,
+      "crystal": 11,
+      "skinShard": 15
+    },
+    {
+      "stageId": "near-9",
+      "starCoin": 13600,
+      "alloy": 1600,
+      "crystal": 12,
+      "skinShard": 16
+    },
+    {
+      "stageId": "galaxy-1",
+      "starCoin": 18300,
+      "alloy": 1700,
+      "crystal": 13,
+      "skinShard": 17
+    },
+    {
+      "stageId": "galaxy-2",
+      "starCoin": 19250,
+      "alloy": 1800,
+      "crystal": 14,
+      "skinShard": 18
+    },
+    {
+      "stageId": "galaxy-3",
+      "starCoin": 20200,
+      "alloy": 1900,
+      "crystal": 15,
+      "skinShard": 19
+    },
+    {
+      "stageId": "galaxy-4",
+      "starCoin": 21150,
+      "alloy": 2000,
+      "crystal": 16,
+      "skinShard": 20
+    },
+    {
+      "stageId": "galaxy-5",
+      "starCoin": 22100,
+      "alloy": 2100,
+      "crystal": 17,
+      "skinShard": 21
+    },
+    {
+      "stageId": "galaxy-6",
+      "starCoin": 23050,
+      "alloy": 2200,
+      "crystal": 18,
+      "skinShard": 22
+    },
+    {
+      "stageId": "galaxy-7",
+      "starCoin": 24000,
+      "alloy": 2300,
+      "crystal": 19,
+      "skinShard": 23
+    },
+    {
+      "stageId": "galaxy-8",
+      "starCoin": 24950,
+      "alloy": 2400,
+      "crystal": 20,
+      "skinShard": 24
+    },
+    {
+      "stageId": "galaxy-9",
+      "starCoin": 25900,
+      "alloy": 2500,
+      "crystal": 21,
+      "skinShard": 25
+    }
   ],
   "repeatRewards": [
-    { "stageId": "1-1", "starCoin": 120, "alloy": 30, "crystal": 0 },
-    { "stageId": "1-2", "starCoin": 180, "alloy": 45, "crystal": 0 },
-    { "stageId": "1-3", "starCoin": 240, "alloy": 60, "crystal": 0 },
-    { "stageId": "1-4", "starCoin": 300, "alloy": 75, "crystal": 0 },
-    { "stageId": "1-5", "starCoin": 400, "alloy": 100, "crystal": 0 },
-    { "stageId": "1-6", "starCoin": 360, "alloy": 90, "crystal": 0 },
-    { "stageId": "1-7", "starCoin": 420, "alloy": 105, "crystal": 0 },
-    { "stageId": "1-8", "starCoin": 480, "alloy": 120, "crystal": 0 },
-    { "stageId": "1-9", "starCoin": 500, "alloy": 125, "crystal": 0 },
-    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 },
-    { "stageId": "near-1", "starCoin": 700, "alloy": 160, "crystal": 0 },
-    { "stageId": "near-2", "starCoin": 800, "alloy": 180, "crystal": 0 },
-    { "stageId": "near-3", "starCoin": 900, "alloy": 200, "crystal": 1 },
-    { "stageId": "near-4", "starCoin": 1000, "alloy": 220, "crystal": 1 },
-    { "stageId": "near-5", "starCoin": 1100, "alloy": 240, "crystal": 1 },
-    { "stageId": "near-6", "starCoin": 1200, "alloy": 260, "crystal": 1 },
-    { "stageId": "near-7", "starCoin": 1300, "alloy": 280, "crystal": 2 },
-    { "stageId": "near-8", "starCoin": 1400, "alloy": 300, "crystal": 2 },
-    { "stageId": "near-9", "starCoin": 1500, "alloy": 320, "crystal": 2 }
+    {
+      "stageId": "1-1",
+      "starCoin": 120,
+      "alloy": 30,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-2",
+      "starCoin": 180,
+      "alloy": 45,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-3",
+      "starCoin": 240,
+      "alloy": 60,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-4",
+      "starCoin": 300,
+      "alloy": 75,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-5",
+      "starCoin": 400,
+      "alloy": 100,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-6",
+      "starCoin": 360,
+      "alloy": 90,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-7",
+      "starCoin": 420,
+      "alloy": 105,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-8",
+      "starCoin": 480,
+      "alloy": 120,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-9",
+      "starCoin": 500,
+      "alloy": 125,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-10",
+      "starCoin": 560,
+      "alloy": 140,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-1",
+      "starCoin": 700,
+      "alloy": 160,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-2",
+      "starCoin": 800,
+      "alloy": 180,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-3",
+      "starCoin": 900,
+      "alloy": 200,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-4",
+      "starCoin": 1000,
+      "alloy": 220,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-5",
+      "starCoin": 1100,
+      "alloy": 240,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-6",
+      "starCoin": 1200,
+      "alloy": 260,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-7",
+      "starCoin": 1300,
+      "alloy": 280,
+      "crystal": 2
+    },
+    {
+      "stageId": "near-8",
+      "starCoin": 1400,
+      "alloy": 300,
+      "crystal": 2
+    },
+    {
+      "stageId": "near-9",
+      "starCoin": 1500,
+      "alloy": 320,
+      "crystal": 2
+    }
   ],
   "currencies": {
     "starCoin": "星币（关卡掉落）",

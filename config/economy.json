@@ -1,45 +1,317 @@
 {
   "stageFirstClearRewards": [
-    { "stageId": "1-1", "starCoin": 800, "alloy": 120, "crystal": 0, "skinShard": 2 },
-    { "stageId": "1-2", "starCoin": 1267, "alloy": 180, "crystal": 0, "skinShard": 3 },
-    { "stageId": "1-3", "starCoin": 1733, "alloy": 240, "crystal": 0, "skinShard": 3 },
-    { "stageId": "1-4", "starCoin": 2200, "alloy": 300, "crystal": 1, "skinShard": 4 },
-    { "stageId": "1-5", "starCoin": 2667, "alloy": 360, "crystal": 2, "skinShard": 5 },
-    { "stageId": "1-6", "starCoin": 3133, "alloy": 420, "crystal": 2, "skinShard": 5 },
-    { "stageId": "1-7", "starCoin": 3600, "alloy": 480, "crystal": 3, "skinShard": 6 },
-    { "stageId": "1-8", "starCoin": 4067, "alloy": 540, "crystal": 4, "skinShard": 6 },
-    { "stageId": "1-9", "starCoin": 4533, "alloy": 600, "crystal": 5, "skinShard": 7 },
-    { "stageId": "1-10", "starCoin": 5000, "alloy": 660, "crystal": 6, "skinShard": 8 },
-    { "stageId": "near-1", "starCoin": 6000, "alloy": 800, "crystal": 4, "skinShard": 8 },
-    { "stageId": "near-2", "starCoin": 6950, "alloy": 900, "crystal": 5, "skinShard": 9 },
-    { "stageId": "near-3", "starCoin": 7900, "alloy": 1000, "crystal": 6, "skinShard": 10 },
-    { "stageId": "near-4", "starCoin": 8850, "alloy": 1100, "crystal": 7, "skinShard": 11 },
-    { "stageId": "near-5", "starCoin": 9800, "alloy": 1200, "crystal": 8, "skinShard": 12 },
-    { "stageId": "near-6", "starCoin": 10750, "alloy": 1300, "crystal": 9, "skinShard": 13 },
-    { "stageId": "near-7", "starCoin": 11700, "alloy": 1400, "crystal": 10, "skinShard": 14 },
-    { "stageId": "near-8", "starCoin": 12650, "alloy": 1500, "crystal": 11, "skinShard": 15 },
-    { "stageId": "near-9", "starCoin": 13600, "alloy": 1600, "crystal": 12, "skinShard": 16 }
+    {
+      "stageId": "1-1",
+      "starCoin": 800,
+      "alloy": 120,
+      "crystal": 0,
+      "skinShard": 2
+    },
+    {
+      "stageId": "1-2",
+      "starCoin": 1267,
+      "alloy": 180,
+      "crystal": 0,
+      "skinShard": 3
+    },
+    {
+      "stageId": "1-3",
+      "starCoin": 1733,
+      "alloy": 240,
+      "crystal": 0,
+      "skinShard": 3
+    },
+    {
+      "stageId": "1-4",
+      "starCoin": 2200,
+      "alloy": 300,
+      "crystal": 1,
+      "skinShard": 4
+    },
+    {
+      "stageId": "1-5",
+      "starCoin": 2667,
+      "alloy": 360,
+      "crystal": 2,
+      "skinShard": 5
+    },
+    {
+      "stageId": "1-6",
+      "starCoin": 3133,
+      "alloy": 420,
+      "crystal": 2,
+      "skinShard": 5
+    },
+    {
+      "stageId": "1-7",
+      "starCoin": 3600,
+      "alloy": 480,
+      "crystal": 3,
+      "skinShard": 6
+    },
+    {
+      "stageId": "1-8",
+      "starCoin": 4067,
+      "alloy": 540,
+      "crystal": 4,
+      "skinShard": 6
+    },
+    {
+      "stageId": "1-9",
+      "starCoin": 4533,
+      "alloy": 600,
+      "crystal": 5,
+      "skinShard": 7
+    },
+    {
+      "stageId": "1-10",
+      "starCoin": 5000,
+      "alloy": 660,
+      "crystal": 6,
+      "skinShard": 8
+    },
+    {
+      "stageId": "near-1",
+      "starCoin": 6000,
+      "alloy": 800,
+      "crystal": 4,
+      "skinShard": 8
+    },
+    {
+      "stageId": "near-2",
+      "starCoin": 6950,
+      "alloy": 900,
+      "crystal": 5,
+      "skinShard": 9
+    },
+    {
+      "stageId": "near-3",
+      "starCoin": 7900,
+      "alloy": 1000,
+      "crystal": 6,
+      "skinShard": 10
+    },
+    {
+      "stageId": "near-4",
+      "starCoin": 8850,
+      "alloy": 1100,
+      "crystal": 7,
+      "skinShard": 11
+    },
+    {
+      "stageId": "near-5",
+      "starCoin": 9800,
+      "alloy": 1200,
+      "crystal": 8,
+      "skinShard": 12
+    },
+    {
+      "stageId": "near-6",
+      "starCoin": 10750,
+      "alloy": 1300,
+      "crystal": 9,
+      "skinShard": 13
+    },
+    {
+      "stageId": "near-7",
+      "starCoin": 11700,
+      "alloy": 1400,
+      "crystal": 10,
+      "skinShard": 14
+    },
+    {
+      "stageId": "near-8",
+      "starCoin": 12650,
+      "alloy": 1500,
+      "crystal": 11,
+      "skinShard": 15
+    },
+    {
+      "stageId": "near-9",
+      "starCoin": 13600,
+      "alloy": 1600,
+      "crystal": 12,
+      "skinShard": 16
+    },
+    {
+      "stageId": "galaxy-1",
+      "starCoin": 18300,
+      "alloy": 1700,
+      "crystal": 13,
+      "skinShard": 17
+    },
+    {
+      "stageId": "galaxy-2",
+      "starCoin": 19250,
+      "alloy": 1800,
+      "crystal": 14,
+      "skinShard": 18
+    },
+    {
+      "stageId": "galaxy-3",
+      "starCoin": 20200,
+      "alloy": 1900,
+      "crystal": 15,
+      "skinShard": 19
+    },
+    {
+      "stageId": "galaxy-4",
+      "starCoin": 21150,
+      "alloy": 2000,
+      "crystal": 16,
+      "skinShard": 20
+    },
+    {
+      "stageId": "galaxy-5",
+      "starCoin": 22100,
+      "alloy": 2100,
+      "crystal": 17,
+      "skinShard": 21
+    },
+    {
+      "stageId": "galaxy-6",
+      "starCoin": 23050,
+      "alloy": 2200,
+      "crystal": 18,
+      "skinShard": 22
+    },
+    {
+      "stageId": "galaxy-7",
+      "starCoin": 24000,
+      "alloy": 2300,
+      "crystal": 19,
+      "skinShard": 23
+    },
+    {
+      "stageId": "galaxy-8",
+      "starCoin": 24950,
+      "alloy": 2400,
+      "crystal": 20,
+      "skinShard": 24
+    },
+    {
+      "stageId": "galaxy-9",
+      "starCoin": 25900,
+      "alloy": 2500,
+      "crystal": 21,
+      "skinShard": 25
+    }
   ],
   "repeatRewards": [
-    { "stageId": "1-1", "starCoin": 120, "alloy": 30, "crystal": 0 },
-    { "stageId": "1-2", "starCoin": 180, "alloy": 45, "crystal": 0 },
-    { "stageId": "1-3", "starCoin": 240, "alloy": 60, "crystal": 0 },
-    { "stageId": "1-4", "starCoin": 300, "alloy": 75, "crystal": 0 },
-    { "stageId": "1-5", "starCoin": 400, "alloy": 100, "crystal": 0 },
-    { "stageId": "1-6", "starCoin": 360, "alloy": 90, "crystal": 0 },
-    { "stageId": "1-7", "starCoin": 420, "alloy": 105, "crystal": 0 },
-    { "stageId": "1-8", "starCoin": 480, "alloy": 120, "crystal": 0 },
-    { "stageId": "1-9", "starCoin": 500, "alloy": 125, "crystal": 0 },
-    { "stageId": "1-10", "starCoin": 560, "alloy": 140, "crystal": 0 },
-    { "stageId": "near-1", "starCoin": 700, "alloy": 160, "crystal": 0 },
-    { "stageId": "near-2", "starCoin": 800, "alloy": 180, "crystal": 0 },
-    { "stageId": "near-3", "starCoin": 900, "alloy": 200, "crystal": 1 },
-    { "stageId": "near-4", "starCoin": 1000, "alloy": 220, "crystal": 1 },
-    { "stageId": "near-5", "starCoin": 1100, "alloy": 240, "crystal": 1 },
-    { "stageId": "near-6", "starCoin": 1200, "alloy": 260, "crystal": 1 },
-    { "stageId": "near-7", "starCoin": 1300, "alloy": 280, "crystal": 2 },
-    { "stageId": "near-8", "starCoin": 1400, "alloy": 300, "crystal": 2 },
-    { "stageId": "near-9", "starCoin": 1500, "alloy": 320, "crystal": 2 }
+    {
+      "stageId": "1-1",
+      "starCoin": 120,
+      "alloy": 30,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-2",
+      "starCoin": 180,
+      "alloy": 45,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-3",
+      "starCoin": 240,
+      "alloy": 60,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-4",
+      "starCoin": 300,
+      "alloy": 75,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-5",
+      "starCoin": 400,
+      "alloy": 100,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-6",
+      "starCoin": 360,
+      "alloy": 90,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-7",
+      "starCoin": 420,
+      "alloy": 105,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-8",
+      "starCoin": 480,
+      "alloy": 120,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-9",
+      "starCoin": 500,
+      "alloy": 125,
+      "crystal": 0
+    },
+    {
+      "stageId": "1-10",
+      "starCoin": 560,
+      "alloy": 140,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-1",
+      "starCoin": 700,
+      "alloy": 160,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-2",
+      "starCoin": 800,
+      "alloy": 180,
+      "crystal": 0
+    },
+    {
+      "stageId": "near-3",
+      "starCoin": 900,
+      "alloy": 200,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-4",
+      "starCoin": 1000,
+      "alloy": 220,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-5",
+      "starCoin": 1100,
+      "alloy": 240,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-6",
+      "starCoin": 1200,
+      "alloy": 260,
+      "crystal": 1
+    },
+    {
+      "stageId": "near-7",
+      "starCoin": 1300,
+      "alloy": 280,
+      "crystal": 2
+    },
+    {
+      "stageId": "near-8",
+      "starCoin": 1400,
+      "alloy": 300,
+      "crystal": 2
+    },
+    {
+      "stageId": "near-9",
+      "starCoin": 1500,
+      "alloy": 320,
+      "crystal": 2
+    }
   ],
   "currencies": {
     "starCoin": "星币（关卡掉落）",

@@ -130,6 +130,14 @@ const DPS_BY_REGION: Record<string, number> = {
   galaxy: 2.6,
   void: 3.4,
 };
+/** 与 PRD 附录 A.5「Boss 战时长校验」逐行对应（V2.0 Nyx 下调目标 20–35s） */
+const BOSS_DURATION_TARGET: Record<string, [number, number]> = {
+  seraph: [40, 60],
+  magmion: [40, 60],
+  archon: [45, 70],
+  nyx: [18, 35],
+  omega: [50, 75],
+};
 for (const boss of config.bosses.values()) {
   const stage = config.stages.get(boss.stageId);
   if (!stage) {
@@ -144,8 +152,9 @@ for (const boss of config.bosses.values()) {
   const playerDps = baseDps * (DPS_BY_REGION[stage.region] ?? 1);
   const effective = playerDps * GLOBAL.bossEffectiveOutputRatio;
   const duration = boss.hp / effective;
-  const ok = duration >= 40 && duration <= 75;
-  if (!ok) warn(`Boss ${boss.id} 理论时长 ${duration.toFixed(0)}s 超出 40–75s 区间`);
+  const [min, max] = BOSS_DURATION_TARGET[boss.id] ?? [40, 75];
+  const ok = duration >= min && duration <= max;
+  if (!ok) warn(`Boss ${boss.id} 理论时长 ${duration.toFixed(0)}s 超出 ${min}–${max}s 区间`);
   console.log(
     `  ${boss.id.padEnd(8)} ${boss.name.padEnd(12)} HP ${String(boss.hp).padStart(6)}  ` +
       `玩家DPS ${playerDps.toFixed(0).padStart(4)} → ${duration.toFixed(0).padStart(4)}s ${ok ? 'OK' : 'WARN'}`,

@@ -283,7 +283,7 @@
       "id": "nyx",
       "name": "噬星者 Nyx",
       "faction": "void",
-      "hp": 7800,
+      "hp": 2500,
       "phaseThresholds": [
         0.7,
         0.4

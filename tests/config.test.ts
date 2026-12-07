@@ -13,7 +13,7 @@ describe('配置表加载', () => {
     expect(config.ships.size).toBe(6);
     expect(config.enemies.size).toBe(11);
     expect(config.bosses.size).toBe(5);
-    expect(config.stages.size).toBe(19);
+    expect(config.stages.size).toBe(28);
     expect(config.difficulty.size).toBeGreaterThan(0);
   });
 
@@ -23,6 +23,8 @@ describe('配置表加载', () => {
       '1-6', '1-7', '1-8', '1-9', '1-10',
       'near-1', 'near-2', 'near-3', 'near-4', 'near-5',
       'near-6', 'near-7', 'near-8', 'near-9',
+      'galaxy-1', 'galaxy-2', 'galaxy-3', 'galaxy-4', 'galaxy-5',
+      'galaxy-6', 'galaxy-7', 'galaxy-8', 'galaxy-9',
     ]);
   });
 
@@ -153,7 +155,7 @@ describe('Boss 数值与附录 A.5 一致', () => {
     seraph: 3500,
     magmion: 3850,
     archon: 5500,
-    nyx: 7800,
+    nyx: 2500,
     omega: 11050,
   };
 
