@@ -215,6 +215,70 @@
       "bulletSpeedMultiplier": 1.2,
       "countMultiplier": 1.7,
       "expectedDuration": 155
+    },
+    {
+      "key": "void_1",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.5,
+      "expectedDuration": 115
+    },
+    {
+      "key": "void_2",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.5,
+      "expectedDuration": 65
+    },
+    {
+      "key": "void_3",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.6,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 125
+    },
+    {
+      "key": "void_4",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 110
+    },
+    {
+      "key": "void_5",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.6,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 130
+    },
+    {
+      "key": "void_6",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.3,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.5,
+      "expectedDuration": 150
+    },
+    {
+      "key": "void_7",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 50
+    },
+    {
+      "key": "void_8",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.2,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.3,
+      "expectedDuration": 110
     }
   ],
   "playerDpsGrowth": [

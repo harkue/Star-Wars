@@ -13,7 +13,7 @@ describe('配置表加载', () => {
     expect(config.ships.size).toBe(6);
     expect(config.enemies.size).toBe(11);
     expect(config.bosses.size).toBe(5);
-    expect(config.stages.size).toBe(28);
+    expect(config.stages.size).toBe(36);
     expect(config.difficulty.size).toBeGreaterThan(0);
   });
 
@@ -25,6 +25,8 @@ describe('配置表加载', () => {
       'near-6', 'near-7', 'near-8', 'near-9',
       'galaxy-1', 'galaxy-2', 'galaxy-3', 'galaxy-4', 'galaxy-5',
       'galaxy-6', 'galaxy-7', 'galaxy-8', 'galaxy-9',
+      'void-1', 'void-2', 'void-3', 'void-4',
+      'void-5', 'void-6', 'void-7', 'void-8',
     ]);
   });
 

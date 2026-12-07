@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-07T11:11:18.360Z
+ * 生成时间：2026-12-07T11:29:33.005Z
  */
 
 /** 来自 config/ships.json */
@@ -3101,6 +3101,748 @@ export const stagesData = {
           "value": 80
         }
       ]
+    },
+    {
+      "id": "void-1",
+      "name": "跃迁断层",
+      "region": "void",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "void_1",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.7,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.8,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 3,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 150
+        },
+        {
+          "type": "graze_over",
+          "value": 70
+        }
+      ]
+    },
+    {
+      "id": "void-2",
+      "name": "虚空回廊",
+      "region": "void",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.38,
+          "corridorLanes": 6,
+          "segments": 30,
+          "corridorTopY": 20,
+          "ambushRadius": 400
+        }
+      },
+      "difficultyKey": "void_2",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.42,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.42,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.55,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 70
+        },
+        {
+          "type": "graze_over",
+          "value": 110
+        }
+      ]
+    },
+    {
+      "id": "void-3",
+      "name": "引力残骸",
+      "region": "void",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "void_3",
+      "backgroundLocation": "asteroid",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "hover",
+              "enemyType": "carrier"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 14,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 75
+        }
+      ]
+    },
+    {
+      "id": "void-4",
+      "name": "深空信标",
+      "region": "void",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 800,
+          "escortShield": 350,
+          "escortSpeed": 100,
+          "checkpoints": 6,
+          "targetAttackProb": 0.6
+        }
+      },
+      "difficultyKey": "void_4",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.4,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 12,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "void-5",
+      "name": "时域裂隙",
+      "region": "void",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "void_5",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 2,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.8,
+              "path": "hover",
+              "enemyType": "carrier"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 14,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 165
+        },
+        {
+          "type": "graze_over",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "void-6",
+      "name": "终焉前哨",
+      "region": "void",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 1000,
+          "outpostShield": 450,
+          "targetAttackProb": 0.65,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "void_6",
+      "backgroundLocation": "jupiter",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 6,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 2,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 7,
+              "interval": 1.9,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 6,
+              "interval": 2,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.5,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.8,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "void-7",
+      "name": "虚数风暴",
+      "region": "void",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 130,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 75,
+          "segments": 20,
+          "corridorTopY": 40,
+          "gateRadius": 220,
+          "ambushRadius": 480,
+          "corridorInterval": 0.48,
+          "corridorLanes": 5,
+          "extractZoneY": 40
+        }
+      },
+      "difficultyKey": "void_7",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": 130,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.42,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 12,
+              "interval": 0.42,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 8,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 4,
+              "interval": 1.8,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 16,
+              "interval": 0.38,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 14,
+              "interval": 0.38,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 10,
+              "interval": 0.45,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "void-8",
+      "name": "虚空之门",
+      "region": "void",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "void_8",
+      "backgroundLocation": "neptune",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.3,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 4,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.6,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 150
+        },
+        {
+          "type": "graze_over",
+          "value": 90
+        }
+      ]
     }
   ]
 } as const;
@@ -3323,6 +4065,70 @@ export const difficultyData = {
       "bulletSpeedMultiplier": 1.2,
       "countMultiplier": 1.7,
       "expectedDuration": 155
+    },
+    {
+      "key": "void_1",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.5,
+      "expectedDuration": 115
+    },
+    {
+      "key": "void_2",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.4,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.5,
+      "expectedDuration": 65
+    },
+    {
+      "key": "void_3",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.6,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 125
+    },
+    {
+      "key": "void_4",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 110
+    },
+    {
+      "key": "void_5",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.6,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 130
+    },
+    {
+      "key": "void_6",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.3,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.5,
+      "expectedDuration": 150
+    },
+    {
+      "key": "void_7",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.7,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 1.7,
+      "expectedDuration": 50
+    },
+    {
+      "key": "void_8",
+      "hpMultiplier": 2,
+      "damageMultiplier": 1.2,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 1.3,
+      "expectedDuration": 110
     }
   ],
   "playerDpsGrowth": [
@@ -3607,6 +4413,62 @@ export const economyData = {
       "alloy": 2500,
       "crystal": 21,
       "skinShard": 25
+    },
+    {
+      "stageId": "void-1",
+      "starCoin": 72050,
+      "alloy": 2700,
+      "crystal": 22,
+      "skinShard": 26
+    },
+    {
+      "stageId": "void-2",
+      "starCoin": 75250,
+      "alloy": 2800,
+      "crystal": 23,
+      "skinShard": 27
+    },
+    {
+      "stageId": "void-3",
+      "starCoin": 78450,
+      "alloy": 2900,
+      "crystal": 24,
+      "skinShard": 28
+    },
+    {
+      "stageId": "void-4",
+      "starCoin": 81650,
+      "alloy": 3000,
+      "crystal": 25,
+      "skinShard": 29
+    },
+    {
+      "stageId": "void-5",
+      "starCoin": 84850,
+      "alloy": 3100,
+      "crystal": 26,
+      "skinShard": 30
+    },
+    {
+      "stageId": "void-6",
+      "starCoin": 88050,
+      "alloy": 3200,
+      "crystal": 27,
+      "skinShard": 31
+    },
+    {
+      "stageId": "void-7",
+      "starCoin": 91250,
+      "alloy": 3300,
+      "crystal": 28,
+      "skinShard": 32
+    },
+    {
+      "stageId": "void-8",
+      "starCoin": 94450,
+      "alloy": 3400,
+      "crystal": 29,
+      "skinShard": 33
     }
   ],
   "repeatRewards": [

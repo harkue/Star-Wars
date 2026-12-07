@@ -92,12 +92,14 @@ describe('关卡解锁（PRD §5.5）', () => {
   });
 
   it('近域关卡接续太阳系且顺序固定', () => {
-    expect(all).toHaveLength(28);
+    expect(all).toHaveLength(36);
     expect(all[9]).toBe('1-10');
     expect(all[10]).toBe('near-1');
     expect(all[18]).toBe('near-9');
     expect(all[19]).toBe('galaxy-1');
     expect(all[27]).toBe('galaxy-9');
+    expect(all[28]).toBe('void-1');
+    expect(all[35]).toBe('void-8');
   });
 
   it('通关太阳系后解锁 near-1，通关 near-1 后解锁 near-2', () => {

@@ -195,6 +195,62 @@
       "alloy": 2500,
       "crystal": 21,
       "skinShard": 25
+    },
+    {
+      "stageId": "void-1",
+      "starCoin": 72050,
+      "alloy": 2700,
+      "crystal": 22,
+      "skinShard": 26
+    },
+    {
+      "stageId": "void-2",
+      "starCoin": 75250,
+      "alloy": 2800,
+      "crystal": 23,
+      "skinShard": 27
+    },
+    {
+      "stageId": "void-3",
+      "starCoin": 78450,
+      "alloy": 2900,
+      "crystal": 24,
+      "skinShard": 28
+    },
+    {
+      "stageId": "void-4",
+      "starCoin": 81650,
+      "alloy": 3000,
+      "crystal": 25,
+      "skinShard": 29
+    },
+    {
+      "stageId": "void-5",
+      "starCoin": 84850,
+      "alloy": 3100,
+      "crystal": 26,
+      "skinShard": 30
+    },
+    {
+      "stageId": "void-6",
+      "starCoin": 88050,
+      "alloy": 3200,
+      "crystal": 27,
+      "skinShard": 31
+    },
+    {
+      "stageId": "void-7",
+      "starCoin": 91250,
+      "alloy": 3300,
+      "crystal": 28,
+      "skinShard": 32
+    },
+    {
+      "stageId": "void-8",
+      "starCoin": 94450,
+      "alloy": 3400,
+      "crystal": 29,
+      "skinShard": 33
     }
   ],
   "repeatRewards": [
