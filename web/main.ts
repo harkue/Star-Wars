@@ -1512,6 +1512,125 @@ function openDailyChallenge(): void {
   renderDailyChallenge();
 }
 
+/** 打开节日活动 */
+function openEvents(): void {
+  session.openEvents();
+  router.show('events');
+  renderEvents();
+}
+
+/** 渲染节日活动 */
+function renderEvents(): void {
+  const container = document.getElementById('events-list');
+  const pastShop = document.getElementById('past-shop');
+  const message = document.getElementById('events-message');
+  if (!container) return;
+  container.textContent = '';
+  if (pastShop) pastShop.textContent = '';
+  if (message) message.textContent = '';
+
+  const list = session.eventsList();
+  if (list.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = '暂无进行中的活动，敬请期待';
+    container.appendChild(empty);
+  }
+
+  for (const e of list) {
+    const item = document.createElement('div');
+    item.className = 'event-item';
+    const cfg = e.config;
+
+    const header = document.createElement('div');
+    header.className = 'event-item-header';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'event-item-name';
+    nameEl.textContent = cfg.name;
+    const phaseTag = document.createElement('span');
+    phaseTag.className = `tag ${e.phase === 'active' ? 'active' : 'upcoming'}`;
+    phaseTag.textContent = e.phase === 'active' ? `进行中 · 剩 ${e.daysRemaining} 天` : `预告 · ${e.daysRemaining} 天后开始`;
+    header.append(nameEl, phaseTag);
+    item.appendChild(header);
+
+    const desc = document.createElement('p');
+    desc.className = 'event-item-desc';
+    desc.textContent = cfg.description;
+    item.appendChild(desc);
+
+    // 登录赠送
+    const gift = document.createElement('div');
+    gift.className = 'event-item-gift';
+    const giftLabel = document.createElement('span');
+    giftLabel.textContent = e.giftClaimed ? '登录赠送：已领取' : '登录赠送：';
+    const giftBtn = document.createElement('button');
+    giftBtn.type = 'button';
+    if (e.giftClaimed) {
+      giftBtn.textContent = '已领取';
+      giftBtn.disabled = true;
+    } else if (e.phase !== 'active') {
+      giftBtn.textContent = '活动未开始';
+      giftBtn.disabled = true;
+    } else {
+      const matParts = Object.entries(cfg.loginGift.materials).map(([k, v]) => `${k}×${v}`);
+      giftBtn.textContent = `领取赠送（${cfg.loginGift.skinId}${matParts.length ? '，' + matParts.join('，') : ''}）`;
+      giftBtn.addEventListener('click', () => {
+        const r = session.claimEventGift(cfg.id);
+        if (message) {
+          message.textContent = r.success ? `已领取「${cfg.name}」登录赠送` : (r.error ?? '领取失败');
+        }
+        if (r.success) {
+          renderEvents();
+          renderMainMenu();
+        }
+      });
+    }
+    gift.append(giftLabel, giftBtn);
+    item.appendChild(gift);
+
+    // 限定皮肤
+    if (cfg.skins.length > 0) {
+      const skinSection = document.createElement('div');
+      skinSection.className = 'event-item-skins';
+      for (const skin of cfg.skins) {
+        const sEl = document.createElement('div');
+        sEl.className = 'event-skin-item';
+        sEl.textContent = `${skin.name}　${RARITY_LABELS[skin.rarity] ?? skin.rarity}　${skin.price.toLocaleString()} 星币`;
+        skinSection.appendChild(sEl);
+      }
+      item.appendChild(skinSection);
+    }
+
+    container.appendChild(item);
+  }
+
+  // 往期商店
+  const past = session.pastShopList();
+  if (past.length > 0 && pastShop) {
+    for (const p of past) {
+      const item = document.createElement('div');
+      item.className = 'shop-item';
+      if (save.snapshot.events.ownedEventSkins.includes(p.id)) item.classList.add('owned');
+      const info = document.createElement('div');
+      info.className = 'shop-info';
+      const name = document.createElement('div');
+      name.className = 'shop-name';
+      name.textContent = p.name;
+      const meta = document.createElement('div');
+      meta.className = 'shop-meta';
+      meta.textContent = `${p.price.toLocaleString()} 星币　${RARITY_LABELS[p.rarity] ?? p.rarity}`;
+      info.append(name, meta);
+      item.appendChild(info);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '查看';
+      button.disabled = true;
+      item.appendChild(button);
+      pastShop.appendChild(item);
+    }
+  }
+}
+
 /** 开始战斗 */
 function startBattle(): void {
   if (!currentStageId) {
@@ -1634,6 +1753,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-redeem')!.addEventListener('click', openRedeem);
   document.getElementById('btn-signin')!.addEventListener('click', openSignIn);
   document.getElementById('btn-daily')!.addEventListener('click', openDailyChallenge);
+  document.getElementById('btn-events')!.addEventListener('click', openEvents);
   document.getElementById('btn-claim-signin')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-makeup')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
@@ -1646,6 +1766,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-redeem-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-signin-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-daily-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-events-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-leaderboard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-settings-back')!.addEventListener('click', openMainMenu);
   document.getElementById('shop-filter')!.addEventListener('change', () => renderShop());

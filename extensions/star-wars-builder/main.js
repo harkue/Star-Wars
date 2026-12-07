@@ -29,6 +29,7 @@ const SCRIPT = {
   ResultView: 'db://assets/scripts/ui/ResultView.ts',
   StageBriefingView: 'db://assets/scripts/ui/StageBriefingView.ts',
   SignInView: 'db://assets/scripts/ui/SignInView.ts',
+  EventsView: 'db://assets/scripts/ui/EventsView.ts',
   CollectionView: 'db://assets/scripts/ui/CollectionView.ts',
   LeaderboardView: 'db://assets/scripts/ui/LeaderboardView.ts',
   ShopView: 'db://assets/scripts/ui/ShopView.ts',
@@ -52,6 +53,7 @@ const LAYERS = [
   { name: 'StageBriefingLayer', script: 'StageBriefingView' },
   { name: 'SignInLayer', script: 'SignInView' },
   { name: 'DailyLayer', script: 'SignInView' },
+  { name: 'EventsLayer', script: 'EventsView' },
   { name: 'CollectionLayer', script: 'CollectionView' },
   { name: 'LeaderboardLayer', script: 'LeaderboardView' },
   { name: 'ShopLayer', script: 'ShopView' },
@@ -195,6 +197,8 @@ function propOf(layerName) {
       return 'signInView';
     case 'DailyLayer':
       return 'dailyRoot';
+    case 'EventsLayer':
+      return 'eventsView';
     default:
       return 'battleRoot';
   }
@@ -217,6 +221,11 @@ async function bindProperties(rootUuid) {
     const signinLayerUuid = await find('SignInLayer');
     if (signinLayerUuid) {
       await scene('set-property', [rootUuid, gameAppUuid, 'signinRoot', signinLayerUuid]);
+    }
+    // EventsLayer 同时绑定 eventsRoot（GameApp 显隐切换用）
+    const eventsLayerUuid = await find('EventsLayer');
+    if (eventsLayerUuid) {
+      await scene('set-property', [rootUuid, gameAppUuid, 'eventsRoot', eventsLayerUuid]);
     }
   }
 

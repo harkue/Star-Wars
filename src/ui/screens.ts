@@ -23,6 +23,7 @@ export type ScreenId =
   | 'redeem' // 兑换码
   | 'signin' // 每日签到
   | 'daily' // 每日挑战
+  | 'events' // 节日活动
   | 'settings'; // 设置
 
 /** 界面上下文 */

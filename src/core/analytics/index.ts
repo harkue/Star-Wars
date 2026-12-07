@@ -68,6 +68,10 @@ export const EVENTS = {
   DAILY_TASK_COMPLETE: 'daily_task_complete',
   DAILY_TASK_CLAIM: 'daily_task_claim',
 
+  // ── 节日活动 ──
+  EVENTS_SHOW: 'events_show',
+  EVENT_GIFT_CLAIM: 'event_gift_claim',
+
   // ── 排行榜 ──
   LEADERBOARD_SHOW: 'leaderboard_show',
   LEADERBOARD_REPORT: 'leaderboard_report',

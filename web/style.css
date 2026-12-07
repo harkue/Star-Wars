@@ -1184,6 +1184,90 @@ button.link {
   cursor: default;
 }
 
+/* ── 节日活动 ── */
+.events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.event-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  background: rgba(255,255,255,0.03);
+}
+
+.event-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.event-item-name {
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.event-item-desc {
+  color: var(--muted);
+  font-size: 0.9em;
+  margin: 0 0 10px;
+}
+
+.event-item-gift {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+}
+
+.event-item-gift button {
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.event-item-gift button:disabled {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.event-item-skins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.event-skin-item {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.events-past-shop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.events-past-shop .shop-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
 .rank-item {
   display: flex;
   align-items: center;

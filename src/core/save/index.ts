@@ -8,11 +8,13 @@
  */
 import { createSignInState } from '../stage/signin.ts';
 import { createDailyChallengeState } from '../stage/daily-challenge.ts';
+import { createEventState } from '../event/index.ts';
 import type { SignInState } from '../stage/signin.ts';
 import type { DailyChallengeState } from '../stage/daily-challenge.ts';
+import type { EventState } from '../event/index.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 2;
+export const SAVE_SCHEMA_VERSION = 3;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -73,6 +75,8 @@ export interface SaveData {
   signin: SignInState;
   /** 每日挑战状态（PRD §18.2，v2 新增） */
   daily: DailyChallengeState;
+  /** 节日活动状态（PRD §12.3，v3 新增） */
+  events: EventState;
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -129,6 +133,7 @@ export function createDefaultSave(): SaveData {
     redeemHistory: [],
     signin: createSignInState(),
     daily: createDailyChallengeState(),
+    events: createEventState(),
     updatedAt: Date.now(),
   };
 }
@@ -158,6 +163,12 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
     schema_version: 2,
     signin: data.signin ?? createSignInState(),
     daily: data.daily ?? createDailyChallengeState(),
+  }),
+  // v2 → v3 新增节日活动状态（PRD §12.3）
+  2: (data) => ({
+    ...data,
+    schema_version: 3,
+    events: data.events ?? createEventState(),
   }),
 };
 

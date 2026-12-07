@@ -36,6 +36,14 @@ import {
 import type { DailyChallengeState, WeeklyChallengeState } from '../core/stage/daily-challenge.ts';
 import { claimSignIn, querySignIn } from '../core/stage/signin.ts';
 import type { SignInClaimResult, SignInStatus } from '../core/stage/signin.ts';
+import {
+  claimEventLoginGift,
+  createEventState,
+  eventPhase,
+  listEvents,
+  listPastShop,
+} from '../core/event/index.ts';
+import type { EventDisplay } from '../core/event/index.ts';
 import type { Loadout } from '../core/ship/loadout.ts';
 import {
   ScreenManager,
@@ -335,6 +343,34 @@ export class GameSession {
     ensureDailyTasks(this.save.snapshot.daily, new Date(), 'default');
     track(EVENTS.DAILY_CHALLENGE_SHOW, { tier: this.save.snapshot.daily.tier });
     this.screens.navigate('daily');
+  }
+
+  /** 进入节日活动 */
+  openEvents(): void {
+    track(EVENTS.EVENTS_SHOW, {});
+    this.screens.navigate('events');
+  }
+
+  // ── 节日活动操作 ─────────────────────────────────────
+
+  /** 当前可见活动列表（预告 + 进行中，界面渲染用） */
+  eventsList(): EventDisplay[] {
+    return listEvents(this.save.snapshot.events);
+  }
+
+  /** 往期商店条目 */
+  pastShopList() {
+    return listPastShop();
+  }
+
+  /** 领取活动登录赠送并立即写盘 */
+  claimEventGift(eventId: string): ReturnType<typeof claimEventLoginGift> {
+    const result = claimEventLoginGift(this.save.snapshot.events, eventId);
+    if (result.success) {
+      this.save.flush();
+      track(EVENTS.EVENT_GIFT_CLAIM, { eventId });
+    }
+    return result;
   }
 
   // ── 签到 / 每日挑战操作 ──────────────────────────────

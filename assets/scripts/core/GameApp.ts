@@ -31,6 +31,7 @@ import { RedeemView } from '../ui/RedeemView.ts';
 import { SettingsView } from '../ui/SettingsView.ts';
 import { LeaderboardView } from '../ui/LeaderboardView.ts';
 import { SignInView } from '../ui/SignInView.ts';
+import { EventsView } from '../ui/EventsView.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
@@ -58,6 +59,7 @@ export class GameApp extends Component {
   @property(SettingsView) settingsView: SettingsView | null = null;
   @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
   @property(SignInView) signInView: SignInView | null = null;
+  @property(EventsView) eventsView: EventsView | null = null;
   /** 各界面层节点（用于显隐切换） */
   @property(Node) mainMenuRoot: Node | null = null;
   @property(Node) stageMapRoot: Node | null = null;
@@ -70,6 +72,7 @@ export class GameApp extends Component {
   @property(Node) leaderboardRoot: Node | null = null;
   @property(Node) signinRoot: Node | null = null;
   @property(Node) dailyRoot: Node | null = null;
+  @property(Node) eventsRoot: Node | null = null;
 
   // ── 运行时状态 ──
   private session!: GameSession;
@@ -192,6 +195,7 @@ export class GameApp extends Component {
     this.leaderboardRoot?.setActive(screen === 'leaderboard');
     this.signinRoot?.setActive(screen === 'signin');
     this.dailyRoot?.setActive(screen === 'daily');
+    this.eventsRoot?.setActive(screen === 'events');
 
     switch (screen) {
       case 'main_menu':
@@ -285,6 +289,12 @@ export class GameApp extends Component {
         break;
       }
 
+      case 'events': {
+        this.refreshEvents();
+        this.audio.playBgm('menu');
+        break;
+      }
+
       default:
         break;
     }
@@ -309,6 +319,22 @@ export class GameApp extends Component {
     const result = this.session.claimDailyTask(task.id);
     if (result.success) {
       this.signInView?.renderDaily(this.session.dailyChallengeState());
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** 刷新节日活动界面 */
+  private refreshEvents(): void {
+    const list = this.session.eventsList();
+    const past = this.session.pastShopList();
+    this.eventsView?.render(list, this.save.snapshot.events, past);
+  }
+
+  /** 领取活动登录赠送（编辑器连线调用） */
+  claimEventGift(eventId: string): void {
+    const result = this.session.claimEventGift(eventId);
+    if (result.success) {
+      this.refreshEvents();
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }
