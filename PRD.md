@@ -1165,7 +1165,7 @@ src/
 | 包体预算报告 | `assets/resources/BUNDLE_BUDGET.md` | ✅ 完成（实测数据，详见 §16.7） |
 | 扫荡逻辑 | `src/core/stage/sweep.ts` | ✅ 完成（衰减曲线 / 防刷分 / 券消耗，19 项测试覆盖） |
 | 签到逻辑 | `src/core/stage/signin.ts` | ✅ 完成（28 天奖励表 / 连续加成 / 断签补签，22 项测试覆盖） |
-| 每日挑战逻辑 | `src/core/stage/daily-challenge.ts` | ✅ 完成（难度分档 / 任务生成 / 进度推进，17 项测试覆盖） |
+| 每日挑战逻辑 | `src/core/stage/daily-challenge.ts` | ✅ 完成（难度分档 / 任务生成 / 进度推进，17 项测试覆盖；V1.5 全端完善：舰船任务池扩至 6 舰型，解锁门槛与 `screens.ts` 对齐） |
 | 性能压测工具 | `tools/bench.ts` | ✅ 完成（实测帧耗时 / 内存 / 实体峰值，详见 §16.7） |
 | Cocos 界面组件 | `assets/scripts/ui/` | ✅ 完成（MainMenuView / ShipyardView / ResultView / StageBriefingView / SignInView / CollectionView） |
 | 新手引导 | `src/core/stage/tutorial.ts` + `src/ui/app-flow.ts` | ✅ 完成（6 步引导顺序推进、已接入战斗流程、8 项测试） |

@@ -139,6 +139,27 @@ const SHIP_TEMPLATES: TaskTemplate[] = [
     title: '用蜂鸟通关任意关卡',
     baseRewards: { starCoin: 700, alloy: 50, crystal: 0, skinShard: 3 },
   },
+  {
+    type: 'use_ship',
+    target: 'thor',
+    threshold: 1,
+    title: '用雷霆通关任意关卡',
+    baseRewards: { starCoin: 800, alloy: 60, crystal: 1, skinShard: 3 },
+  },
+  {
+    type: 'use_ship',
+    target: 'shade',
+    threshold: 1,
+    title: '用幽影通关任意关卡',
+    baseRewards: { starCoin: 900, alloy: 70, crystal: 2, skinShard: 4 },
+  },
+  {
+    type: 'use_ship',
+    target: 'titan',
+    threshold: 1,
+    title: '用泰坦通关任意关卡',
+    baseRewards: { starCoin: 1000, alloy: 80, crystal: 3, skinShard: 5 },
+  },
 ];
 
 /** 创建初始状态 */
@@ -234,9 +255,13 @@ export function generateDailyTasks(
   tasks.push(makeTask(condition, `condition_${condition.target}`, tierCfg.multiplier));
 
   // 任务 3：使用指定舰船（若无可用舰船则改为条件任务）
+  // 解锁顺序：falcon（默认）→ swift（1 关）→ anvil（5 关）→ thor（7 关）→ shade（近域 1 关）→ titan（银河 1 关）
   const unlockedShips: ShipId[] = ['falcon'];
   if (clearedStageCount >= 1) unlockedShips.push('swift');
   if (clearedStageCount >= 5) unlockedShips.push('anvil');
+  if (clearedStageCount >= 7) unlockedShips.push('thor');
+  if (clearedStageCount >= 10) unlockedShips.push('shade');
+  if (clearedStageCount >= 19) unlockedShips.push('titan');
   const shipPool = SHIP_TEMPLATES.filter((t) =>
     unlockedShips.includes(t.target as ShipId),
   );
