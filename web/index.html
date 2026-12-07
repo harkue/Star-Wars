@@ -110,19 +110,82 @@
         </div>
       </div>
 
-      <!-- 主菜单入口 -->
-      <div class="menu-buttons">
-        <button id="btn-play" type="button" class="primary big">闯　关</button>
-        <button id="btn-shipyard" type="button" class="big">舰船坞</button>
-        <button id="btn-collection" type="button" class="big">图　鉴</button>
-        <button id="btn-shop" type="button" class="big">商　店</button>
-        <button id="btn-redeem" type="button" class="big">兑换码</button>
-        <button id="btn-signin" type="button" class="big">签　到</button>
-        <button id="btn-daily" type="button" class="big">每日挑战</button>
-        <button id="btn-events" type="button" class="big">节日活动</button>
-        <button id="btn-leaderboard" type="button" class="big">排行榜</button>
-        <button id="btn-settings" type="button" class="big">设　置</button>
-      </div>
+      <!-- 主菜单入口：图标化布局 -->
+      <button id="btn-play" type="button" class="play-cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5 15 9l6 2.5-6 2.5-3 7.5-3-7.5L3 11.5 9 9Z"/>
+          <circle cx="12" cy="11" r="2.2"/>
+        </svg>
+        <span>闯　关</span>
+        <small>START MISSION</small>
+      </button>
+
+      <nav class="menu-grid">
+        <button id="btn-shipyard" type="button" class="menu-icon" data-accent="cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19c0-6 3-11 7-14 4 3 7 8 7 14"/>
+            <path d="M5 19h14M9 19v-3m6 3v-3M12 8.5v3"/>
+          </svg>
+          <span>舰船坞</span>
+        </button>
+        <button id="btn-collection" type="button" class="menu-icon" data-accent="violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/>
+            <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M9 7.5h7M9 10.5h5"/>
+          </svg>
+          <span>图　鉴</span>
+        </button>
+        <button id="btn-shop" type="button" class="menu-icon" data-accent="amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8h12l-1.2 12.5a1.5 1.5 0 0 1-1.5 1.5H8.7a1.5 1.5 0 0 1-1.5-1.5L6 8Z"/>
+            <path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>
+          </svg>
+          <span>商　店</span>
+        </button>
+        <button id="btn-redeem" type="button" class="menu-icon" data-accent="green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <path d="M3 11h18M7 7V5.5A1.5 1.5 0 0 1 8.5 4h7A1.5 1.5 0 0 1 17 5.5V7"/>
+            <path d="M10.5 14.5h3"/>
+          </svg>
+          <span>兑换码</span>
+        </button>
+        <button id="btn-signin" type="button" class="menu-icon" data-accent="pink">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="5" width="16" height="16" rx="2"/>
+            <path d="M4 9.5h16M8 3v4m8-4v4"/>
+            <path d="m9.5 15 2 2 3.5-3.8"/>
+          </svg>
+          <span>签　到</span>
+        </button>
+        <button id="btn-daily" type="button" class="menu-icon" data-accent="cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5"/>
+            <circle cx="12" cy="12" r="4.5"/>
+            <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>每日挑战</span>
+        </button>
+        <button id="btn-events" type="button" class="menu-icon" data-accent="violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 21V4m0 1h11.5l-2.5 3.5L17.5 12H6"/>
+          </svg>
+          <span>节日活动</span>
+        </button>
+        <button id="btn-leaderboard" type="button" class="menu-icon" data-accent="amber">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.5 14 9l5.5.4-4.2 3.6 1.3 5.5-4.6-3-4.6 3 1.3-5.5L4.5 9.4 10 9Z"/>
+          </svg>
+          <span>排行榜</span>
+        </button>
+        <button id="btn-settings" type="button" class="menu-icon" data-accent="slate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+          </svg>
+          <span>设　置</span>
+        </button>
+      </nav>
 
       <p class="tip">
         拖拽屏幕移动星舰（主炮垂直向上，需横向对位）· 空格释放技能
