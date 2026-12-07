@@ -23,6 +23,8 @@ export type WebScreen =
   | 'collection'
   | 'shop'
   | 'redeem'
+  | 'signin'
+  | 'daily'
   | 'leaderboard'
   | 'settings'
   | 'battle';
@@ -46,6 +48,8 @@ export class WebRouter {
     this.register('collection', 'collection');
     this.register('shop', 'shop');
     this.register('redeem', 'redeem');
+    this.register('signin', 'signin');
+    this.register('daily', 'daily');
     this.register('leaderboard', 'leaderboard');
     this.register('settings', 'settings');
     this.register('battle', 'game-stage');

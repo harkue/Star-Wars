@@ -1175,7 +1175,8 @@ src/
 | 云存档同步 | `src/core/save/cloud-sync.ts` + `server/` | ✅ 完成（结算入账后上传，updatedAt 时间戳仲裁，失败静默降级；PRD §14 离线可玩） |
 | 皮肤渲染 | `src/ui/player-image.ts` + `web/main.ts` + `assets/scripts/`（BattleView/ShipyardView/SpriteLoader） | ✅ 完成（web 与 Cocos 共用路径解析：皮肤优先、跨舰回退、缺资源回退默认涂装；Cocos 开战换肤带竞态保护） |
 | 好友榜适配 | `src/platform/wechat/index.ts` | ✅ 适配层完成（`postFriendBoardMessage` 转发开放数据域消息；子域工程与真机验证需外部环境） |
-| 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 9 预制体 + 属性绑定） |
+| 签到/每日挑战界面 | Cocos `assets/scripts/ui/SignInView.ts`（双模式复用）+ web 界面 | ✅ 完成（主菜单入口 / 红点提示 / 领取奖励入账 / 每日任务进度推进；状态存 `SaveData` schema v2，随云存档同步） |
+| 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定） |
 | 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |
 | Headless 演示器 | `tools/demo.ts` + `tools/ascii-render.ts` | ✅ 完成（终端 ASCII 画面，端到端流程演示） |
 | 资源路径校验 | `tools/validate-paths.ts` | ✅ 完成（ASSET_PATHS 与真实文件一一核对） |
@@ -1186,9 +1187,9 @@ src/
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 
 **尚未完成（均需外部环境或属 V1.0 收尾任务）**：
-1. **Cocos 编辑器内的实际操作** —— 扩展可一键搭出节点结构与组件绑定（`extensions/star-wars-builder/`），但 UI 布局、贴图绑定、按钮事件连线仍需在编辑器内完成；商店/兑换码/设置/排行榜的 Cocos 界面组件待创建（web 端已实现，见 V1.0 任务 #64）
+1. **Cocos 编辑器内的实际操作** —— 扩展可一键搭出节点结构与组件绑定（`extensions/star-wars-builder/`），但 UI 布局、贴图绑定、按钮事件连线仍需在编辑器内完成
 2. **微信真实登录与支付** —— 后端已就绪且支持模拟模式，真实模式需配置 `WX_APPID` / `WX_SECRET` 与商户号；好友榜开放数据域子工程需在微信开发者工具中创建（任务 #68 真机验收）
-3. **节日活动界面** —— 活动逻辑层已实现（配置驱动），界面与排期待接入（任务 #66）
+3. **节日活动界面** —— 活动逻辑层已实现（配置驱动），界面与排期待接入（任务 #66）；签到/每日挑战界面已接入（Cocos `SignInView` 双模式 + web 页面，状态随 `SaveData` schema v2 持久化与云同步）
 
 ### 16.7 资源流水线与包体预算
 

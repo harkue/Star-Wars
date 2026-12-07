@@ -6,9 +6,13 @@
  * - 存档带 schema_version，升级时走迁移函数，保证老存档不丢
  * - 与平台解耦：存储由 platform/storage 适配层提供（localStorage / 文件 / 小游戏）
  */
+import { createSignInState } from '../stage/signin.ts';
+import { createDailyChallengeState } from '../stage/daily-challenge.ts';
+import type { SignInState } from '../stage/signin.ts';
+import type { DailyChallengeState } from '../stage/daily-challenge.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 1;
+export const SAVE_SCHEMA_VERSION = 2;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -65,6 +69,10 @@ export interface SaveData {
   settings: SaveSettings;
   /** 兑换历史（码、奖励、时间戳） */
   redeemHistory: { code: string; rewards: string; timestamp: number }[];
+  /** 每日签到状态（PRD §18.1，v2 新增） */
+  signin: SignInState;
+  /** 每日挑战状态（PRD §18.2，v2 新增） */
+  daily: DailyChallengeState;
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -119,6 +127,8 @@ export function createDefaultSave(): SaveData {
       aimAssist: 0,
     },
     redeemHistory: [],
+    signin: createSignInState(),
+    daily: createDailyChallengeState(),
     updatedAt: Date.now(),
   };
 }
@@ -141,6 +151,13 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       ...createDefaultSave().settings,
       ...(data.settings ?? {}),
     },
+  }),
+  // v1 → v2 新增签到与每日挑战状态（PRD §18）
+  1: (data) => ({
+    ...data,
+    schema_version: 2,
+    signin: data.signin ?? createSignInState(),
+    daily: data.daily ?? createDailyChallengeState(),
   }),
 };
 

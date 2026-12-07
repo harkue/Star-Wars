@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pullSave, pushSave } from '../src/core/save/cloud-sync.ts';
-import { createDefaultSave } from '../src/core/save/index.ts';
+import { createDefaultSave, SAVE_SCHEMA_VERSION } from '../src/core/save/index.ts';
 
 /** mock fetch 的辅助：按状态码与响应体返回 */
 function mockFetch(
@@ -32,7 +32,7 @@ describe('云存档同步（#62，PRD §14）', () => {
     expect(r.ok).toBe(true);
     expect(capturedUrl).toBe('/api/save');
     expect((captured?.headers as Record<string, string>).Authorization).toBe('Bearer tok_1');
-    expect(JSON.parse(String(captured?.body)).schema_version).toBe(1);
+    expect(JSON.parse(String(captured?.body)).schema_version).toBe(SAVE_SCHEMA_VERSION);
   });
 
   it('pushSave 服务端 409（云端较新）时返回 serverUpdatedAt', async () => {

@@ -117,6 +117,8 @@
         <button id="btn-collection" type="button" class="big">图　鉴</button>
         <button id="btn-shop" type="button" class="big">商　店</button>
         <button id="btn-redeem" type="button" class="big">兑换码</button>
+        <button id="btn-signin" type="button" class="big">签　到</button>
+        <button id="btn-daily" type="button" class="big">每日挑战</button>
         <button id="btn-leaderboard" type="button" class="big">排行榜</button>
         <button id="btn-settings" type="button" class="big">设　置</button>
       </div>
@@ -256,6 +258,36 @@
       <p id="redeem-message" class="tip small"></p>
       <h3 class="section-title">兑换记录</h3>
       <div id="redeem-history" class="coll-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 每日签到 ══════════ -->
+  <div id="signin" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-signin-back" type="button" class="icon-btn">‹</button>
+        <h2>每日签到</h2>
+        <span id="signin-summary" class="muted"></span>
+      </div>
+      <div id="signin-grid" class="signin-grid"></div>
+      <div class="menu-buttons">
+        <button id="btn-claim-signin" type="button" class="primary big">领取今日奖励</button>
+        <button id="btn-makeup" type="button" class="big">补签</button>
+      </div>
+      <p id="signin-message" class="tip small"></p>
+    </div>
+  </div>
+
+  <!-- ══════════ 每日挑战 ══════════ -->
+  <div id="daily" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-daily-back" type="button" class="icon-btn">‹</button>
+        <h2>每日挑战</h2>
+        <span id="daily-summary" class="muted"></span>
+      </div>
+      <div id="daily-tasks" class="daily-task-list"></div>
+      <p id="daily-message" class="tip small"></p>
     </div>
   </div>
 

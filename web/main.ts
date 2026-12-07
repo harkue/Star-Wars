@@ -1200,6 +1200,134 @@ function submitRedeem(): void {
   renderRedeemHistory();
 }
 
+/** 渲染每日签到 */
+function renderSignin(): void {
+  const status = session.signinStatus();
+  const summary = document.getElementById('signin-summary');
+  if (summary) {
+    summary.textContent = status.streakBroken
+      ? `连续中断（上月 ${status.streakDays} 天）· 今日第 ${status.todayDay} 天`
+      : `连续 ${status.streakDays} 天 · 今日第 ${status.todayDay} 天`;
+  }
+
+  const grid = document.getElementById('signin-grid');
+  if (grid) {
+    grid.textContent = '';
+    status.rewards.forEach((reward, i) => {
+      const day = i + 1;
+      const cell = document.createElement('div');
+      cell.className = 'signin-cell';
+      const claimed = status.claimedDays.includes(day);
+      const isToday = day === status.todayDay;
+      if (claimed) cell.classList.add('claimed');
+      if (isToday && !claimed) cell.classList.add('today');
+      const dayEl = document.createElement('span');
+      dayEl.className = 'signin-day';
+      dayEl.textContent = `D${day}`;
+      const rewardEl = document.createElement('span');
+      rewardEl.className = 'signin-reward';
+      const parts: string[] = [];
+      if (reward.starCoin) parts.push(`币${reward.starCoin}`);
+      if (reward.alloy) parts.push(`金${reward.alloy}`);
+      if (reward.crystal) parts.push(`晶${reward.crystal}`);
+      if (reward.skinShard) parts.push(`碎${reward.skinShard}`);
+      if (reward.sweepTicket) parts.push(`券${reward.sweepTicket}`);
+      rewardEl.textContent = parts.join(' ') || '—';
+      cell.append(dayEl, rewardEl);
+      grid.appendChild(cell);
+    });
+  }
+
+  const claimBtn = document.getElementById('btn-claim-signin') as HTMLButtonElement | null;
+  if (claimBtn) {
+    claimBtn.disabled = status.claimedToday;
+    claimBtn.textContent = status.claimedToday
+      ? '今日已签到'
+      : status.streakBroken
+        ? '用补签卡签到'
+        : '领取今日奖励';
+  }
+  const makeupBtn = document.getElementById('btn-makeup') as HTMLButtonElement | null;
+  if (makeupBtn) {
+    makeupBtn.classList.toggle('hidden', !status.canMakeup || status.claimedToday);
+    makeupBtn.textContent = `补签（剩 ${status.makeupTickets} 张）`;
+  }
+}
+
+/** 领取签到（含补签，自动消耗补签卡） */
+function claimSigninReward(): void {
+  const status = session.signinStatus();
+  if (status.claimedToday) return;
+  const r = session.claimDailySignIn();
+  const message = document.getElementById('signin-message');
+  if (message) {
+    message.textContent = r.success
+      ? `签到成功！${r.usedMakeup ? '（消耗 1 张补签卡）' : ''}`
+      : (r.error ?? '签到失败');
+  }
+  if (r.success) {
+    renderMainMenu();
+    renderSignin();
+  }
+}
+
+/** 渲染每日挑战 */
+function renderDailyChallenge(): void {
+  const state = session.dailyChallengeState();
+  const summary = document.getElementById('daily-summary');
+  if (summary) {
+    summary.textContent = `难度 ${state.tier} 档 · 连续全达成 ${state.perfectStreak} 天`;
+  }
+
+  const container = document.getElementById('daily-tasks');
+  const message = document.getElementById('daily-message');
+  if (!container) return;
+  container.textContent = '';
+  if (message) message.textContent = '';
+
+  for (const task of state.tasks) {
+    const item = document.createElement('div');
+    item.className = 'daily-task';
+    if (task.completed) item.classList.add('completed');
+
+    const info = document.createElement('div');
+    info.className = 'daily-task-info';
+    const title = document.createElement('div');
+    title.className = 'daily-task-title';
+    title.textContent = task.title;
+    const progress = document.createElement('div');
+    progress.className = 'daily-task-progress';
+    const pct = Math.min(100, Math.round((task.progress / task.threshold) * 100));
+    progress.textContent = `${Math.min(task.progress, task.threshold)}/${task.threshold}（${pct}%）`;
+    info.append(title, progress);
+    item.appendChild(info);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (task.claimed) {
+      button.textContent = '已领取';
+      button.disabled = true;
+    } else if (task.completed) {
+      button.textContent = '领取奖励';
+      button.addEventListener('click', () => {
+        const r = session.claimDailyTask(task.id);
+        if (message) {
+          message.textContent = r.success ? '奖励已领取' : (r.error ?? '领取失败');
+        }
+        if (r.success) {
+          renderMainMenu();
+          renderDailyChallenge();
+        }
+      });
+    } else {
+      button.textContent = '未完成';
+      button.disabled = true;
+    }
+    item.appendChild(button);
+    container.appendChild(item);
+  }
+}
+
 /** 渲染排行榜 */
 async function renderLeaderboard(): Promise<void> {
   const container = document.getElementById('leaderboard-list');
@@ -1370,6 +1498,20 @@ function openSettings(): void {
   renderSettings();
 }
 
+/** 打开每日签到 */
+function openSignIn(): void {
+  session.openSignIn();
+  router.show('signin');
+  renderSignin();
+}
+
+/** 打开每日挑战 */
+function openDailyChallenge(): void {
+  session.openDailyChallenge();
+  router.show('daily');
+  renderDailyChallenge();
+}
+
 /** 开始战斗 */
 function startBattle(): void {
   if (!currentStageId) {
@@ -1490,6 +1632,10 @@ async function boot(): Promise<void> {
   document.getElementById('btn-collection')!.addEventListener('click', openCollection);
   document.getElementById('btn-shop')!.addEventListener('click', openShop);
   document.getElementById('btn-redeem')!.addEventListener('click', openRedeem);
+  document.getElementById('btn-signin')!.addEventListener('click', openSignIn);
+  document.getElementById('btn-daily')!.addEventListener('click', openDailyChallenge);
+  document.getElementById('btn-claim-signin')!.addEventListener('click', claimSigninReward);
+  document.getElementById('btn-makeup')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
   document.getElementById('btn-settings')!.addEventListener('click', openSettings);
   document.getElementById('btn-map-back')!.addEventListener('click', openMainMenu);
@@ -1498,6 +1644,8 @@ async function boot(): Promise<void> {
   document.getElementById('btn-coll-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-shop-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-redeem-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-signin-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-daily-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-leaderboard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-settings-back')!.addEventListener('click', openMainMenu);
   document.getElementById('shop-filter')!.addEventListener('change', () => renderShop());

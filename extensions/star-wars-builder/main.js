@@ -51,6 +51,7 @@ const LAYERS = [
   { name: 'ShipyardLayer', script: 'ShipyardView' },
   { name: 'StageBriefingLayer', script: 'StageBriefingView' },
   { name: 'SignInLayer', script: 'SignInView' },
+  { name: 'DailyLayer', script: 'SignInView' },
   { name: 'CollectionLayer', script: 'CollectionView' },
   { name: 'LeaderboardLayer', script: 'LeaderboardView' },
   { name: 'ShopLayer', script: 'ShopView' },
@@ -128,6 +129,13 @@ async function createScene() {
     }
   }
 
+  // DailyLayer 复用 SignInView 组件，切到每日挑战模式
+  const dailyLayerUuid = await scene('find-child', [rootUuid, 'DailyLayer']);
+  const signInScriptUuid = await scriptUuid(SCRIPT.SignInView);
+  if (dailyLayerUuid && signInScriptUuid) {
+    await scene('set-property', [dailyLayerUuid, signInScriptUuid, 'mode', 'daily']);
+  }
+
   // 战斗层子节点 + HUD
   const battleUuid = await scene('find-child', [rootUuid, 'BattleLayer']);
   if (battleUuid) {
@@ -183,6 +191,10 @@ function propOf(layerName) {
       return 'redeemView';
     case 'SettingsLayer':
       return 'settingsView';
+    case 'SignInLayer':
+      return 'signInView';
+    case 'DailyLayer':
+      return 'dailyRoot';
     default:
       return 'battleRoot';
   }
@@ -200,6 +212,11 @@ async function bindProperties(rootUuid) {
       if (uuid) {
         await scene('set-property', [rootUuid, gameAppUuid, propOf(name), uuid]);
       }
+    }
+    // SignInLayer 同时绑定 signinRoot（GameApp 显隐切换用）
+    const signinLayerUuid = await find('SignInLayer');
+    if (signinLayerUuid) {
+      await scene('set-property', [rootUuid, gameAppUuid, 'signinRoot', signinLayerUuid]);
     }
   }
 

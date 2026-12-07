@@ -21,6 +21,8 @@ export type ScreenId =
   | 'leaderboard' // 排行榜
   | 'shop' // 皮肤商店
   | 'redeem' // 兑换码
+  | 'signin' // 每日签到
+  | 'daily' // 每日挑战
   | 'settings'; // 设置
 
 /** 界面上下文 */

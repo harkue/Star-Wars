@@ -26,11 +26,16 @@ import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
 import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
 import {
+  applyBattleToChallenges,
   applyBattleToWeekly,
+  claimTask,
   claimWeeklyChallenge,
+  ensureDailyTasks,
   ensureWeeklyChallenge,
 } from '../core/stage/daily-challenge.ts';
-import type { WeeklyChallengeState } from '../core/stage/daily-challenge.ts';
+import type { DailyChallengeState, WeeklyChallengeState } from '../core/stage/daily-challenge.ts';
+import { claimSignIn, querySignIn } from '../core/stage/signin.ts';
+import type { SignInClaimResult, SignInStatus } from '../core/stage/signin.ts';
 import type { Loadout } from '../core/ship/loadout.ts';
 import {
   ScreenManager,
@@ -316,6 +321,64 @@ export class GameSession {
   /** 进入设置 */
   openSettings(): void {
     this.screens.navigate('settings');
+  }
+
+  /** 进入每日签到 */
+  openSignIn(): void {
+    track(EVENTS.SIGNIN_SHOW, {});
+    this.screens.navigate('signin');
+  }
+
+  /** 进入每日挑战 */
+  openDailyChallenge(): void {
+    // 进入前确保今日任务已生成（跨日重置）
+    ensureDailyTasks(this.save.snapshot.daily, new Date(), 'default');
+    track(EVENTS.DAILY_CHALLENGE_SHOW, { tier: this.save.snapshot.daily.tier });
+    this.screens.navigate('daily');
+  }
+
+  // ── 签到 / 每日挑战操作 ──────────────────────────────
+
+  /** 签到状态（界面渲染用） */
+  signinStatus(): SignInStatus {
+    return querySignIn(this.save.snapshot.signin, new Date());
+  }
+
+  /** 领取今日签到奖励并立即写盘 */
+  claimDailySignIn(): SignInClaimResult {
+    const result = claimSignIn(this.save.snapshot.signin, new Date());
+    if (result.success && result.reward) {
+      const r = result.reward;
+      const c = this.save.snapshot.currencies;
+      c.starCoin += r.starCoin;
+      c.alloy += r.alloy;
+      c.crystal += r.crystal;
+      c.skinShard += r.skinShard;
+      c.sweepTicket += r.sweepTicket;
+      this.save.flush();
+      track(EVENTS.SIGNIN_CLAIM, { day: this.save.snapshot.signin.cycleDay });
+    }
+    return result;
+  }
+
+  /** 每日挑战状态（界面渲染用，跨日自动刷新任务） */
+  dailyChallengeState(): DailyChallengeState {
+    return ensureDailyTasks(this.save.snapshot.daily, new Date(), 'default');
+  }
+
+  /** 领取每日挑战任务奖励并立即写盘 */
+  claimDailyTask(taskId: string): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const result = claimTask(this.save.snapshot.daily, taskId);
+    if (result.success && result.rewards) {
+      const c = this.save.snapshot.currencies;
+      c.starCoin += result.rewards.starCoin ?? 0;
+      c.alloy += result.rewards.alloy ?? 0;
+      c.crystal += result.rewards.crystal ?? 0;
+      c.skinShard += result.rewards.skinShard ?? 0;
+      this.save.flush();
+      track(EVENTS.DAILY_TASK_CLAIM, { taskId });
+    }
+    return result;
   }
 
   // ── 商店 / 兑换码 / 设置操作 ──────────────────────────
@@ -626,6 +689,24 @@ export class GameSession {
       graze: result.outcome.graze,
       maxCombo: result.outcome.maxCombo,
     });
+
+    // 每日挑战任务进度推进（PRD §18.2）
+    const beforeTasks = this.save.snapshot.daily.tasks.map((t) => t.completed);
+    applyBattleToChallenges(this.save.snapshot.daily, {
+      stageId: result.stageId,
+      shipId: this.shipId,
+      victory: result.outcome.victory,
+      damageTaken: result.outcome.damageTaken,
+      kills: result.outcome.kills,
+      graze: result.outcome.graze,
+      maxCombo: result.outcome.maxCombo,
+    });
+    this.save.snapshot.daily.tasks.forEach((t, i) => {
+      if (t.completed && !beforeTasks[i]) {
+        track(EVENTS.DAILY_TASK_COMPLETE, { taskId: t.id });
+      }
+    });
+    this.save.flush();
 
     // 埋点：关卡结束（PRD §16.3）
     trackBattleEnd(result.stageId, this.shipId, {

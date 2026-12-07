@@ -30,6 +30,7 @@ import { ShopView } from '../ui/ShopView.ts';
 import { RedeemView } from '../ui/RedeemView.ts';
 import { SettingsView } from '../ui/SettingsView.ts';
 import { LeaderboardView } from '../ui/LeaderboardView.ts';
+import { SignInView } from '../ui/SignInView.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
@@ -56,6 +57,7 @@ export class GameApp extends Component {
   @property(RedeemView) redeemView: RedeemView | null = null;
   @property(SettingsView) settingsView: SettingsView | null = null;
   @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
+  @property(SignInView) signInView: SignInView | null = null;
   /** 各界面层节点（用于显隐切换） */
   @property(Node) mainMenuRoot: Node | null = null;
   @property(Node) stageMapRoot: Node | null = null;
@@ -66,6 +68,8 @@ export class GameApp extends Component {
   @property(Node) redeemRoot: Node | null = null;
   @property(Node) settingsRoot: Node | null = null;
   @property(Node) leaderboardRoot: Node | null = null;
+  @property(Node) signinRoot: Node | null = null;
+  @property(Node) dailyRoot: Node | null = null;
 
   // ── 运行时状态 ──
   private session!: GameSession;
@@ -186,6 +190,8 @@ export class GameApp extends Component {
     this.redeemRoot?.setActive(screen === 'redeem');
     this.settingsRoot?.setActive(screen === 'settings');
     this.leaderboardRoot?.setActive(screen === 'leaderboard');
+    this.signinRoot?.setActive(screen === 'signin');
+    this.dailyRoot?.setActive(screen === 'daily');
 
     switch (screen) {
       case 'main_menu':
@@ -267,8 +273,43 @@ export class GameApp extends Component {
         break;
       }
 
+      case 'signin': {
+        this.signInView?.renderSignIn(this.session.signinStatus());
+        this.audio.playBgm('menu');
+        break;
+      }
+
+      case 'daily': {
+        this.signInView?.renderDaily(this.session.dailyChallengeState());
+        this.audio.playBgm('menu');
+        break;
+      }
+
       default:
         break;
+    }
+  }
+
+  /** 领取今日签到奖励（编辑器连线调用） */
+  claimSignIn(): void {
+    const result = this.session.claimDailySignIn();
+    if (this.signInView) {
+      this.signInView.renderSignIn(this.session.signinStatus());
+      if (result.success) {
+        this.mainMenuView?.render(this.session.mainMenu());
+      }
+    }
+  }
+
+  /** 领取每日挑战任务奖励（编辑器连线调用，index 对应任务序号） */
+  claimDailyTask(index: number): void {
+    const state = this.session.dailyChallengeState();
+    const task = state.tasks[index];
+    if (!task) return;
+    const result = this.session.claimDailyTask(task.id);
+    if (result.success) {
+      this.signInView?.renderDaily(this.session.dailyChallengeState());
+      this.mainMenuView?.render(this.session.mainMenu());
     }
   }
 
