@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-06T07:15:26.347Z
+ * 生成时间：2026-12-07T08:55:15.649Z
  */
 
 /** 来自 config/ships.json */
@@ -2991,6 +2991,124 @@ export const eventsData = {
           "price": 15000,
           "currency": "starCoin",
           "image": "player_anvil_victory_01"
+        }
+      ]
+    },
+    {
+      "id": "midsummer_2027",
+      "name": "盛夏星港",
+      "description": "夏季限时活动，冰蓝主题与流星雨弹幕",
+      "startDate": "2027-06-01",
+      "endDate": "2027-07-12",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "saturn",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "summer",
+        "playerSkin": "summer"
+      },
+      "stages": [
+        {
+          "id": "event_summer_1",
+          "name": "流星雨 · 上",
+          "baseStage": "near-4",
+          "limitMaterial": "summer_token",
+          "limitMaterialAmount": 12
+        },
+        {
+          "id": "event_summer_2",
+          "name": "流星雨 · 下",
+          "baseStage": "near-8",
+          "limitMaterial": "summer_token",
+          "limitMaterialAmount": 22
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_summer_swift",
+          "shipId": "swift",
+          "name": "蜂鸟 · 盛夏限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_swift_battle_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "swift",
+        "skinId": "skin_event_summer_swift",
+        "materials": {
+          "summer_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_summer_swift",
+          "shipId": "swift",
+          "name": "蜂鸟 · 盛夏限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_swift_battle_01"
+        }
+      ]
+    },
+    {
+      "id": "autumn_2027",
+      "name": "秋分星港",
+      "description": "秋季限时活动，金色星带与彗星尾迹",
+      "startDate": "2027-09-01",
+      "endDate": "2027-10-12",
+      "previewDays": 7,
+      "theme": {
+        "backgroundLocation": "mars",
+        "bgmId": "bgm_solar_battle",
+        "enemySkin": "autumn",
+        "playerSkin": "autumn"
+      },
+      "stages": [
+        {
+          "id": "event_autumn_1",
+          "name": "彗星尾迹 · 上",
+          "baseStage": "near-5",
+          "limitMaterial": "autumn_token",
+          "limitMaterialAmount": 12
+        },
+        {
+          "id": "event_autumn_2",
+          "name": "彗星尾迹 · 下",
+          "baseStage": "near-9",
+          "limitMaterial": "autumn_token",
+          "limitMaterialAmount": 22
+        }
+      ],
+      "skins": [
+        {
+          "id": "skin_event_autumn_thor",
+          "shipId": "thor",
+          "name": "雷霆 · 秋分限定",
+          "rarity": "epic",
+          "price": 12000,
+          "currency": "starCoin",
+          "image": "player_thor_battle_01"
+        }
+      ],
+      "loginGift": {
+        "shipId": "thor",
+        "skinId": "skin_event_autumn_thor",
+        "materials": {
+          "autumn_token": 5
+        }
+      },
+      "pastShopItems": [
+        {
+          "id": "skin_event_autumn_thor",
+          "shipId": "thor",
+          "name": "雷霆 · 秋分限定（往期）",
+          "rarity": "epic",
+          "price": 15000,
+          "currency": "starCoin",
+          "image": "player_thor_battle_01"
         }
       ]
     }
