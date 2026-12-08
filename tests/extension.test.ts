@@ -107,6 +107,11 @@ describe('扩展引用的脚本与资源真实存在', () => {
   it('预制体通过编辑器 cce API 写出真实资源', () => {
     expect(scene).toContain('cce.Prefab.createPrefabAssetFromNode');
   });
+
+  it('资源刷新使用 asset-db 的合法消息', () => {
+    expect(main).not.toContain("Editor.Message.send('assets'");
+    expect(main).toContain("Editor.Message.send('asset-db', 'refresh')");
+  });
 });
 
 describe('Cocos 脚本单组件约束', () => {

@@ -105,9 +105,14 @@ async function scene(method, args = []) {
   });
 }
 
-/** 刷新资源数据库 */
-function refreshAssets() {
-  Editor.Message.send('assets', 'refresh-asset', 'db://assets');
+/** 刷新资源数据库（asset-db 的 refresh 是 3.8 公开消息） */
+async function refreshAssets() {
+  try {
+    await Editor.Message.send('asset-db', 'refresh');
+  } catch (err) {
+    // 刷新失败不应让场景/预制体搭建整体失败
+    console.warn('[star-wars-builder] 资源刷新失败:', err);
+  }
 }
 
 /** 创建主场景 */
@@ -156,7 +161,7 @@ async function createScene() {
   await bindProperties(rootUuid);
 
   await Editor.Message.request('scene', 'save-scene', { url: SCENE_PATH });
-  refreshAssets();
+  await refreshAssets();
 
   const nodes = await scene('list-nodes', []);
   return { root: rootUuid, nodeCount: Array.isArray(nodes) ? nodes.length : 0 };
@@ -249,7 +254,7 @@ async function createPrefabs() {
     await scene('save-prefab', [uuid, `${PREFAB_DIR}/${def.name}`]);
     created.push({ name: def.name, uuid });
   }
-  refreshAssets();
+  await refreshAssets();
   return created;
 }
 
