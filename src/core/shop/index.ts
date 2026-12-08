@@ -72,6 +72,50 @@ export function getShopConfig(): ShopConfig {
 /** 货币类型 */
 export type Currency = 'starCoin' | 'alloy' | 'crystal' | 'skinShard' | 'sweepTicket';
 
+/** 货币中文名（奖励描述与兑换记录展示用） */
+export const CURRENCY_NAMES: Record<Currency, string> = {
+  starCoin: '星币',
+  alloy: '合金',
+  crystal: '晶体',
+  skinShard: '皮肤碎片',
+  sweepTicket: '扫荡券',
+};
+
+/**
+ * 格式化奖励描述：{starCoin: 30000, alloy: 500} → 「星币 ×30,000 · 合金 ×500」
+ * 用于兑换码记录与兑换码列表的可读展示。
+ */
+export function formatRewardSummary(
+  rewards: Partial<Record<Currency, number>>,
+): string {
+  return Object.entries(rewards)
+    .filter(([, v]) => !!v)
+    .map(
+      ([k, v]) =>
+        `${CURRENCY_NAMES[k as Currency] ?? k} ×${Number(v).toLocaleString()}`,
+    )
+    .join(' · ');
+}
+
+/**
+ * 解析旧版英文奖励串（如 `starCoin×30000 alloy×500`）为中文名格式。
+ * 兼容存量存档中的兑换记录；新串（含中文）原样返回。
+ */
+export function normalizeRewardSummary(rewards: string): string {
+  if (!/[a-zA-Z]/.test(rewards)) return rewards;
+  return rewards
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => {
+      const m = part.match(/^([a-zA-Z]+)×(.+)$/);
+      if (!m?.[1] || !m[2]) return part;
+      const name = CURRENCY_NAMES[m[1] as Currency] ?? m[1];
+      const n = Number(m[2].replace(/,/g, ''));
+      return `${name} ×${Number.isNaN(n) ? m[2] : n.toLocaleString()}`;
+    })
+    .join(' · ');
+}
+
 /** 购买结果 */
 export interface PurchaseResult {
   success: boolean;
@@ -368,9 +412,7 @@ export function redeemCode(
   }
   save.redeemHistory.unshift({
     code: normalized,
-    rewards: Object.entries(spec.rewards)
-      .map(([k, v]) => `${k}×${v}`)
-      .join(' '),
+    rewards: formatRewardSummary(spec.rewards),
     timestamp: now.getTime(),
   });
 

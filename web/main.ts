@@ -17,7 +17,7 @@ import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
-import { getShopConfig } from '../src/core/shop/index.ts';
+import { getShopConfig, normalizeRewardSummary } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
 import { pushSave } from '../src/core/save/cloud-sync.ts';
 import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
@@ -1253,7 +1253,7 @@ function renderRedeemHistory(): void {
     code.textContent = h.code;
     const rewards = document.createElement('span');
     rewards.className = 'rank-score';
-    rewards.textContent = h.rewards;
+    rewards.textContent = normalizeRewardSummary(h.rewards);
     const time = document.createElement('span');
     time.className = 'muted';
     time.textContent = new Date(h.timestamp).toLocaleDateString();
