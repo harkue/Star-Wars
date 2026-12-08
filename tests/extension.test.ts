@@ -113,9 +113,10 @@ describe('扩展引用的脚本与资源真实存在', () => {
     expect(main).toContain("Editor.Message.send('asset-db', 'refresh')");
   });
 
-  it('主场景通过默认模板创建而非不存在的 new-scene 消息', () => {
+  it('主场景通过默认模板写入而非不存在的 new-scene 消息', () => {
     expect(main).not.toContain("'new-scene'");
-    expect(main).toContain("'create-asset'");
+    expect(main).not.toContain("'create-asset'");
+    expect(main).toContain('writeFileSync');
     expect(main).toContain("'open-scene'");
     expect(
       existsSync(join(EXT_DIR, 'static', 'Main.scene.template')),

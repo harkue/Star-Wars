@@ -10,8 +10,8 @@
  */
 'use strict';
 
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
+const { readFileSync, writeFileSync, mkdirSync } = require('node:fs');
+const { join, dirname } = require('node:path');
 
 /** 主场景路径 */
 const SCENE_TEMPLATE_PATH = join(__dirname, 'static', 'Main.scene.template');
@@ -119,6 +119,25 @@ async function refreshAssets() {
   }
 }
 
+/** 写入 Main.scene 并等待 asset-db 识别，返回场景资源 uuid */
+async function ensureSceneAsset() {
+  const sceneFile = join(__dirname, '..', '..', 'assets', 'scenes', 'Main.scene');
+  mkdirSync(dirname(sceneFile), { recursive: true });
+  writeFileSync(sceneFile, readFileSync(SCENE_TEMPLATE_PATH, 'utf8'));
+  await refreshAssets();
+
+  for (let i = 0; i < 50; i++) {
+    try {
+      const info = await Editor.Message.request('asset-db', 'query-asset-info', SCENE_PATH);
+      if (info?.uuid) return info.uuid;
+    } catch {
+      // 资源库还在导入，继续等待
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error('Main.scene 未被资源数据库识别');
+}
+
 /** 等待场景进程就绪（open-scene 后需要） */
 async function waitSceneReady() {
   for (let i = 0; i < 30; i++) {
@@ -133,17 +152,10 @@ async function waitSceneReady() {
 
 /** 创建主场景 */
 async function createScene() {
-  // Creator 3.8 没有 scene:new-scene 消息：用默认空场景模板创建/覆盖 Main.scene 后打开
-  const template = readFileSync(SCENE_TEMPLATE_PATH, 'utf8');
-  const info = await Editor.Message.request(
-    'asset-db',
-    'create-asset',
-    SCENE_PATH,
-    template,
-    { overwrite: true, rename: false },
-  );
-  if (!info?.uuid) throw new Error('Main.scene 创建失败');
-  await Editor.Message.request('scene', 'open-scene', info.uuid);
+  // Creator 3.8 没有 scene:new-scene 消息，create-asset 也不接受 .scene 内容：
+  // 直接写入默认场景模板，等资源库索引后打开。
+  const sceneUuid = await ensureSceneAsset();
+  await Editor.Message.request('scene', 'open-scene', sceneUuid);
   await waitSceneReady();
 
   const rootUuid = await scene('create-root', ['Canvas', 1080, 1920]);
