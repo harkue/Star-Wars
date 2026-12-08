@@ -10,8 +10,6 @@
  */
 'use strict';
 
-const { messages } = require('./package.json');
-
 /** 主场景路径 */
 const SCENE_PATH = 'db://assets/scenes/Main.scene';
 
@@ -283,8 +281,6 @@ exports.load = function () {
 exports.unload = function () {
   console.log('[star-wars-builder] 扩展已卸载');
 };
-
-exports.messages = messages;
 
 /**
  * 菜单消息处理

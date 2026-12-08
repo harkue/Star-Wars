@@ -30,20 +30,28 @@ describe('编辑器扩展结构', () => {
   it('菜单项指向扩展已实现的方法', () => {
     const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
     const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
-    const items = pkg.contributions.menu[0].items;
+    // 3.x 格式：contributions.menu 为扁平数组，message 即消息名
+    const items = pkg.contributions.menu;
     expect(items.length).toBeGreaterThanOrEqual(3);
     for (const item of items) {
-      const method = item.message.split(':')[1];
-      expect(method, `菜单项 ${item.label} 的 message 格式错误`).toBeTruthy();
-      expect(main, `main.js 未实现方法 ${method}`).toContain(`'${method}'`);
+      expect(item.message, `菜单项 ${item.label} 缺少 message`).toBeTruthy();
+      expect(main, `main.js 未实现方法 ${item.message}`).toContain(
+        `'${item.message}'`,
+      );
     }
   });
 
-  it('消息文案已定义', () => {
+  it('消息已按 3.x 格式声明并指向 methods', () => {
     const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
-    expect(pkg.messages['star-wars-builder']).toBeDefined();
-    for (const key of ['menu', 'scene', 'prefabs', 'all']) {
-      expect(pkg.messages['star-wars-builder'][key]).toBeTruthy();
+    const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+    // 3.x 格式：顶层 messages 为 { 消息名: { methods: [方法名] } }
+    for (const key of ['create-scene', 'create-prefabs', 'create-all']) {
+      const msg = pkg.messages[key];
+      expect(msg, `消息 ${key} 未声明`).toBeDefined();
+      expect(Array.isArray(msg.methods), `消息 ${key} 缺少 methods`).toBe(true);
+      for (const m of msg.methods) {
+        expect(main, `main.js 未导出方法 ${m}`).toContain(`'${m}'`);
+      }
     }
   });
 });

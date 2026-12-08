@@ -4,6 +4,9 @@
   "description": "星际大战 - 2D 俯视角弹幕射击游戏（移动端 App + 微信小游戏）",
   "private": true,
   "type": "module",
+  "creator": {
+    "version": "3.8.8"
+  },
   "engines": {
     "node": ">=20"
   },
@@ -34,5 +37,6 @@
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
-  }
+  },
+  "uuid": "de413e5c-82c1-4b57-9fd4-50b10f508146"
 }

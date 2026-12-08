@@ -9,7 +9,7 @@
  */
 'use strict';
 
-const { Node, UITransform, Sprite, Label, Prefab, Asset, director, Editor } = require('cc');
+const { Node, UITransform, Sprite, Label, Prefab, Asset, director } = require('cc');
 
 /** 当前场景 */
 function currentScene() {
