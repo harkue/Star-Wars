@@ -44,9 +44,11 @@ describe('编辑器扩展结构', () => {
   it('消息已按 3.x 格式声明并指向 methods', () => {
     const pkg = JSON.parse(readFileSync(join(EXT_DIR, 'package.json'), 'utf8'));
     const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
-    // 3.x 格式：顶层 messages 为 { 消息名: { methods: [方法名] } }
+    // 3.x 格式：messages 必须声明在 contributions 内
+    expect(pkg.messages, 'messages 不能放在顶层，必须移入 contributions').toBeUndefined();
+    expect(pkg.editor, '扩展需声明兼容的编辑器版本').toBeTruthy();
     for (const key of ['create-scene', 'create-prefabs', 'create-all']) {
-      const msg = pkg.messages[key];
+      const msg = pkg.contributions.messages[key];
       expect(msg, `消息 ${key} 未声明`).toBeDefined();
       expect(Array.isArray(msg.methods), `消息 ${key} 缺少 methods`).toBe(true);
       for (const m of msg.methods) {

@@ -1206,7 +1206,7 @@ src/
 | 好友榜适配 | `src/platform/wechat/index.ts` | ✅ 适配层完成（`postFriendBoardMessage` 转发开放数据域消息；子域工程与真机验证需外部环境） |
 | 签到/每日挑战界面 | Cocos `assets/scripts/ui/SignInView.ts`（双模式复用）+ web 界面 | ✅ 完成（主菜单入口 / 红点提示 / 领取奖励入账 / 每日任务进度推进；状态存 `SaveData` schema v2，随云存档同步） |
 | 节日活动界面 | Cocos `assets/scripts/ui/EventsView.ts` + web 界面（`config/events.json`） | ✅ 完成（当前活动列表 / 登录赠送领取 / 往期商店条目；活动状态存 `SaveData` schema v3，随云存档同步；V2.0 完整体系：4 主题轮换——星际庆典 / 新春贺岁 / 盛夏星港 / 秋分星港，`config/events.json` 驱动，周期 4–6 周，往期价格上浮 25%） |
-| 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；扩展清单为 Creator 3.x 格式） |
+| 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/main.js` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；脚本表与预制体模板同步更新） |
 | 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |
 | Headless 演示器 | `tools/demo.ts` + `tools/ascii-render.ts` | ✅ 完成（终端 ASCII 画面，端到端流程演示） |

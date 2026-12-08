@@ -4,6 +4,7 @@
   "description": "星际大战 - 一键搭建主场景与预制体",
   "author": "Star Wars Team",
   "main": "./main.js",
+  "editor": ">=3.8.0",
   "package_version": 2,
   "contributions": {
     "scene": {
@@ -25,17 +26,17 @@
         "label": "一键搭建全部",
         "message": "create-all"
       }
-    ]
-  },
-  "messages": {
-    "create-scene": {
-      "methods": ["create-scene"]
-    },
-    "create-prefabs": {
-      "methods": ["create-prefabs"]
-    },
-    "create-all": {
-      "methods": ["create-all"]
+    ],
+    "messages": {
+      "create-scene": {
+        "methods": ["create-scene"]
+      },
+      "create-prefabs": {
+        "methods": ["create-prefabs"]
+      },
+      "create-all": {
+        "methods": ["create-all"]
+      }
     }
   }
 }
