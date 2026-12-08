@@ -51,7 +51,7 @@ npm run test:server          # 23 项接口测试
 1. 打开 Cocos Dashboard → 项目 → 导入 → 选择本仓库根目录（识别为 3.8.8 工程）
 2. 首次打开会自动生成 `library/`、`temp/`、`settings/`（已在 `.gitignore` 中，不入库）
 3. 菜单「扩展 → 扩展管理器 → 项目」找到 `star-wars-builder`，点击**启用**
-   （扩展修改后也在这里点**重新载入**，否则菜单不会更新）
+   （改动 `package.json` 后需**完全退出 Creator 再重开工程**；仅点“重新载入”可能不会刷新消息注册）
 4. 菜单「星际大战 / 一键搭建全部」自动创建主场景（`assets/scenes/Main.scene`）与预制体
 5. 按 [`assets/scripts/README.md`](assets/scripts/README.md) 的属性绑定表拖拽引用
 
