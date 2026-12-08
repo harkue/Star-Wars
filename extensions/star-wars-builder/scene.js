@@ -9,7 +9,7 @@
  */
 'use strict';
 
-const { Node, UITransform, Sprite, Label, Prefab, Asset, director } = require('cc');
+const { Node, UITransform, director } = require('cc');
 
 /** 当前场景 */
 function currentScene() {
@@ -90,20 +90,17 @@ function setProperty(nodeUuid, scriptUuid, propName, value) {
   return true;
 }
 
-/** 保存预制体 */
-function savePrefab(nodeUuid, url) {
+/** 保存预制体（用编辑器 cce API 写出真实 .prefab 资源） */
+async function savePrefab(nodeUuid, url) {
   const node = findNodeByUuid(nodeUuid);
   if (!node) throw new Error(`找不到节点: ${nodeUuid}`);
 
-  const prefab = new Prefab();
-  prefab.data = node;
-
-  // 通过编辑器 API 写入资产
-  const project = require('project');
-  const asset = new Asset('prefab', url);
-  asset._nativeAsset = prefab;
-  // Cocos 3.x 的 Prefab 保存需要走 asset-db，交给扩展主进程处理
-  return { url, uuid: prefab.data?.uuid };
+  const cce = globalThis.cce;
+  if (!cce?.Prefab?.createPrefabAssetFromNode) {
+    throw new Error('当前编辑器不支持 cce.Prefab.createPrefabAssetFromNode');
+  }
+  const assetUuid = await cce.Prefab.createPrefabAssetFromNode(nodeUuid, url);
+  return { url, uuid: assetUuid };
 }
 
 exports.load = function () {
@@ -119,51 +116,47 @@ exports.unload = function () {
  * 每个方法的参数直接来自扩展传入的 args 数组
  */
 exports.methods = {
+  // 注意：execute-scene-script 会把 options.args 展开成多个参数传入，
+  // 因此这里每个方法都按位置接收参数，而不是接收一个数组。
+
   /** 创建根节点 */
-  'create-root'(args) {
-    const [name, width, height] = args;
+  'create-root'(name, width, height) {
     return createNode(name, width, height, null);
   },
 
   /** 在父节点下创建子节点 */
-  'create-child'(args) {
-    const [parentUuid, name, width, height] = args;
+  'create-child'(parentUuid, name, width, height) {
     return createNode(name, width, height, parentUuid);
   },
 
   /** 按名字查找子节点 */
-  'find-child'(args) {
-    const [parentUuid, name] = args;
+  'find-child'(parentUuid, name) {
     const node = findNodeByName(name, parentUuid);
     return node ? node.uuid : null;
   },
 
   /** 添加脚本组件 */
-  'add-component'(args) {
-    const [nodeUuid, scriptUuid] = args;
+  'add-component'(nodeUuid, scriptUuid) {
     return attachComponent(nodeUuid, scriptUuid);
   },
 
   /** 添加内置组件（AudioSource 等） */
-  'add-builtin-component'(args) {
-    const [nodeUuid, componentName] = args;
+  'add-builtin-component'(nodeUuid, componentName) {
     return attachComponent(nodeUuid, null, componentName);
   },
 
   /** 设置组件属性 */
-  'set-property'(args) {
-    const [nodeUuid, scriptUuid, propName, value] = args;
+  'set-property'(nodeUuid, scriptUuid, propName, value) {
     return setProperty(nodeUuid, scriptUuid, propName, value);
   },
 
   /** 保存预制体 */
-  'save-prefab'(args) {
-    const [nodeUuid, url] = args;
+  async 'save-prefab'(nodeUuid, url) {
     return savePrefab(nodeUuid, url);
   },
 
   /** 列出当前场景的所有节点（用于验证搭建结果） */
-  'list-nodes'(args) {
+  'list-nodes'() {
     const scene = currentScene();
     if (!scene) return [];
     const result = [];

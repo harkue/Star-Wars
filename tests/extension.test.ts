@@ -83,6 +83,16 @@ describe('扩展引用的脚本与资源真实存在', () => {
   it('场景脚本能 require 引擎模块', () => {
     expect(scene).toContain("require('cc')");
   });
+
+  it('场景脚本按展开参数接收 execute-scene-script 的 args', () => {
+    expect(scene).not.toMatch(/'create-root'\(args\)/);
+    expect(scene).toContain("'create-root'(name, width, height)");
+    expect(scene).toContain("'save-prefab'(nodeUuid, url)");
+  });
+
+  it('预制体通过编辑器 cce API 写出真实资源', () => {
+    expect(scene).toContain('cce.Prefab.createPrefabAssetFromNode');
+  });
 });
 
 describe('Cocos 脚本单组件约束', () => {
