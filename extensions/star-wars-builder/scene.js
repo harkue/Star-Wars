@@ -55,37 +55,24 @@ function findNodeByName(name, parentUuid) {
   return parent.getChildByName(name);
 }
 
-/** 给节点添加组件（脚本用 uuid 定位） */
-function attachComponent(nodeUuid, scriptUuid, componentName) {
+/** 给节点添加组件（内置组件与自定义脚本都按 @ccclass 类名添加） */
+function attachComponent(nodeUuid, componentName) {
   const node = findNodeByUuid(nodeUuid);
   if (!node) throw new Error(`找不到节点: ${nodeUuid}`);
+  if (!componentName) throw new Error('缺少组件类名');
 
-  let comp = null;
-  if (scriptUuid) {
-    // 通过 uuid 动态加载脚本类并挂载
-    const classRef = require(scriptUuid);
-    const CompClass = classRef?.default ?? classRef;
-    if (typeof CompClass !== 'function') {
-      throw new Error(`脚本加载失败: ${scriptUuid}`);
-    }
-    comp = node.addComponent(CompClass);
-  } else if (componentName) {
-    comp = node.addComponent(componentName);
-  }
-
-  // 标记为脏，触发编辑器保存
-  if (comp && comp.__changed__) comp.__changed__ = true;
-  return comp ? comp.uuid ?? true : false;
+  const comp = node.addComponent(componentName);
+  if (!comp) throw new Error(`组件添加失败: ${componentName}`);
+  if (comp.__changed__) comp.__changed__ = true;
+  return comp.uuid ?? true;
 }
 
 /** 设置组件属性 */
-function setProperty(nodeUuid, scriptUuid, propName, value) {
+function setProperty(nodeUuid, componentName, propName, value) {
   const node = findNodeByUuid(nodeUuid);
   if (!node) throw new Error(`找不到节点: ${nodeUuid}`);
-  const classRef = require(scriptUuid);
-  const CompClass = classRef?.default ?? classRef;
-  const comp = node.getComponent(CompClass);
-  if (!comp) throw new Error('节点上没有该组件');
+  const comp = node.getComponent(componentName);
+  if (!comp) throw new Error(`节点上没有组件: ${componentName}`);
   comp[propName] = value;
   return true;
 }
@@ -99,8 +86,17 @@ async function savePrefab(nodeUuid, url) {
   if (!cce?.Prefab?.createPrefabAssetFromNode) {
     throw new Error('当前编辑器不支持 cce.Prefab.createPrefabAssetFromNode');
   }
-  const assetUuid = await cce.Prefab.createPrefabAssetFromNode(nodeUuid, url);
-  return { url, uuid: assetUuid };
+  let assetUuid;
+  try {
+    assetUuid = await cce.Prefab.createPrefabAssetFromNode(nodeUuid, url);
+  } catch (err) {
+    // Creator 3.8.8 写出 prefab 后替换节点引用时会抛 instantiate 错误，
+    // 资源文件已经生成，这里按成功处理以免中断后续模板。
+    if (!String(err).includes('instantiate method for given asset do not implemented')) {
+      throw err;
+    }
+  }
+  return { url, uuid: assetUuid ?? null };
 }
 
 exports.load = function () {
@@ -135,19 +131,19 @@ exports.methods = {
     return node ? node.uuid : null;
   },
 
-  /** 添加脚本组件 */
-  'add-component'(nodeUuid, scriptUuid) {
-    return attachComponent(nodeUuid, scriptUuid);
+  /** 添加脚本组件（componentName 即 @ccclass 名称） */
+  'add-component'(nodeUuid, componentName) {
+    return attachComponent(nodeUuid, componentName);
   },
 
   /** 添加内置组件（AudioSource 等） */
   'add-builtin-component'(nodeUuid, componentName) {
-    return attachComponent(nodeUuid, null, componentName);
+    return attachComponent(nodeUuid, componentName);
   },
 
   /** 设置组件属性 */
-  'set-property'(nodeUuid, scriptUuid, propName, value) {
-    return setProperty(nodeUuid, scriptUuid, propName, value);
+  'set-property'(nodeUuid, componentName, propName, value) {
+    return setProperty(nodeUuid, componentName, propName, value);
   },
 
   /** 保存预制体 */

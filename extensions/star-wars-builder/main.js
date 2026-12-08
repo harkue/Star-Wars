@@ -16,7 +16,7 @@ const SCENE_PATH = 'db://assets/scenes/Main.scene';
 /** 预制体输出目录 */
 const PREFAB_DIR = 'db://assets/resources/prefabs';
 
-/** 组件脚本路径 */
+/** 组件类名 → 脚本路径（类名即 @ccclass 名，挂载时按类名添加） */
 const SCRIPT = {
   GameApp: 'db://assets/scripts/core/GameApp.ts',
   InputController: 'db://assets/scripts/core/InputController.ts',
@@ -105,16 +105,6 @@ async function scene(method, args = []) {
   });
 }
 
-/** 查询脚本资源 UUID */
-async function scriptUuid(path) {
-  try {
-    const asset = await Editor.Message.request('asset-db', 'query-asset-info', path);
-    return asset ? asset.uuid : null;
-  } catch {
-    return null;
-  }
-}
-
 /** 刷新资源数据库 */
 function refreshAssets() {
   Editor.Message.send('assets', 'refresh-asset', 'db://assets');
@@ -131,16 +121,14 @@ async function createScene() {
     const uuid = await scene('create-child', [rootUuid, layer.name, 1080, 1920]);
     if (!uuid) continue;
     if (layer.script) {
-      const su = await scriptUuid(SCRIPT[layer.script]);
-      if (su) await scene('add-component', [uuid, su]);
+      await scene('add-component', [uuid, layer.script]);
     }
   }
 
   // DailyLayer 复用 SignInView 组件，切到每日挑战模式
   const dailyLayerUuid = await scene('find-child', [rootUuid, 'DailyLayer']);
-  const signInScriptUuid = await scriptUuid(SCRIPT.SignInView);
-  if (dailyLayerUuid && signInScriptUuid) {
-    await scene('set-property', [dailyLayerUuid, signInScriptUuid, 'mode', 'daily']);
+  if (dailyLayerUuid) {
+    await scene('set-property', [dailyLayerUuid, 'SignInView', 'mode', 'daily']);
   }
 
   // 战斗层子节点 + HUD
@@ -149,8 +137,7 @@ async function createScene() {
     for (const child of BATTLE_CHILDREN) {
       await scene('create-child', [battleUuid, child, 1080, 1920]);
     }
-    const hudUuid = await scriptUuid(SCRIPT.HudView);
-    if (hudUuid) await scene('add-component', [battleUuid, hudUuid]);
+    await scene('add-component', [battleUuid, 'HudView']);
   }
 
   // 音频源
@@ -163,10 +150,8 @@ async function createScene() {
   }
 
   // GameApp + InputController 挂在 Canvas
-  const gameAppUuid = await scriptUuid(SCRIPT.GameApp);
-  if (gameAppUuid) await scene('add-component', [rootUuid, gameAppUuid]);
-  const inputUuid = await scriptUuid(SCRIPT.InputController);
-  if (inputUuid) await scene('add-component', [rootUuid, inputUuid]);
+  await scene('add-component', [rootUuid, 'GameApp']);
+  await scene('add-component', [rootUuid, 'InputController']);
 
   await bindProperties(rootUuid);
 
@@ -214,30 +199,26 @@ async function bindProperties(rootUuid) {
   const find = async (name) => scene('find-child', [rootUuid, name]);
 
   // GameApp 的界面引用
-  const gameAppUuid = await scriptUuid(SCRIPT.GameApp);
-  if (gameAppUuid) {
-    for (const name of LAYERS.map((l) => l.name)) {
-      const uuid = await find(name);
-      if (uuid) {
-        await scene('set-property', [rootUuid, gameAppUuid, propOf(name), uuid]);
-      }
+  for (const name of LAYERS.map((l) => l.name)) {
+    const uuid = await find(name);
+    if (uuid) {
+      await scene('set-property', [rootUuid, 'GameApp', propOf(name), uuid]);
     }
-    // SignInLayer 同时绑定 signinRoot（GameApp 显隐切换用）
-    const signinLayerUuid = await find('SignInLayer');
-    if (signinLayerUuid) {
-      await scene('set-property', [rootUuid, gameAppUuid, 'signinRoot', signinLayerUuid]);
-    }
-    // EventsLayer 同时绑定 eventsRoot（GameApp 显隐切换用）
-    const eventsLayerUuid = await find('EventsLayer');
-    if (eventsLayerUuid) {
-      await scene('set-property', [rootUuid, gameAppUuid, 'eventsRoot', eventsLayerUuid]);
-    }
+  }
+  // SignInLayer 同时绑定 signinRoot（GameApp 显隐切换用）
+  const signinLayerUuid = await find('SignInLayer');
+  if (signinLayerUuid) {
+    await scene('set-property', [rootUuid, 'GameApp', 'signinRoot', signinLayerUuid]);
+  }
+  // EventsLayer 同时绑定 eventsRoot（GameApp 显隐切换用）
+  const eventsLayerUuid = await find('EventsLayer');
+  if (eventsLayerUuid) {
+    await scene('set-property', [rootUuid, 'GameApp', 'eventsRoot', eventsLayerUuid]);
   }
 
   // BattleView 的节点模板引用
   const battleUuid = await find('BattleLayer');
-  const battleViewUuid = await scriptUuid(SCRIPT.BattleView);
-  if (battleUuid && battleViewUuid) {
+  if (battleUuid) {
     const templateMap = {
       EnemyRoot: 'enemyTemplate',
       BulletRoot: 'playerBulletTemplate',
@@ -248,7 +229,7 @@ async function bindProperties(rootUuid) {
     for (const [nodeName, prop] of Object.entries(templateMap)) {
       const childUuid = await scene('find-child', [battleUuid, nodeName]);
       if (childUuid) {
-        await scene('set-property', [battleUuid, battleViewUuid, prop, childUuid]);
+        await scene('set-property', [battleUuid, 'BattleView', prop, childUuid]);
       }
     }
   }
@@ -262,8 +243,7 @@ async function createPrefabs() {
     if (!uuid) continue;
 
     if (def.script) {
-      const su = await scriptUuid(SCRIPT[def.script]);
-      if (su) await scene('add-component', [uuid, su]);
+      await scene('add-component', [uuid, def.script]);
     }
 
     await scene('save-prefab', [uuid, `${PREFAB_DIR}/${def.name}`]);

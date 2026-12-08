@@ -71,6 +71,20 @@ describe('扩展引用的脚本与资源真实存在', () => {
     }
   });
 
+  it('组件表的键名等于脚本的 @ccclass 名', () => {
+    const entries = [
+      ...main.matchAll(/^ {2}([A-Za-z]\w*): '(db:\/\/assets\/scripts\/[^']+\.ts)',/gm),
+    ];
+    expect(entries.length).toBeGreaterThan(0);
+    for (const [, className, p] of entries) {
+      const rel = p!.replace('db://', '');
+      const source = readFileSync(join(process.cwd(), rel), 'utf8');
+      expect(source, `${className} 与 @ccclass 名不一致`).toContain(
+        `@ccclass('${className}')`,
+      );
+    }
+  });
+
   it('场景脚本实现了 main.js 调用的全部方法', () => {
     const called = new Set<string>();
     for (const m of main.matchAll(/scene\('([a-z-]+)'/g)) called.add(m[1]!);
