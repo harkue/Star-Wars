@@ -20,5 +20,9 @@ dist-web/
 # AI 生成中间产物（可由 tools/process-assets.py 重新生成）
 assets/images/generated/
 
+# Creator 自动安装的官方扩展（本机缓存，可由 package.json 的 creator.dependencies 重建）
+extensions/localization-editor/
+extensions/plugin-import-2x/
+
 # 工具项目元数据
 .codebuddy/
