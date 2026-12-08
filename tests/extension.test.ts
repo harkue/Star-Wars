@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
@@ -80,6 +80,27 @@ describe('扩展引用的脚本与资源真实存在', () => {
 
   it('场景脚本能 require 引擎模块', () => {
     expect(scene).toContain("require('cc')");
+  });
+});
+
+describe('Cocos 脚本单组件约束', () => {
+  it('每个脚本文件最多定义一个 @ccclass Component', () => {
+    const dir = join(process.cwd(), 'assets', 'scripts');
+    const files: string[] = [];
+    const walk = (d: string): void => {
+      for (const entry of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, entry.name);
+        if (entry.isDirectory()) walk(p);
+        else if (entry.name.endsWith('.ts')) files.push(p);
+      }
+    };
+    walk(dir);
+
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const count = (readFileSync(file, 'utf8').match(/@ccclass/g) ?? []).length;
+      expect(count, `${file} 定义了 ${count} 个 Component`).toBeLessThanOrEqual(1);
+    }
   });
 });
 

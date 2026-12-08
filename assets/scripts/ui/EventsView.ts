@@ -9,77 +9,10 @@
 import { _decorator, Component, Node, Label } from 'cc';
 import type { EventDisplay } from '../../../src/core/event/index.ts';
 import type { EventState } from '../../../src/core/event/index.ts';
+import { EventItem } from './EventItem.ts';
+import { PastShopItem, PastShopEntry } from './PastShopItem.ts';
 
 const { ccclass, property } = _decorator;
-
-/** 往期商店条目（用于 Cocos 界面渲染） */
-export interface PastShopEntry {
-  id: string;
-  shipId: string;
-  name: string;
-  rarity: 'common' | 'rare' | 'epic';
-  price: number;
-  currency: string;
-  image: string;
-  eventId: string;
-}
-
-/** 单条活动 */
-@ccclass('EventItem')
-export class EventItem extends Component {
-  @property(Label) nameLabel: Label | null = null;
-  @property(Label) phaseLabel: Label | null = null;
-  @property(Label) descLabel: Label | null = null;
-  @property(Label) skinLabel: Label | null = null;
-  @property(Node) giftButton: Node | null = null;
-  @property(Label) giftButtonLabel: Label | null = null;
-  /** 领取后回调（由宿主注入） */
-  onClaimGift: ((eventId: string) => void) | null = null;
-  private eventId = '';
-
-  bind(display: EventDisplay, ownedSkinIds: string[]): void {
-    this.eventId = display.config.id;
-    if (this.nameLabel) this.nameLabel.string = display.config.name;
-
-    if (this.phaseLabel) {
-      this.phaseLabel.string =
-        display.phase === 'active'
-          ? `进行中 · 剩 ${display.daysRemaining} 天`
-          : `预告 · ${display.daysRemaining} 天后开始`;
-    }
-
-    if (this.descLabel) this.descLabel.string = display.config.description;
-
-    if (this.giftButtonLabel) {
-      this.giftButtonLabel.string = display.giftClaimed
-        ? '已领取'
-        : display.phase === 'active'
-          ? '领取登录赠送'
-          : '活动未开始';
-    }
-    if (this.giftButton) this.giftButton.active = !display.giftClaimed;
-
-    if (this.skinLabel) {
-      const skins = display.config.skins.map((s) => s.name).join(' / ');
-      this.skinLabel.string = skins || '—';
-    }
-    void ownedSkinIds;
-  }
-}
-
-/** 往期商店条目 */
-@ccclass('PastShopItem')
-export class PastShopItem extends Component {
-  @property(Label) nameLabel: Label | null = null;
-  @property(Label) priceLabel: Label | null = null;
-  @property(Label) rarityLabel: Label | null = null;
-
-  bind(item: PastShopEntry, owned: boolean): void {
-    if (this.nameLabel) this.nameLabel.string = item.name;
-    if (this.priceLabel) this.priceLabel.string = `${item.price.toLocaleString()} ${item.currency}`;
-    if (this.rarityLabel) this.rarityLabel.string = owned ? '已拥有' : item.rarity;
-  }
-}
 
 @ccclass('EventsView')
 export class EventsView extends Component {

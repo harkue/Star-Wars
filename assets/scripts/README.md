@@ -19,8 +19,12 @@ assets/scripts/         ← Cocos Creator 组件脚本（依赖 cc 模块）
   battle/BattleView.ts  战斗渲染（实体 → 节点，对象池）
   ui/HudView.ts         战斗 HUD
   ui/MainMenuView.ts    主菜单
-  ui/ShipyardView.ts    舰船坞（含 ShipyardItem 条目组件）
-  ui/ResultView.ts      结算页（含 StarItem 星级组件）
+  ui/ShipyardView.ts    舰船坞（条目组件见 ui/ShipyardItem.ts）
+  ui/ResultView.ts      结算页（星级组件见 ui/StarItem.ts）
+  ui/EventsView.ts      活动页（条目组件见 ui/EventItem.ts / ui/PastShopItem.ts）
+  ui/StageMapView.ts    关卡地图（条目组件见 ui/StageMapItem.ts）
+  ui/*Item.ts / *Cell.ts / *Entry.ts / *Star.ts
+                        列表条目组件：Cocos 3.x 要求一个文件只定义一个 Component
   ui/StageBriefingView.ts 关卡准备页
   audio/CocosAudioPlayer.ts  音频播放实现
   types/cc-stub.ts      Cocos 模块类型存根（仅用于本仓库类型检查）
@@ -35,7 +39,7 @@ assets/scripts/         ← Cocos Creator 组件脚本（依赖 cc 模块）
 
 ```bash
 npm run typecheck          # 检查 src/ + tools/ + tests/（逻辑层）
-npx tsc -p tsconfig.cocos.json   # 需在 Cocos Creator 环境中执行
+npm run typecheck:cocos    # 用 cc 类型存根检查 assets/scripts/（无需打开编辑器）
 ```
 
 Cocos Creator 编辑器本身会对 `assets/` 目录做类型检查与编译，普通脚本改动直接保存即可热重载。

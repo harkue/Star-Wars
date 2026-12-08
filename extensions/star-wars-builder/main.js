@@ -33,14 +33,18 @@ const SCRIPT = {
   ShopView: 'db://assets/scripts/ui/ShopView.ts',
   RedeemView: 'db://assets/scripts/ui/RedeemView.ts',
   SettingsView: 'db://assets/scripts/ui/SettingsView.ts',
-  ShipyardItem: 'db://assets/scripts/ui/ShipyardView.ts',
-  StarItem: 'db://assets/scripts/ui/ResultView.ts',
-  SignInCell: 'db://assets/scripts/ui/SignInView.ts',
-  DailyTaskItem: 'db://assets/scripts/ui/SignInView.ts',
-  CollectionEntry: 'db://assets/scripts/ui/CollectionView.ts',
-  LeaderboardItem: 'db://assets/scripts/ui/LeaderboardView.ts',
-  ShopItem: 'db://assets/scripts/ui/ShopView.ts',
-  RedeemHistoryItem: 'db://assets/scripts/ui/RedeemView.ts',
+  ShipyardItem: 'db://assets/scripts/ui/ShipyardItem.ts',
+  StarItem: 'db://assets/scripts/ui/StarItem.ts',
+  SignInCell: 'db://assets/scripts/ui/SignInCell.ts',
+  DailyTaskItem: 'db://assets/scripts/ui/DailyTaskItem.ts',
+  CollectionEntry: 'db://assets/scripts/ui/CollectionEntry.ts',
+  LeaderboardItem: 'db://assets/scripts/ui/LeaderboardItem.ts',
+  ShopItem: 'db://assets/scripts/ui/ShopItem.ts',
+  RedeemHistoryItem: 'db://assets/scripts/ui/RedeemHistoryItem.ts',
+  EventItem: 'db://assets/scripts/ui/EventItem.ts',
+  PastShopItem: 'db://assets/scripts/ui/PastShopItem.ts',
+  ResultStar: 'db://assets/scripts/ui/ResultStar.ts',
+  StageMapItem: 'db://assets/scripts/ui/StageMapItem.ts',
 };
 
 /** 界面层定义 */
@@ -87,6 +91,9 @@ const PREFABS = [
   { name: 'LeaderboardItemTemplate', width: 640, height: 96, script: 'LeaderboardItem' },
   { name: 'ShopItemTemplate', width: 640, height: 180, script: 'ShopItem' },
   { name: 'RedeemHistoryTemplate', width: 640, height: 96, script: 'RedeemHistoryItem' },
+  { name: 'EventTemplate', width: 640, height: 160, script: 'EventItem' },
+  { name: 'PastShopTemplate', width: 640, height: 120, script: 'PastShopItem' },
+  { name: 'StageMapItemTemplate', width: 320, height: 160, script: 'StageMapItem' },
 ];
 
 /** 调用场景脚本 */

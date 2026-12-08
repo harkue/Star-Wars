@@ -7,6 +7,7 @@
  */
 import { _decorator, Component, Node, Label, Sprite } from 'cc';
 import type { ResultViewModel } from '../../../src/ui/view-models.ts';
+import { ResultStar } from './ResultStar.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -14,19 +15,6 @@ const { ccclass, property } = _decorator;
 export const DEATH_DURATION = 1.1;
 /** 结算面板延迟弹出时长 */
 export const RESULT_DELAY = 1.2;
-
-/** 星级节点 */
-@ccclass('ResultStar')
-export class ResultStar extends Component {
-  @property(Sprite) litSprite: Sprite | null = null;
-  @property(Sprite) emptySprite: Sprite | null = null;
-
-  /** 设置点亮状态 */
-  setLit(lit: boolean): void {
-    if (this.litSprite) this.litSprite.node.active = lit;
-    if (this.emptySprite) this.emptySprite.node.active = !lit;
-  }
-}
 
 @ccclass('ResultViewPanel')
 export class ResultViewPanel extends Component {

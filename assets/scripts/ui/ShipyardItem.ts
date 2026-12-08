@@ -1,0 +1,57 @@
+/**
+ * 舰船坞条目组件（从 ShipyardView.ts 拆分）
+ *
+ * Cocos 3.x 要求一个脚本文件只定义一个 Component，
+ * 条目组件必须与主视图分文件（PRD §8 舰船坞）。
+ */
+import { _decorator, Component, Node, Label, Sprite } from 'cc';
+import type { ShipSummary } from '../../../src/ui/view-models.ts';
+
+const { ccclass, property } = _decorator;
+
+/** 单个舰船条目节点上的组件 */
+@ccclass('ShipyardItem')
+export class ShipyardItem extends Component {
+  @property(Label) nameLabel: Label | null = null;
+  @property(Label) roleLabel: Label | null = null;
+  @property(Sprite) shipSprite: Sprite | null = null;
+  @property(Label) durabilityLabel: Label | null = null;
+  @property(Label) speedLabel: Label | null = null;
+  @property(Label) dpsLabel: Label | null = null;
+  @property(Label) skillNameLabel: Label | null = null;
+  @property(Label) skillDescLabel: Label | null = null;
+  @property(Node) lockOverlay: Node | null = null;
+  @property(Label) lockHintLabel: Label | null = null;
+  @property(Node) selectedMark: Node | null = null;
+  @property(Node) lockedDim: Node | null = null;
+
+  /** 绑定的舰船 ID */
+  shipId = '';
+
+  /** 绑定舰船数据到条目 */
+  bind(ship: ShipSummary): void {
+    this.shipId = ship.id;
+
+    if (this.nameLabel) this.nameLabel.string = ship.name;
+    if (this.roleLabel) this.roleLabel.string = ship.role;
+
+    if (this.durabilityLabel) {
+      this.durabilityLabel.string = String(ship.stats.durability);
+    }
+    if (this.speedLabel) this.speedLabel.string = String(ship.stats.speed);
+    if (this.dpsLabel) this.dpsLabel.string = String(ship.stats.dps);
+
+    if (this.skillNameLabel) this.skillNameLabel.string = ship.skill.name;
+    if (this.skillDescLabel) this.skillDescLabel.string = ship.skill.description;
+
+    // 锁定状态
+    if (this.lockOverlay) this.lockOverlay.active = !ship.unlocked;
+    if (this.lockedDim) this.lockedDim.active = !ship.unlocked;
+    if (this.lockHintLabel) {
+      this.lockHintLabel.string = ship.lockHint ?? '';
+    }
+
+    // 选中标记
+    if (this.selectedMark) this.selectedMark.active = ship.selected;
+  }
+}

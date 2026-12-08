@@ -6,85 +6,13 @@
  * - 签到：28 格奖励表、今日状态、连续天数、补签入口
  * - 每日挑战：3 个任务、难度档位、连续达成天数
  */
-import { _decorator, Component, Node, Label, Sprite } from 'cc';
+import { _decorator, Component, Node, Label } from 'cc';
 import type { SignInStatus } from '../../../src/core/stage/signin.ts';
 import type { DailyChallengeState } from '../../../src/core/stage/daily-challenge.ts';
+import { SignInCell } from './SignInCell.ts';
+import { DailyTaskItem } from './DailyTaskItem.ts';
 
 const { ccclass, property } = _decorator;
-
-/** 签到格 */
-@ccclass('SignInCell')
-export class SignInCell extends Component {
-  @property(Label) dayLabel: Label | null = null;
-  @property(Label) rewardLabel: Label | null = null;
-  @property(Sprite) iconSprite: Sprite | null = null;
-  @property(Node) claimedMark: Node | null = null;
-  @property(Node) todayMark: Node | null = null;
-  @property(Node) lockedOverlay: Node | null = null;
-
-  /** 绑定 */
-  bind(
-    day: number,
-    reward: { starCoin: number; alloy: number; crystal: number; skinShard: number; sweepTicket: number },
-    claimed: boolean,
-    isToday: boolean,
-  ): void {
-    if (this.dayLabel) this.dayLabel.string = String(day);
-
-    if (this.rewardLabel) {
-      const parts: string[] = [];
-      if (reward.starCoin) parts.push(`币${reward.starCoin}`);
-      if (reward.alloy) parts.push(`金${reward.alloy}`);
-      if (reward.crystal) parts.push(`晶${reward.crystal}`);
-      if (reward.skinShard) parts.push(`碎${reward.skinShard}`);
-      if (reward.sweepTicket) parts.push(`券${reward.sweepTicket}`);
-      this.rewardLabel.string = parts.join(' ');
-    }
-
-    if (this.claimedMark) this.claimedMark.active = claimed;
-    if (this.todayMark) this.todayMark.active = isToday;
-    if (this.lockedOverlay) this.lockedOverlay.active = day > 28;
-  }
-}
-
-/** 每日挑战任务 */
-@ccclass('DailyTaskItem')
-export class DailyTaskItem extends Component {
-  @property(Label) titleLabel: Label | null = null;
-  @property(Label) progressLabel: Label | null = null;
-  @property(Label) rewardLabel: Label | null = null;
-  @property(Node) completedMark: Node | null = null;
-  @property(Node) claimButton: Node | null = null;
-
-  /** 绑定 */
-  bind(task: {
-    id: string;
-    title: string;
-    progress: number;
-    threshold: number;
-    completed: boolean;
-    claimed: boolean;
-    rewards: { starCoin: number; alloy: number; crystal: number; skinShard: number };
-  }): void {
-    if (this.titleLabel) this.titleLabel.string = task.title;
-    if (this.progressLabel) {
-      this.progressLabel.string = `${Math.min(task.progress, task.threshold)}/${task.threshold}`;
-    }
-    if (this.rewardLabel) {
-      const parts: string[] = [];
-      if (task.rewards.starCoin) parts.push(`币${task.rewards.starCoin}`);
-      if (task.rewards.alloy) parts.push(`金${task.rewards.alloy}`);
-      if (task.rewards.crystal) parts.push(`晶${task.rewards.crystal}`);
-      if (task.rewards.skinShard) parts.push(`碎${task.rewards.skinShard}`);
-      this.rewardLabel.string = parts.join(' ');
-    }
-    if (this.completedMark) this.completedMark.active = task.completed;
-    if (this.claimButton) {
-      // 未完成不可领；完成未领才显示领取按钮
-      this.claimButton.active = task.completed && !task.claimed;
-    }
-  }
-}
 
 @ccclass('SignInView')
 export class SignInView extends Component {

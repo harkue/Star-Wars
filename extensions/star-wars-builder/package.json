@@ -4,6 +4,7 @@
   "description": "星际大战 - 一键搭建主场景与预制体",
   "author": "Star Wars Team",
   "main": "./main.js",
+  "package_version": 2,
   "contributions": {
     "scene": {
       "script": "./scene.js"

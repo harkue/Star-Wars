@@ -4,27 +4,13 @@
  *
  * 展示星级动画、得分明细、战斗统计、奖励与破纪录提示。
  */
-import { _decorator, Component, Node, Label, Sprite } from 'cc';
+import { _decorator, Component, Node, Label } from 'cc';
 import type { ResultViewModel } from '../../../src/ui/view-models.ts';
+import { StarItem } from './StarItem.ts';
 
 const { ccclass, property } = _decorator;
 
 /** 星级节点（第 N 颗星） */
-@ccclass('StarItem')
-export class StarItem extends Component {
-  @property(Sprite) starSprite: Sprite | null = null;
-  @property(Sprite) emptySprite: Sprite | null = null;
-  /** 弹跳动画时长（秒） */
-  @property
-  popDuration = 0.25;
-
-  /** 设置点亮状态 */
-  setLit(lit: boolean): void {
-    if (this.starSprite) this.starSprite.node.active = lit;
-    if (this.emptySprite) this.emptySprite.node.active = !lit;
-  }
-}
-
 @ccclass('ResultView')
 export class ResultView extends Component {
   // ── 标题 ──
