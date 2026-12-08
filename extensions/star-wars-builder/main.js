@@ -10,7 +10,11 @@
  */
 'use strict';
 
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
 /** 主场景路径 */
+const SCENE_TEMPLATE_PATH = join(__dirname, 'static', 'Main.scene.template');
 const SCENE_PATH = 'db://assets/scenes/Main.scene';
 
 /** 预制体输出目录 */
@@ -115,9 +119,32 @@ async function refreshAssets() {
   }
 }
 
+/** 等待场景进程就绪（open-scene 后需要） */
+async function waitSceneReady() {
+  for (let i = 0; i < 30; i++) {
+    try {
+      if (await Editor.Message.request('scene', 'query-is-ready')) return;
+    } catch {
+      // 场景正在切换，继续等待
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+}
+
 /** 创建主场景 */
 async function createScene() {
-  await Editor.Message.request('scene', 'new-scene', { name: 'Main', save: false });
+  // Creator 3.8 没有 scene:new-scene 消息：用默认空场景模板创建/覆盖 Main.scene 后打开
+  const template = readFileSync(SCENE_TEMPLATE_PATH, 'utf8');
+  const info = await Editor.Message.request(
+    'asset-db',
+    'create-asset',
+    SCENE_PATH,
+    template,
+    { overwrite: true, rename: false },
+  );
+  if (!info?.uuid) throw new Error('Main.scene 创建失败');
+  await Editor.Message.request('scene', 'open-scene', info.uuid);
+  await waitSceneReady();
 
   const rootUuid = await scene('create-root', ['Canvas', 1080, 1920]);
 
@@ -160,7 +187,7 @@ async function createScene() {
 
   await bindProperties(rootUuid);
 
-  await Editor.Message.request('scene', 'save-scene', { url: SCENE_PATH });
+  await Editor.Message.request('scene', 'save-scene');
   await refreshAssets();
 
   const nodes = await scene('list-nodes', []);

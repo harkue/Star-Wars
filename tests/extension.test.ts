@@ -112,6 +112,16 @@ describe('扩展引用的脚本与资源真实存在', () => {
     expect(main).not.toContain("Editor.Message.send('assets'");
     expect(main).toContain("Editor.Message.send('asset-db', 'refresh')");
   });
+
+  it('主场景通过默认模板创建而非不存在的 new-scene 消息', () => {
+    expect(main).not.toContain("'new-scene'");
+    expect(main).toContain("'create-asset'");
+    expect(main).toContain("'open-scene'");
+    expect(
+      existsSync(join(EXT_DIR, 'static', 'Main.scene.template')),
+      '缺少 Main.scene 模板',
+    ).toBe(true);
+  });
 });
 
 describe('Cocos 脚本单组件约束', () => {
