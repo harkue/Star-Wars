@@ -110,6 +110,8 @@ describe('扩展引用的脚本与资源真实存在', () => {
 
   it('资源刷新使用 asset-db 的合法消息', () => {
     expect(main).not.toContain("Editor.Message.send('assets'");
+    // 3.8.8 单资源刷新是公开消息；全库 refresh 作为回退
+    expect(main).toContain("Editor.Message.request('asset-db', 'refresh-asset'");
     expect(main).toContain("Editor.Message.send('asset-db', 'refresh')");
   });
 
@@ -118,6 +120,7 @@ describe('扩展引用的脚本与资源真实存在', () => {
     expect(main).not.toContain("'create-asset'");
     expect(main).toContain('writeFileSync');
     expect(main).toContain("'open-scene'");
+    expect(main).toContain("'query-uuid'");
     expect(
       existsSync(join(EXT_DIR, 'static', 'Main.scene.template')),
       '缺少 Main.scene 模板',

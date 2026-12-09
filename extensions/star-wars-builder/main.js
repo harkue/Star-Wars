@@ -109,13 +109,17 @@ async function scene(method, args = []) {
   });
 }
 
-/** 刷新资源数据库（asset-db 的 refresh 是 3.8 公开消息） */
+/** 刷新资源数据库 */
 async function refreshAssets() {
   try {
-    await Editor.Message.send('asset-db', 'refresh');
-  } catch (err) {
-    // 刷新失败不应让场景/预制体搭建整体失败
-    console.warn('[star-wars-builder] 资源刷新失败:', err);
+    // 3.8.8 公开消息：单资源刷新；失败时回退到全库 refresh（受保护但常被开放）
+    await Editor.Message.request('asset-db', 'refresh-asset', SCENE_PATH);
+  } catch {
+    try {
+      await Editor.Message.send('asset-db', 'refresh');
+    } catch (err) {
+      console.warn('[star-wars-builder] 资源刷新失败:', err);
+    }
   }
 }
 
@@ -128,8 +132,8 @@ async function ensureSceneAsset() {
 
   for (let i = 0; i < 50; i++) {
     try {
-      const info = await Editor.Message.request('asset-db', 'query-asset-info', SCENE_PATH);
-      if (info?.uuid) return info.uuid;
+      const uuid = await Editor.Message.request('asset-db', 'query-uuid', SCENE_PATH);
+      if (uuid) return uuid;
     } catch {
       // 资源库还在导入，继续等待
     }
