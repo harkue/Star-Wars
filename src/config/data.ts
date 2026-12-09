@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T12:54:36.219Z
+ * 生成时间：2026-12-09T13:05:21.174Z
  */
 
 /** 来自 config/ships.json */
@@ -4215,6 +4215,23 @@ export const dropsData = {
   }
 } as const;
 
+/** 来自 config/drop-progression.json */
+export const dropProgressionData = {
+  "regionBonus": {
+    "solar": 0,
+    "near": 0.01,
+    "galaxy": 0.02,
+    "void": 0.03
+  },
+  "rareDrops": {
+    "skin_shard": {
+      "baseChance": 0.03,
+      "pityKills": 30,
+      "bonusPerKill": 0.005
+    }
+  }
+} as const;
+
 /** 来自 config/economy.json */
 export const economyData = {
   "stageFirstClearRewards": [
@@ -5230,6 +5247,7 @@ export const ALL_CONFIG_DATA = {
   'stages.json': stagesData,
   'difficulty.json': difficultyData,
   'drops.json': dropsData,
+  'drop-progression.json': dropProgressionData,
   'economy.json': economyData,
   'modifications.json': modificationsData,
   'breakthrough.json': breakthroughData,

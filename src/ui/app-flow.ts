@@ -500,6 +500,8 @@ export class GameSession {
       undefined,
       this.currentLoadout(ship),
       this.save.snapshot.ships[ship]?.breakthrough ?? 0,
+      config.stages.get(stageId)?.region ?? 'solar',
+      this.save.snapshot.dropPity,
     );
     // 拾取物入账（皮肤碎片等，PRD §12.4）
     this.runner.onPickup = (item, amount) => {
@@ -667,6 +669,9 @@ export class GameSession {
     if (!runner || !result) return;
 
     const outcome: BattleOutcome = result.outcome;
+
+    // 稀有掉落保底计数写回存档（V3.0 A2：跨关累积）
+    this.save.snapshot.dropPity = runner.dropPityState;
 
     // 记录通关（只保留历史最优）
     const record = this.save.recordClear(result.stageId, {

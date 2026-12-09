@@ -32,6 +32,7 @@ const FILES = [
   'stages.json',
   'difficulty.json',
   'drops.json',
+  'drop-progression.json',
   'economy.json',
   'modifications.json',
   'breakthrough.json',
@@ -43,7 +44,12 @@ const parts: string[] = [];
 
 /** 把标识符转成合法的 TS 导出名 */
 function exportName(file: string): string {
-  return file.replace('.json', '').replace(/([a-z])([A-Z])/g, '$1$2') + 'Data';
+  return (
+    file
+      .replace('.json', '')
+      .replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+      .replace(/([a-z])([A-Z])/g, '$1$2') + 'Data'
+  );
 }
 
 parts.push(`/**

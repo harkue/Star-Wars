@@ -62,6 +62,10 @@ export class StageRunner {
   readonly loadout: Loadout;
   /** 突破阶位（V3.0 A1） */
   readonly breakthroughTier: number;
+  /** 稀有掉落保底计数（V3.0 A2） */
+  readonly dropPity: Record<string, number>;
+  /** 关卡星区（V3.0 A2） */
+  readonly region: string;
 
   constructor(
     stageId: string,
@@ -70,6 +74,10 @@ export class StageRunner {
     loadout?: Loadout,
     /** 舰船突破阶位（V3.0 A1，默认 0） */
     breakthroughTier = 0,
+    /** 关卡星区（V3.0 A2：掉落概率分级） */
+    region?: string,
+    /** 稀有掉落保底计数（V3.0 A2，会被原地更新） */
+    dropPity?: Record<string, number>,
   ) {
     const config = loadConfig();
     const stage = config.stages.get(stageId);
@@ -79,6 +87,8 @@ export class StageRunner {
     this.rngSeed = rngSeed;
     this.loadout = loadout ?? { ...createDefaultLoadout(shipId), shipId };
     this.breakthroughTier = breakthroughTier;
+    this.region = region ?? stage.region ?? 'solar';
+    this.dropPity = dropPity ?? {};
   }
 
   private readonly rngSeed?: number;
@@ -94,6 +104,11 @@ export class StageRunner {
   /** 战斗世界（过场结束后创建） */
   get battleWorld(): BattleWorld | null {
     return this.world;
+  }
+
+  /** 稀有掉落保底计数（V3.0 A2，供会话层写回存档） */
+  get dropPityState(): Record<string, number> {
+    return { ...this.dropPity };
   }
 
   /** 结算结果（结束后可用） */
@@ -171,6 +186,8 @@ export class StageRunner {
       ship,
       loadout: this.loadout,
       breakthroughTier: this.breakthroughTier,
+      region: this.region,
+      dropPity: this.dropPity,
       stage: this.stage,
       enemyConfigs: config.enemies,
       bossConfigs: config.bosses,

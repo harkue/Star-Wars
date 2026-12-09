@@ -14,7 +14,7 @@ import type { DailyChallengeState } from '../stage/daily-challenge.ts';
 import type { EventState } from '../event/index.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 4;
+export const SAVE_SCHEMA_VERSION = 5;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -79,6 +79,8 @@ export interface SaveData {
   daily: DailyChallengeState;
   /** 节日活动状态（PRD §12.3，v3 新增） */
   events: EventState;
+  /** 稀有掉落保底计数（V3.0 A2，跨关持久化） */
+  dropPity: Record<string, number>;
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -136,6 +138,7 @@ export function createDefaultSave(): SaveData {
     signin: createSignInState(),
     daily: createDailyChallengeState(),
     events: createEventState(),
+    dropPity: {},
     updatedAt: Date.now(),
   };
 }
@@ -182,6 +185,12 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
         { ...rec, breakthrough: rec.breakthrough ?? 0 },
       ]),
     ),
+  }),
+  // v4 → v5 新增稀有掉落保底计数（V3.0 A2）
+  4: (data) => ({
+    ...data,
+    schema_version: 5,
+    dropPity: data.dropPity ?? {},
   }),
 };
 

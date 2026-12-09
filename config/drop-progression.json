@@ -1,0 +1,15 @@
+{
+  "regionBonus": {
+    "solar": 0,
+    "near": 0.01,
+    "galaxy": 0.02,
+    "void": 0.03
+  },
+  "rareDrops": {
+    "skin_shard": {
+      "baseChance": 0.03,
+      "pityKills": 30,
+      "bonusPerKill": 0.005
+    }
+  }
+}

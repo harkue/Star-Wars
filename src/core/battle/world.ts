@@ -8,6 +8,7 @@
  * - 碰撞用圆检测，判定框比视觉尺寸小（宽容判定）
  */
 import { computeLoadoutStats } from '../ship/loadout.ts';
+import { rareDropChance, regionDropBonus } from '../stage/drop-progression.ts';
 import type { Loadout, LoadoutStats } from '../ship/loadout.ts';
 import {
   ENEMY_EXIT_Y,
@@ -91,6 +92,10 @@ export interface BattleWorldOptions {
   loadout?: Loadout;
   /** 舰船突破阶位（V3.0 A1，默认 0） */
   breakthroughTier?: number;
+  /** 关卡所属星区（V3.0 A2：普通掉落概率分级） */
+  region?: string;
+  /** 稀有掉落保底计数（V3.0 A2，会被原地更新） */
+  dropPity?: Record<string, number>;
   stage: StageConfig;
   enemyConfigs: Map<string, EnemyConfig>;
   /** Boss 配置表 */
@@ -139,6 +144,16 @@ export class BattleWorld {
 
   /** 目标单位（护送/防守） */
   targetUnit: TargetUnit | null;
+
+  /** 关卡星区（V3.0 A2：掉落概率分级） */
+  private readonly region: string;
+  /** 稀有掉落保底计数（V3.0 A2，跨关持久化引用） */
+  private readonly dropPity: Record<string, number>;
+
+  /** 稀有掉落保底计数（V3.0 A2，供会话层写回存档） */
+  get dropPityState(): Record<string, number> {
+    return { ...this.dropPity };
+  }
 
   /** 当前 Boss（存活时返回；否则 null）— 供 HUD 血条展示（#90） */
   get boss(): Enemy | null {
@@ -250,6 +265,8 @@ export class BattleWorld {
     nextEntityId = 1;
     this.opts = opts;
     this.stage = opts.stage;
+    this.region = opts.region ?? opts.stage.region ?? 'solar';
+    this.dropPity = opts.dropPity ?? {};
     this.rng = new Rng(opts.rngSeed ?? 12345);
     this.windPush = opts.windPush ?? 0;
     this.eliteKillTimeBonus = opts.eliteKillTimeBonus ?? 0;
@@ -2015,12 +2032,21 @@ export class BattleWorld {
     }
 
     // 普通敌舰：三个概率独立判定（PRD 附录 A.6）
-    if (this.rng.next() < 0.08) pick('energy', 1);
-    if (this.rng.next() < 0.12) pick('ammo', 3);
-    if (this.rng.next() < 0.3) pick('star_coin', this.rng.int(8, 20));
-    // 皮肤碎片：免费获取路径（PRD §12.4）
-    // 3% 掉落 → 约 1 碎片/关，集齐 12 碎片（常规皮肤）约需 12 关
-    if (this.rng.next() < 0.03) pick('skin_shard', 1);
+    // V3.0 A2：按星区叠加概率加成，越后期星区掉落越慷慨
+    const bonus = regionDropBonus(this.region);
+    if (this.rng.next() < 0.08 + bonus) pick('energy', 1);
+    if (this.rng.next() < 0.12 + bonus) pick('ammo', 3);
+    if (this.rng.next() < 0.3 + bonus) pick('star_coin', this.rng.int(8, 20));
+
+    // 皮肤碎片：免费获取路径（PRD §12.4）+ 保底（V3.0 A2）
+    // 连续未掉时逐次提高概率，掉出后清零；计数随存档跨关持久化
+    const pity = this.dropPity['skin_shard'] ?? 0;
+    if (this.rng.next() < rareDropChance('skin_shard', pity)) {
+      pick('skin_shard', 1);
+      this.dropPity['skin_shard'] = 0;
+    } else {
+      this.dropPity['skin_shard'] = pity + 1;
+    }
   }
 
   // ── 结束判定 ──────────────────────────────────────────
