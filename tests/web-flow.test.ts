@@ -130,10 +130,19 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       await page.waitForTimeout(120);
       expect(await isVisible(page, 'tutorial-overlay'), '跳过引导后应隐藏').toBe(false);
 
-      // ── 5. 战斗中可返回主菜单 ──
+      // ── 5. 战斗中退出需确认（#88），放弃后返回主菜单 ──
       await page.locator('#btn-quit').click();
+      await page.waitForTimeout(120);
+      expect(await isVisible(page, 'quit-confirm'), '应弹出退出确认浮层').toBe(true);
+      expect(await isVisible(page, 'game-stage'), '确认期间战斗画面仍在').toBe(true);
+      await page.locator('#btn-quit-stay').click();
+      await page.waitForTimeout(120);
+      expect(await isVisible(page, 'quit-confirm'), '继续战斗后浮层应关闭').toBe(false);
+      await page.locator('#btn-quit').click();
+      await page.waitForTimeout(120);
+      await page.locator('#btn-quit-confirm').click();
       await page.waitForTimeout(300);
-      expect(await isVisible(page, 'main-menu'), '应能返回主菜单').toBe(true);
+      expect(await isVisible(page, 'main-menu'), '放弃后应能返回主菜单').toBe(true);
       expect(await isVisible(page, 'game-stage'), '返回后战斗画面应隐藏').toBe(false);
 
       // ── 6. 舰船坞与图鉴 ──

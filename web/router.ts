@@ -97,6 +97,9 @@ export class WebRouter {
  * @param container 容器
  * @param stages 关卡摘要列表
  * @param onPick 选中回调
+ *
+ * 按星区（regionLabel）分组渲染，组间插入小标题；同一星区内保持 stageOrder 顺序。
+ * 未解锁关卡灰显（.locked）且不可点，已通关关卡带星级。
  */
 export function renderStageList(
   container: HTMLElement,
@@ -105,74 +108,90 @@ export function renderStageList(
 ): void {
   container.textContent = '';
 
+  let lastRegion = '';
   for (const s of stages) {
-    const item = document.createElement('div');
-    item.className = 'stage-item';
-    if (!s.unlocked) item.classList.add('locked');
-    if (s.hasBoss) item.classList.add('boss');
-    item.dataset.stageId = s.id;
-
-    // 序号
-    const no = document.createElement('div');
-    no.className = 'stage-no';
-    no.textContent = s.unlocked ? s.id.replace(/^[a-z]+-/, '') : '🔒';
-    item.appendChild(no);
-
-    // 信息
-    const info = document.createElement('div');
-    info.className = 'stage-info';
-
-    const name = document.createElement('div');
-    name.className = 'stage-name';
-    name.textContent = s.unlocked ? s.name : '未解锁';
-    info.appendChild(name);
-
-    const meta = document.createElement('div');
-    meta.className = 'stage-meta';
-
-    const objTag = document.createElement('span');
-    objTag.className = `tag ${s.objective.type}`;
-    objTag.textContent = s.objective.label;
-    meta.appendChild(objTag);
-
-    if (s.hasBoss) {
-      const bossTag = document.createElement('span');
-      bossTag.className = 'tag boss-tag';
-      bossTag.textContent = 'BOSS';
-      meta.appendChild(bossTag);
+    if (s.regionLabel !== lastRegion) {
+      lastRegion = s.regionLabel;
+      const heading = document.createElement('div');
+      heading.className = 'stage-region-heading';
+      heading.textContent = s.regionLabel;
+      container.appendChild(heading);
     }
-    if (s.timeLimit !== null) {
-      const limitTag = document.createElement('span');
-      limitTag.textContent = `限时 ${s.timeLimit}s`;
-      meta.appendChild(limitTag);
-    }
-    const waveTag = document.createElement('span');
-    waveTag.textContent = `${s.waveCount} 波`;
-    meta.appendChild(waveTag);
-
-    info.appendChild(meta);
-    item.appendChild(info);
-
-    // 星级
-    const stars = document.createElement('div');
-    stars.className = 'stage-stars';
-    for (let i = 0; i < 3; i++) {
-      const star = document.createElement('span');
-      if (i < s.stars) {
-        star.textContent = '★';
-      } else {
-        star.textContent = '☆';
-        star.className = 'off';
-      }
-      stars.appendChild(star);
-    }
-    item.appendChild(stars);
-
-    if (s.unlocked) {
-      item.addEventListener('click', () => onPick(s.id));
-    }
-    container.appendChild(item);
+    container.appendChild(buildStageCard(s, onPick));
   }
+}
+
+/** 单张关卡卡片（分组标题与卡片拆分，保持 DOM 结构稳定） */
+function buildStageCard(
+  s: StageSummary,
+  onPick: (stageId: string) => void,
+): HTMLElement {
+  const item = document.createElement('div');
+  item.className = 'stage-item';
+  if (!s.unlocked) item.classList.add('locked');
+  if (s.hasBoss) item.classList.add('boss');
+  item.dataset.stageId = s.id;
+
+  // 序号
+  const no = document.createElement('div');
+  no.className = 'stage-no';
+  no.textContent = s.unlocked ? s.id.replace(/^[a-z]+-/, '') : '🔒';
+  item.appendChild(no);
+
+  // 信息
+  const info = document.createElement('div');
+  info.className = 'stage-info';
+
+  const name = document.createElement('div');
+  name.className = 'stage-name';
+  name.textContent = s.unlocked ? s.name : '未解锁';
+  info.appendChild(name);
+
+  const meta = document.createElement('div');
+  meta.className = 'stage-meta';
+
+  const objTag = document.createElement('span');
+  objTag.className = `tag ${s.objective.type}`;
+  objTag.textContent = s.objective.label;
+  meta.appendChild(objTag);
+
+  if (s.hasBoss) {
+    const bossTag = document.createElement('span');
+    bossTag.className = 'tag boss-tag';
+    bossTag.textContent = 'BOSS';
+    meta.appendChild(bossTag);
+  }
+  if (s.timeLimit !== null) {
+    const limitTag = document.createElement('span');
+    limitTag.textContent = `限时 ${s.timeLimit}s`;
+    meta.appendChild(limitTag);
+  }
+  const waveTag = document.createElement('span');
+  waveTag.textContent = `${s.waveCount} 波`;
+  meta.appendChild(waveTag);
+
+  info.appendChild(meta);
+  item.appendChild(info);
+
+  // 星级
+  const stars = document.createElement('div');
+  stars.className = 'stage-stars';
+  for (let i = 0; i < 3; i++) {
+    const star = document.createElement('span');
+    if (i < s.stars) {
+      star.textContent = '★';
+    } else {
+      star.textContent = '☆';
+      star.className = 'off';
+    }
+    stars.appendChild(star);
+  }
+  item.appendChild(stars);
+
+  if (s.unlocked) {
+    item.addEventListener('click', () => onPick(s.id));
+  }
+  return item;
 }
 
 /**

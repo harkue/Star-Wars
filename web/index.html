@@ -24,8 +24,8 @@
       <div id="timer"></div>
     </div>
 
-    <!-- 顶部返回 -->
-    <button id="btn-quit" type="button" class="icon-btn" title="返回">‹</button>
+    <!-- 顶部返回：战斗中触发确认浮层，避免误触直接丢弃整局 -->
+    <button id="btn-quit" type="button" class="icon-btn" title="返回主菜单" aria-label="返回主菜单">‹</button>
 
     <!-- 底部信息 -->
     <div id="hud-bottom">
@@ -41,6 +41,18 @@
       <div id="tutorial-card">
         <p id="tutorial-text"></p>
         <button id="tutorial-skip" type="button">跳过引导</button>
+      </div>
+    </div>
+
+    <!-- 战斗中退出确认浮层（#88） -->
+    <div id="quit-confirm" class="hidden">
+      <div id="quit-confirm-panel">
+        <h3>放弃本次闯关？</h3>
+        <p>进行中的战斗将被中断，本局成绩与奖励不予结算。</p>
+        <div class="quit-buttons">
+          <button id="btn-quit-stay" type="button" class="primary">继续战斗</button>
+          <button id="btn-quit-confirm" type="button">放弃并返回</button>
+        </div>
       </div>
     </div>
 

@@ -130,6 +130,14 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     input.skillPressed = true;
   }
+  // Esc：战斗中 → 弹确认浮层；确认浮层已显示 → 等价「继续战斗」收起
+  if (e.key === 'Escape') {
+    if (quitConfirmVisible()) {
+      dismissQuit();
+    } else {
+      requestQuit();
+    }
+  }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 
@@ -299,6 +307,16 @@ function playSfx(file: string, volume = 0.5): void {
     gain.connect(audioCtx.destination);
     src.start();
   })();
+}
+
+function stopBgm(): void {
+  try {
+    bgmSource?.stop();
+  } catch {
+    // stop 在重复调用时可能抛错，忽略
+  }
+  bgmSource = null;
+  bgmBuffer = null;
 }
 
 // ── 渲染 ──────────────────────────────────────────────────
@@ -834,6 +852,12 @@ function frame(now: number): void {
   const dt = Math.min((now - lastTime) / 1000, 0.25);
   lastTime = now;
 
+  // 确认浮层显示期间冻结帧：跳过输入、逻辑推进与演出（#88）
+  if (quitConfirmVisible()) {
+    requestAnimationFrame(frame);
+    return;
+  }
+
   updateInput();
 
   // 演出检测必须在逻辑推进**之前**：
@@ -964,6 +988,41 @@ function flashSuccess(btn?: HTMLButtonElement | null, rewardEl?: HTMLElement | n
     void rewardEl.offsetWidth;
     rewardEl.classList.add('reward-pop');
   }
+}
+
+// ── 战斗中退出确认（#88） ────────────────────────────────
+const quitConfirm = document.getElementById('quit-confirm') as HTMLElement;
+const quitStay = document.getElementById('btn-quit-stay') as HTMLButtonElement;
+const quitConfirmBtn = document.getElementById('btn-quit-confirm') as HTMLButtonElement;
+
+/** 确认浮层是否正在显示（战斗中） */
+function quitConfirmVisible(): boolean {
+  return !quitConfirm.classList.contains('hidden');
+}
+
+/** 战斗中点「‹」/ 按 Esc 时弹出确认；结算面板已显示时直接忽略 */
+function requestQuit(): void {
+  if (!session.currentRunner) return; // 非战斗中
+  if (!resultOverlay.classList.contains('hidden')) return; // 结算面板已显示
+  quitConfirm.classList.remove('hidden');
+  quitStay.focus();
+}
+
+/** 点「继续战斗」或再按一次 Esc：收起确认，战斗继续 */
+function dismissQuit(): void {
+  quitConfirm.classList.add('hidden');
+}
+
+/** 点「放弃并返回」：干净收尾并回主菜单，本局无结算 */
+function confirmQuit(): void {
+  dismissQuit();
+  tutorialOverlay.classList.add('hidden');
+  effects.clear();
+  stopBgm();
+  hideResult();
+  pendingResult = null;
+  session.backToMenu();
+  openMainMenu();
 }
 
 // ── 界面路由 ──────────────────────────────────────────────
@@ -1739,6 +1798,8 @@ function startBattle(): void {
     openStageMap();
     return;
   }
+  // 开局收起可能残留的确认浮层，避免新战斗被冻结帧挡住
+  dismissQuit();
   router.show('battle');
   // 战斗画面此前隐藏，显示后需重算画布尺寸
   requestAnimationFrame(resize);
@@ -1885,10 +1946,10 @@ async function boot(): Promise<void> {
     location.reload();
   });
   document.getElementById('btn-start')!.addEventListener('click', startBattle);
-  document.getElementById('btn-quit')!.addEventListener('click', () => {
-    session.backToMenu();
-    openMainMenu();
-  });
+  // 战斗中点「‹」→ 弹确认浮层；结算面板已显示时 btn-quit 不可见，无需处理
+  document.getElementById('btn-quit')!.addEventListener('click', requestQuit);
+  quitStay.addEventListener('click', dismissQuit);
+  quitConfirmBtn.addEventListener('click', confirmQuit);
 
   // 战斗结束 → 等演出播完再显示结算面板
   // 死亡演出约 1.1s，若立刻弹面板会完全遮住爆炸，演出等于没有。
@@ -1907,7 +1968,10 @@ async function boot(): Promise<void> {
   });
 
   // 结算按钮
-  document.getElementById('btn-retry')!.addEventListener('click', () => {
+  const btnRetry = document.getElementById('btn-retry') as HTMLButtonElement;
+  btnRetry.addEventListener('click', () => {
+    // 进度反馈：按钮短暂高亮 + 提示「重新部署」，再进入战斗（#89）
+    flashSuccess(btnRetry, null);
     hideResult();
     effects.clear();
     startBattle();
