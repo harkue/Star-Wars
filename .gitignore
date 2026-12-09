@@ -26,3 +26,6 @@ extensions/plugin-import-2x/
 
 # 工具项目元数据
 .codebuddy/
+
+# 打包/签名私钥（敏感凭据，绝不入库）
+tools/package-private-keys/
