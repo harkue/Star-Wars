@@ -10,6 +10,7 @@
 import { computeLoadoutStats } from '../ship/loadout.ts';
 import { rareDropChance, regionDropBonus } from '../stage/drop-progression.ts';
 import { getEscortRole } from '../ship/escorts.ts';
+import { resolveGun, type ResolvedGun } from '../ship/weapons.ts';
 import type { Loadout, LoadoutStats } from '../ship/loadout.ts';
 import {
   ENEMY_EXIT_Y,
@@ -95,6 +96,8 @@ export interface BattleWorldOptions {
   breakthroughTier?: number;
   /** 关卡所属星区（V3.0 A2：普通掉落概率分级） */
   region?: string;
+  /** 主炮模式（V3.0 B2，缺省 standard） */
+  weaponMode?: string;
   /** 稀有掉落保底计数（V3.0 A2，会被原地更新） */
   dropPity?: Record<string, number>;
   stage: StageConfig;
@@ -150,6 +153,8 @@ export class BattleWorld {
   private readonly region: string;
   /** 稀有掉落保底计数（V3.0 A2，跨关持久化引用） */
   private readonly dropPity: Record<string, number>;
+  /** 模式作用后的主炮参数（V3.0 B2） */
+  private readonly gun: ResolvedGun;
 
   /** 稀有掉落保底计数（V3.0 A2，供会话层写回存档） */
   get dropPityState(): Record<string, number> {
@@ -287,6 +292,19 @@ export class BattleWorld {
       opts.loadout ?? { shipId: ship.id, level: 1, modules: [], escorts: [] },
       opts.breakthroughTier ?? 0,
     );
+    // 主炮模式（V3.0 B2）：在改装/突破加成之后再套用模式倍率
+    this.gun = resolveGun(
+      {
+        pellets: this.stats.gunPellets,
+        interval: 1 / this.stats.gunRate,
+        damage: this.stats.gunDamage,
+        bulletSpeed: ship.mainGun.bulletSpeed,
+        splashRadius: ship.mainGun.splashRadius,
+        splashFactor: ship.mainGun.splashFactor,
+        pierce: ship.mainGun.pierce,
+      },
+      opts.weaponMode,
+    );
     this.player = {
       kind: 'player',
       alive: true,
@@ -303,7 +321,7 @@ export class BattleWorld {
       speed: this.stats.speed,
       radius: ship.radius,
       fireTimer: 0,
-      fireInterval: 1 / this.stats.gunRate,
+      fireInterval: this.gun.interval,
       skillCooldown: 0,
       skillDuration: 0,
       skillActive: false,
@@ -581,23 +599,27 @@ export class BattleWorld {
     }
   }
 
-  /** 玩家开火 */
+  /** 玩家开火（V3.0 B2：按主炮模式散布与参数发射） */
   private firePlayerGun(): void {
     const p = this.player;
-    const gun = this.opts.ship.mainGun;
+    const gun = this.gun;
     const muzzleY = p.y - p.radius;
-    const pellets = this.stats.gunPellets;
-    const damage = this.stats.gunDamage;
+    const pellets = gun.pellets;
+    const damage = gun.damage;
+    const spread = (gun.spreadDegrees * Math.PI) / 180;
 
     for (let i = 0; i < pellets; i++) {
-      const offsetX = (i - (gun.pellets - 1) / 2) * 14;
+      const offsetX = (i - (pellets - 1) / 2) * 14;
+      // 散布角：多发弹丸沿扇形均匀分布
+      const t = pellets > 1 ? i / (pellets - 1) - 0.5 : 0;
+      const angle = spread > 0 ? t * 2 * spread : 0;
       const bullet: PlayerBullet = {
         kind: 'playerBullet',
         alive: true,
         x: p.x + offsetX,
         y: muzzleY,
-        vx: 0,
-        vy: -gun.bulletSpeed,
+        vx: Math.sin(angle) * gun.bulletSpeed,
+        vy: -Math.cos(angle) * gun.bulletSpeed,
         radius: 6,
         damage,
         pierce: gun.pierce,

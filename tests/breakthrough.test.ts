@@ -21,6 +21,7 @@ function richSave(): SaveData {
     modules: [],
     level: 1,
     breakthrough: 0,
+    weaponMode: 'standard',
   };
   save.currencies.crystal = 200;
   save.currencies.alloy = 20000;
@@ -72,6 +73,7 @@ describe('执行突破', () => {
       modules: [],
       level: 1,
       breakthrough: 0,
+      weaponMode: 'standard',
     };
     const result = applyBreakthrough(save, 'anvil');
     expect(result.success).toBe(false);
@@ -118,7 +120,7 @@ describe('存档迁移与视图模型', () => {
       level: 5,
     } as never; // 模拟旧存档无 breakthrough 字段
     const migrated = migrate(legacy);
-    expect(migrated.schema_version).toBe(7);
+    expect(migrated.schema_version).toBe(8);
     expect(migrated.ships.falcon!.breakthrough).toBe(0);
     expect(migrated.ships.falcon!.level).toBe(5);
   });
@@ -126,7 +128,7 @@ describe('存档迁移与视图模型', () => {
   it('新存档突破字段默认 0', () => {
     const storage = new MemoryStorage();
     const manager = new SaveManager(storage);
-    expect(manager.snapshot.schema_version).toBe(7);
+    expect(manager.snapshot.schema_version).toBe(8);
     manager.unlockShip('falcon');
     expect(manager.snapshot.ships.falcon!.breakthrough).toBe(0);
   });

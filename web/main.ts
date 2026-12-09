@@ -1139,6 +1139,46 @@ function renderBriefing(stageId: string): void {
   }
 
   renderEscorts();
+  renderWeaponModes();
+}
+
+/**
+ * 渲染主炮模式选择（V3.0 B2）
+ */
+function renderWeaponModes(): void {
+  const container = document.getElementById('weapon-mode-list');
+  if (!container) return;
+  container.textContent = '';
+
+  const shipId = save.snapshot.selectedShip;
+  const current = save.snapshot.ships[shipId]?.weaponMode ?? 'standard';
+
+  for (const mode of session.weaponModes()) {
+    const row = document.createElement('div');
+    row.className = 'weapon-mode-row';
+    if (mode.id === current) row.classList.add('selected');
+
+    const name = document.createElement('div');
+    name.className = 'weapon-mode-name';
+    name.textContent = mode.name;
+
+    const desc = document.createElement('div');
+    desc.className = 'weapon-mode-desc';
+    desc.textContent = mode.description;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'weapon-mode-btn';
+    btn.textContent = mode.id === current ? '使用中' : '装备';
+    btn.disabled = mode.id === current;
+    btn.addEventListener('click', () => {
+      session.setWeaponMode(shipId, mode.id);
+      renderWeaponModes();
+    });
+
+    row.append(name, desc, btn);
+    container.appendChild(row);
+  }
 }
 
 /**

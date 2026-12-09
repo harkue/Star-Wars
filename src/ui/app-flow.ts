@@ -38,6 +38,7 @@ import {
   listEscortRoles,
   maxEscortSlots,
 } from '../core/ship/escorts.ts';
+import { getWeaponsConfig, listWeaponModes } from '../core/ship/weapons.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
 import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
@@ -305,6 +306,7 @@ export class GameSession {
           modules: [],
           level: 1,
           breakthrough: 0,
+          weaponMode: 'standard',
         };
       }
     });
@@ -560,6 +562,7 @@ export class GameSession {
       this.save.snapshot.ships[ship]?.breakthrough ?? 0,
       config.stages.get(stageId)?.region ?? 'solar',
       this.save.snapshot.dropPity,
+      this.save.snapshot.ships[ship]?.weaponMode ?? 'standard',
     );
     // 拾取物入账（皮肤碎片等，PRD §12.4）
     this.runner.onPickup = (item, amount) => {
@@ -623,6 +626,7 @@ export class GameSession {
         modules: [],
         level: 1,
         breakthrough: 0,
+        weaponMode: 'standard',
       };
       rec.modules = loadout.modules;
       rec.level = loadout.level;
@@ -690,6 +694,22 @@ export class GameSession {
     }
     this.save.mutate((data) => {
       data.escorts = [...shipIds];
+    });
+    return { ok: true };
+  }
+
+  /** 可选主炮模式（V3.0 B2，UI 展示用） */
+  weaponModes(): { id: string; name: string; description: string }[] {
+    return listWeaponModes();
+  }
+
+  /** 设置主炮模式（V3.0 B2） */
+  setWeaponMode(shipId: string, mode: string): { ok: boolean; error?: string } {
+    const modes = getWeaponsConfig().modes as Record<string, unknown>;
+    if (!modes[mode]) return { ok: false, error: '主炮模式不存在' };
+    this.save.mutate((data) => {
+      const rec = data.ships[shipId];
+      if (rec) rec.weaponMode = mode;
     });
     return { ok: true };
   }

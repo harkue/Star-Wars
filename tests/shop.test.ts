@@ -15,8 +15,8 @@ import {
 function makeSave(overrides: Partial<SaveData> = {}): SaveData {
   const save = createDefaultSave();
   save.ships = {
-    falcon: { unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 0 },
-    anvil: { unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 0 },
+    falcon: { unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 0, weaponMode: 'standard' },
+    anvil: { unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 0, weaponMode: 'standard' },
   };
   save.currencies.starCoin = 100000;
   save.currencies.skinShard = 100;

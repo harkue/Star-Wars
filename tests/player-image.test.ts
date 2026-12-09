@@ -23,6 +23,7 @@ function ships(
       modules: [],
       level: 1,
       breakthrough: 0,
+      weaponMode: 'standard',
       ...falcon,
     },
   } as SaveData['ships'];
@@ -51,7 +52,7 @@ describe('玩家贴图路径解析（#53 皮肤渲染回归）', () => {
   it('equippedSkin 属于其他舰型 → 回退默认涂装（防跨舰皮肤）', () => {
     const s = ships({ equippedSkin: 'anvil_steel' });
     expect(resolvePlayerImagePath(s, SKINS, 'falcon')).toBe(DEFAULT_FALCON);
-    const anvil = { anvil: { unlocked: true, equippedSkin: 'anvil_steel', modules: [], level: 1, breakthrough: 0 } } as SaveData['ships'];
+    const anvil = { anvil: { unlocked: true, equippedSkin: 'anvil_steel', modules: [], level: 1, breakthrough: 0, weaponMode: 'standard' } } as SaveData['ships'];
     expect(resolvePlayerImagePath(anvil, SKINS, 'anvil')).toBe(
       'resources/ships/player_anvil_steel_01',
     );

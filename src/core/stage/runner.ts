@@ -66,6 +66,8 @@ export class StageRunner {
   readonly dropPity: Record<string, number>;
   /** 关卡星区（V3.0 A2） */
   readonly region: string;
+  /** 主炮模式（V3.0 B2） */
+  readonly weaponMode: string;
 
   constructor(
     stageId: string,
@@ -78,6 +80,8 @@ export class StageRunner {
     region?: string,
     /** 稀有掉落保底计数（V3.0 A2，会被原地更新） */
     dropPity?: Record<string, number>,
+    /** 主炮模式（V3.0 B2） */
+    weaponMode?: string,
   ) {
     const config = loadConfig();
     const stage = config.stages.get(stageId);
@@ -89,6 +93,7 @@ export class StageRunner {
     this.breakthroughTier = breakthroughTier;
     this.region = region ?? stage.region ?? 'solar';
     this.dropPity = dropPity ?? {};
+    this.weaponMode = weaponMode ?? 'standard';
   }
 
   private readonly rngSeed?: number;
@@ -188,6 +193,7 @@ export class StageRunner {
       breakthroughTier: this.breakthroughTier,
       region: this.region,
       dropPity: this.dropPity,
+      weaponMode: this.weaponMode,
       stage: this.stage,
       enemyConfigs: config.enemies,
       bossConfigs: config.bosses,

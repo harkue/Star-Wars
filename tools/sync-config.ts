@@ -39,6 +39,7 @@ const FILES = [
   'shop.json',
   'stamina.json',
   'escorts.json',
+  'weapons.json',
   'events.json',
 ];
 

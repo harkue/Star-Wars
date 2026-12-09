@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T13:19:22.103Z
+ * 生成时间：2026-12-09T13:22:41.569Z
  */
 
 /** 来自 config/ships.json */
@@ -5060,6 +5060,48 @@ export const escortsData = {
   }
 } as const;
 
+/** 来自 config/weapons.json */
+export const weaponsData = {
+  "modes": {
+    "standard": {
+      "name": "标准齐射",
+      "description": "舰载默认主炮，弹道集中、伤害均衡",
+      "pelletsDelta": 0,
+      "spreadDegrees": 0,
+      "damageRatio": 1,
+      "intervalRatio": 1,
+      "pierceDelta": 0
+    },
+    "spread": {
+      "name": "散射弹幕",
+      "description": "弹丸数量更多并呈扇形展开，单发伤害下降",
+      "pelletsDelta": 2,
+      "spreadDegrees": 14,
+      "damageRatio": 0.85,
+      "intervalRatio": 1.05,
+      "pierceDelta": 0
+    },
+    "pierce": {
+      "name": "穿甲重炮",
+      "description": "高单发伤害并可贯穿多个敌人，射速略慢",
+      "pelletsDelta": 0,
+      "spreadDegrees": 0,
+      "damageRatio": 1.25,
+      "intervalRatio": 1.15,
+      "pierceDelta": 2
+    },
+    "rapid": {
+      "name": "速射连发",
+      "description": "极高射速的弹幕压制，单发伤害降低",
+      "pelletsDelta": 0,
+      "spreadDegrees": 4,
+      "damageRatio": 0.9,
+      "intervalRatio": 0.75,
+      "pierceDelta": 0
+    }
+  }
+} as const;
+
 /** 来自 config/events.json */
 export const eventsData = {
   "events": [
@@ -5309,5 +5351,6 @@ export const ALL_CONFIG_DATA = {
   'shop.json': shopData,
   'stamina.json': staminaData,
   'escorts.json': escortsData,
+  'weapons.json': weaponsData,
   'events.json': eventsData,
 } as const;

@@ -99,7 +99,7 @@ describe('存档中的保底计数', () => {
     const legacy = createDefaultSave();
     legacy.schema_version = 4;
     const migrated = migrate(legacy as never);
-    expect(migrated.schema_version).toBe(7);
+    expect(migrated.schema_version).toBe(8);
     expect(migrated.dropPity).toEqual({});
   });
 });

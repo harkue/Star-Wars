@@ -487,6 +487,13 @@ export class GameApp extends Component {
     this.refreshShipyard();
   }
 
+  /** 设置主炮模式（V3.0 B2） */
+  onSetWeaponMode(shipId: string, mode: string): void {
+    const result = this.session.setWeaponMode(shipId, mode);
+    if (!result.ok) return;
+    this.refreshShipyard();
+  }
+
   /** 进入关卡准备页 */
   onOpenBriefing(stageId: string): void {
     this.session.openBriefing(stageId);

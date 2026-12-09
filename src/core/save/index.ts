@@ -15,7 +15,7 @@ import type { EventState } from '../event/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 7;
+export const SAVE_SCHEMA_VERSION = 8;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -43,6 +43,8 @@ export interface ShipRecord {
   level: number;
   /** 突破阶位（V3.0 A1，0 = 未突破） */
   breakthrough: number;
+  /** 主炮模式（V3.0 B2，缺省 standard） */
+  weaponMode: string;
 }
 
 /** 存档主体 */
@@ -215,6 +217,17 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
     escortRoles: data.escortRoles ?? {},
     extraEscortSlots: data.extraEscortSlots ?? 0,
   }),
+  // v7 → v8 新增主炮模式（V3.0 B2）
+  7: (data) => ({
+    ...data,
+    schema_version: 8,
+    ships: Object.fromEntries(
+      Object.entries(data.ships ?? {}).map(([id, rec]) => [
+        id,
+        { ...rec, weaponMode: rec.weaponMode ?? 'standard' },
+      ]),
+    ),
+  }),
 };
 
 /** 执行迁移链 */
@@ -344,6 +357,7 @@ export class SaveManager {
           modules: [],
           level: 1,
           breakthrough: 0,
+          weaponMode: 'standard',
         };
       }
     });

@@ -1293,6 +1293,47 @@ button.link {
   box-shadow: inset 0 0 0 1px rgba(76, 224, 255, 0.28);
 }
 
+/* ── 主炮模式（V3.0 B2） ── */
+.weapon-mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weapon-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(10, 22, 44, 0.72);
+  border: 1px solid rgba(90, 180, 255, 0.16);
+  border-radius: var(--radius-sm);
+}
+
+.weapon-mode-row.selected {
+  border-color: var(--cyan);
+  background: rgba(20, 52, 92, 0.85);
+}
+
+.weapon-mode-name {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.weapon-mode-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.weapon-mode-btn {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font-size: 10.5px;
+}
+
 /* ── 僚舰编队（V3.0 B1） ── */
 .escort-list {
   display: flex;
