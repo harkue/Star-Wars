@@ -311,7 +311,7 @@ describe('结算页数据', () => {
 describe('图鉴数据', () => {
   it('列出全部敌舰与 Boss', () => {
     const vm = buildCollection(saveWith());
-    expect(vm.enemies).toHaveLength(11);
+    expect(vm.enemies).toHaveLength(12);
     expect(vm.bosses).toHaveLength(5);
     expect(vm.counts.enemies.collected).toBe(0);
   });

@@ -809,11 +809,17 @@ function updateHud(world: BattleWorld | null): void {
   lowHpVignette.classList.toggle('on', ratio <= 0.25);
 
   // Boss 血条（#90）：世界中存在 Boss 时显示，名称随 Boss 型号
+  // V3.0 B3：无真 Boss 时显示精英小 Boss（中文名）
   const boss = world.boss;
-  if (boss && boss.alive) {
+  const miniBoss = world.miniBoss;
+  const focus = boss && boss.alive ? boss : miniBoss && miniBoss.alive ? miniBoss : null;
+  if (focus) {
     bossBar.classList.remove('hidden');
-    bossName.textContent = boss.typeId.toUpperCase();
-    bossBarFill.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    const cfg = focus.bossId
+      ? loadConfig().bosses.get(focus.bossId)
+      : loadConfig().enemies.get(focus.typeId);
+    bossName.textContent = cfg?.name ?? focus.typeId.toUpperCase();
+    bossBarFill.style.width = `${Math.max(0, (focus.hp / focus.maxHp) * 100)}%`;
   } else {
     bossBar.classList.add('hidden');
   }

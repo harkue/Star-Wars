@@ -83,6 +83,7 @@ export type EnemyKind =
   | 'swarmling'
   | 'bomber'
   | 'elite'
+  | 'elite_boss'
   | 'carrier'
   | 'phantom'
   | 'devourer'
@@ -183,6 +184,8 @@ export interface EnemyConfig {
   weakPoint: 'engine' | 'armor' | 'core' | 'hull' | null;
   /** 首次出现的关卡 */
   firstAppear: string;
+  /** 精英小 Boss 阶段阈值（HP 百分比，递减）；仅精英小 Boss 填写，真 Boss 走 bosses 表 */
+  phaseThresholds?: number[];
 }
 
 /** Boss 配置 */

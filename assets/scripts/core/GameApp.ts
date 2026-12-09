@@ -177,9 +177,17 @@ export class GameApp extends Component {
     if (world) {
       this.hudView?.updateHud(this.buildHudState(world));
       // Boss 血条（#90）：存活 Boss 时显示血量比例与名称
+      // V3.0 B3：无真 Boss 时显示精英小 Boss（中文名）
       const boss = world.boss;
-      if (boss && boss.alive) {
-        this.hudView?.setBossData(boss.hp / boss.maxHp, boss.typeId.toUpperCase());
+      const miniBoss = world.miniBoss;
+      const focus =
+        boss && boss.alive ? boss : miniBoss && miniBoss.alive ? miniBoss : null;
+      if (focus) {
+        const cfg = loadConfig();
+        const name = focus.bossId
+          ? cfg.bosses.get(focus.bossId)?.name
+          : cfg.enemies.get(focus.typeId)?.name;
+        this.hudView?.setBossData(focus.hp / focus.maxHp, name ?? focus.typeId);
       } else {
         this.hudView?.setBossData(null);
       }

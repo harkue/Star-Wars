@@ -50,7 +50,7 @@ export type BattleEvent =
   | { type: 'shoot'; x: number; y: number }
   | { type: 'enemyShoot'; x: number; y: number }
   | { type: 'enemyHit'; x: number; y: number; damage: number; weak: boolean }
-  | { type: 'enemyKilled'; x: number; y: number; kind: 'enemy' | 'elite' | 'boss' }
+  | { type: 'enemyKilled'; x: number; y: number; kind: 'enemy' | 'elite' | 'elite_boss' | 'boss' }
   | { type: 'playerHit'; x: number; y: number; damage: number }
   | { type: 'playerDead' }
   | { type: 'graze'; x: number; y: number }
@@ -166,6 +166,15 @@ export class BattleWorld {
     let found: Enemy | null = null;
     this.enemies.forEach((e) => {
       if (e.bossId) found = e;
+    });
+    return found;
+  }
+
+  /** 当前精英小 Boss（phaseThresholds 非空且非 Boss，存活时返回）— V3.0 B3 */
+  get miniBoss(): Enemy | null {
+    let found: Enemy | null = null;
+    this.enemies.forEach((e) => {
+      if (!e.bossId && e.phaseThresholds.length > 0) found = e;
     });
     return found;
   }
@@ -849,13 +858,15 @@ export class BattleWorld {
       score: cfg.score,
       elite: cfg.score >= 500,
       phase: 0,
-      phaseThresholds: [],
+      // V3.0 B3：精英小 Boss 复用 Boss 的阶段阈值字段（bossId 保持 null 区分真 Boss）
+      phaseThresholds: cfg.phaseThresholds ? [...cfg.phaseThresholds] : [],
       bossId: null,
       invincibleTimer: 0,
       summonTimer: 0,
       gateSegment: isAmbush ? this.enemyGateCursor % Math.max(1, this.traverseSegments) : -1,
       lifetime: 0,
-      maxLifetime: cfg.speed > 0 ? 30 : 18,
+      // 精英小 Boss 悬停不退场，给足击杀窗口（与真 Boss 同为 300s）
+      maxLifetime: cfg.phaseThresholds ? 300 : cfg.speed > 0 ? 30 : 18,
     };
     this.enemies.add(enemy);
   }
@@ -1510,6 +1521,29 @@ export class BattleWorld {
         return true;
       }
 
+      // ── 精英小 Boss（V3.0 B3）：悬停中场 + 横向摆动 + 缓慢逼近 ──
+      // 阶段切换由 damageEnemy 的通用阈值逻辑处理（顿帧 + 无敌 + applyBossPhaseTuning）
+      case 'elite_boss_sway': {
+        e.behaviorTimer += dt;
+        const anchorY = SCREEN.height * 0.32;
+        // 入场：从生成点降到锚定高度
+        if (e.y < anchorY - 4) {
+          e.y = Math.min(anchorY, e.y + 160 * dt);
+        }
+        // 横向正弦摆动，锚点缓慢追随玩家（不完全锁定，留躲避窗口）
+        const sway = Math.sin(e.behaviorTimer * 0.9) * 130;
+        const anchorX = clamp(
+          this.player.x + Math.sin(e.behaviorTimer * 0.25) * 120,
+          140,
+          SCREEN.width - 140,
+        );
+        e.x += ((anchorX + sway) - e.x) * Math.min(1, dt * 2.2);
+        e.y += (anchorY - e.y) * Math.min(1, dt * 2.2);
+        e.vx = 0;
+        e.vy = 0;
+        return true;
+      }
+
       default:
         return false;
     }
@@ -1907,11 +1941,12 @@ export class BattleWorld {
 
     if (e.hp <= 0) {
       e.alive = false;
-      const isBoss = e.phaseThresholds.length > 0;
+      const isBoss = e.bossId !== null;
+      const isMiniBoss = !isBoss && e.phaseThresholds.length > 0;
       this.player.stats.kills += 1;
       if (isBoss) {
         this.player.stats.bossKills += 1;
-      } else if (e.elite) {
+      } else if (isMiniBoss || e.elite) {
         this.player.stats.eliteKills += 1;
       }
       this.player.stats.combo += 1;
@@ -1922,10 +1957,16 @@ export class BattleWorld {
         type: 'enemyKilled',
         x: e.x,
         y: e.y,
-        kind: isBoss ? 'boss' : e.elite ? 'elite' : 'enemy',
+        kind: isBoss
+          ? 'boss'
+          : isMiniBoss
+            ? 'elite_boss'
+            : e.elite
+              ? 'elite'
+              : 'enemy',
       });
-      // 击杀回能（PRD 附录 A.6：普通 +4 / 精英 +15 / Boss +60）
-      const gain = isBoss ? 60 : e.elite ? 15 : 4;
+      // 击杀回能（PRD 附录 A.6：普通 +4 / 精英 +15 / 精英小 Boss +30 / Boss +60）
+      const gain = isBoss ? 60 : isMiniBoss ? 30 : e.elite ? 15 : 4;
       this.player.energy = Math.min(this.player.maxEnergy, this.player.energy + gain);
       this.spawnDrops(e);
       if (this.eliteKillTimeBonus && e.elite) {
@@ -2050,7 +2091,8 @@ export class BattleWorld {
       this.pickups.add(pu);
     };
 
-    const isBoss = e.phaseThresholds.length > 0;
+    const isBoss = e.bossId !== null;
+    const isMiniBoss = !isBoss && e.phaseThresholds.length > 0;
 
     if (isBoss) {
       // Boss 掉落
@@ -2059,6 +2101,16 @@ export class BattleWorld {
       pick('shield_module', this.rng.int(3, 5));
       pick('blueprint', 1);
       pick('skin_shard', this.rng.int(3, 5));
+      return;
+    }
+
+    if (isMiniBoss) {
+      // 精英小 Boss（V3.0 B3）：介于精英与 Boss 之间的中间档
+      pick('star_coin', this.rng.int(800, 1500));
+      pick('crystal', 1);
+      pick('shield_module', this.rng.int(2, 3));
+      pick('material', 2);
+      pick('skin_shard', 2);
       return;
     }
 

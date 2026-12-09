@@ -447,6 +447,18 @@
               "enemyType": "swarmling"
             }
           ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
+            }
+          ]
         }
       ],
       "starConditions": [
@@ -531,6 +543,18 @@
               "interval": 2.25,
               "path": "hover",
               "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
             }
           ]
         }
@@ -1878,6 +1902,18 @@
               "enemyType": "turret"
             }
           ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
+            }
+          ]
         }
       ],
       "starConditions": [
@@ -2724,6 +2760,18 @@
               "interval": 0.5,
               "path": "side_cut",
               "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
             }
           ]
         }

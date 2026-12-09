@@ -148,6 +148,28 @@
       "assetVariant": "core"
     },
     {
+      "id": "elite_boss",
+      "name": "精英中枢 Elite Nexus",
+      "faction": "core",
+      "hp": 1200,
+      "shield": 400,
+      "speed": 0,
+      "radius": 40,
+      "contactDamage": 26,
+      "bulletSpeed": 360,
+      "bulletDamage": 14,
+      "score": 1500,
+      "behavior": "elite_boss_sway",
+      "path": "hover",
+      "firePattern": "ring",
+      "fireCount": 8,
+      "fireInterval": 1.4,
+      "weakPoint": "core",
+      "firstAppear": "1-6",
+      "phaseThresholds": [0.7, 0.4],
+      "assetVariant": "core"
+    },
+    {
       "id": "carrier",
       "name": "无人机母舰 Carrier",
       "faction": "core",

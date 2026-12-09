@@ -11,7 +11,7 @@ describe('配置表加载', () => {
 
   it('全部配置表加载成功且通过结构校验', () => {
     expect(config.ships.size).toBe(6);
-    expect(config.enemies.size).toBe(11);
+    expect(config.enemies.size).toBe(12);
     expect(config.bosses.size).toBe(5);
     expect(config.stages.size).toBe(36);
     expect(config.difficulty.size).toBeGreaterThan(0);
@@ -142,10 +142,13 @@ describe('敌舰数值与附录 A.4 一致', () => {
     });
   }
 
-  it('普通敌舰击杀分为 100，精英类为 500（PRD §6.4）', () => {
+  it('普通敌舰击杀分为 100，精英类为 500，精英小 Boss 为 1500（PRD §6.4）', () => {
     for (const enemy of config.enemies.values()) {
-      const isElite = ['elite', 'carrier', 'phantom', 'devourer', 'warper'].includes(enemy.id);
-      expect(enemy.score).toBe(isElite ? 500 : 100);
+      const isElite = ['elite', 'carrier', 'phantom', 'devourer', 'warper'].includes(
+        enemy.id,
+      );
+      const isEliteBoss = enemy.id === 'elite_boss';
+      expect(enemy.score).toBe(isEliteBoss ? 1500 : isElite ? 500 : 100);
     }
   });
 });

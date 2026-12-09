@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T13:22:41.569Z
+ * 生成时间：2026-12-09T13:54:01.675Z
  */
 
 /** 来自 config/ships.json */
@@ -361,6 +361,28 @@ export const enemiesData = {
       "fireInterval": 2.0,
       "weakPoint": "core",
       "firstAppear": "1-4",
+      "assetVariant": "core"
+    },
+    {
+      "id": "elite_boss",
+      "name": "精英中枢 Elite Nexus",
+      "faction": "core",
+      "hp": 1200,
+      "shield": 400,
+      "speed": 0,
+      "radius": 40,
+      "contactDamage": 26,
+      "bulletSpeed": 360,
+      "bulletDamage": 14,
+      "score": 1500,
+      "behavior": "elite_boss_sway",
+      "path": "hover",
+      "firePattern": "ring",
+      "fireCount": 8,
+      "fireInterval": 1.4,
+      "weakPoint": "core",
+      "firstAppear": "1-6",
+      "phaseThresholds": [0.7, 0.4],
       "assetVariant": "core"
     },
     {
@@ -979,6 +1001,18 @@ export const stagesData = {
               "enemyType": "swarmling"
             }
           ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
+            }
+          ]
         }
       ],
       "starConditions": [
@@ -1063,6 +1097,18 @@ export const stagesData = {
               "interval": 2.25,
               "path": "hover",
               "enemyType": "turret"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
             }
           ]
         }
@@ -2410,6 +2456,18 @@ export const stagesData = {
               "enemyType": "turret"
             }
           ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
+            }
+          ]
         }
       ],
       "starConditions": [
@@ -3256,6 +3314,18 @@ export const stagesData = {
               "interval": 0.5,
               "path": "side_cut",
               "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
             }
           ]
         }
