@@ -47,8 +47,8 @@ export interface ConvenienceConfig {
   currency: Currency;
   type: 'consumable' | 'permanent';
   amount: number;
-  /** 道具效果（V3.0 A3：stamina = 补充体力；缺省沿用原扫荡券逻辑） */
-  effect?: 'stamina';
+  /** 道具效果（V3.0 A3：stamina = 补充体力；V3.0 B1：extra_escort_slot = 额外僚舰位） */
+  effect?: 'stamina' | 'extra_escort_slot';
 }
 
 /** 兑换码配置 */
@@ -315,6 +315,14 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
     if (item.effect === 'stamina') {
       // V3.0 A3：晶体补给 → 体力（复用晶体消耗出口）
       addStamina(save.stamina, item.amount);
+    } else if (item.effect === 'extra_escort_slot') {
+      // V3.0 B1：永久僚舰位 → 真正提升编队上限
+      save.extraEscortSlots = (save.extraEscortSlots ?? 0) + item.amount;
+      save.redeemHistory.unshift({
+        code: `shop:${item.id}`,
+        rewards: item.name,
+        timestamp: Date.now(),
+      });
     } else if (item.type === 'permanent') {
       // 永久僚舰位等：记录在 redeemHistory 作为永久权益标记
       save.redeemHistory.unshift({

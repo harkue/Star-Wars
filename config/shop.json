@@ -156,7 +156,8 @@
       "price": 2500,
       "currency": "starCoin",
       "type": "permanent",
-      "amount": 1
+      "amount": 1,
+      "effect": "extra_escort_slot"
     },
     {
       "id": "repair_discount",

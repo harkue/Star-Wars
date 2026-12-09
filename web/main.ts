@@ -1137,6 +1137,88 @@ function renderBriefing(stageId: string): void {
     // 列表是动态创建的，图标需在渲染后填充
     applyShipIcons();
   }
+
+  renderEscorts();
+}
+
+/**
+ * 渲染僚舰编队（V3.0 B1）
+ * 每个僚舰位：选择僚舰舰型 + 选择角色定位
+ */
+function renderEscorts(): void {
+  const container = document.getElementById('escort-list');
+  const slotsLabel = document.getElementById('escort-slots');
+  if (!container) return;
+  container.textContent = '';
+
+  const state = session.escortsState();
+  if (slotsLabel) {
+    slotsLabel.textContent = `${state.assigned.length}/${state.slots} 位${state.extraSlots > 0 ? `（含 ${state.extraSlots} 额外位）` : ''}`;
+  }
+
+  const mainShip = save.snapshot.selectedShip;
+
+  for (let i = 0; i < state.slots; i++) {
+    const assigned = state.assigned[i];
+    const row = document.createElement('div');
+    row.className = 'escort-row';
+
+    // 僚舰舰型选择
+    const shipSelect = document.createElement('select');
+    shipSelect.className = 'escort-ship-select';
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.textContent = '空位';
+    shipSelect.appendChild(empty);
+    for (const shipId of state.candidates) {
+      if (shipId === mainShip) continue;
+      const opt = document.createElement('option');
+      opt.value = shipId;
+      opt.textContent = shipId;
+      shipSelect.appendChild(opt);
+    }
+    shipSelect.value = assigned?.shipId ?? '';
+
+    // 角色选择
+    const roleSelect = document.createElement('select');
+    roleSelect.className = 'escort-role-select';
+    for (const role of state.roles) {
+      const opt = document.createElement('option');
+      opt.value = role.id;
+      opt.textContent = role.name;
+      roleSelect.appendChild(opt);
+    }
+    roleSelect.value = assigned?.role ?? 'gunner';
+    roleSelect.disabled = !assigned;
+
+    shipSelect.addEventListener('change', () => {
+      const next = state.assigned.map((a) => a.shipId);
+      const value = shipSelect.value;
+      if (!value) {
+        // 清空该位：移除该僚舰
+        const idx = next.indexOf(assigned?.shipId ?? '');
+        if (idx >= 0) next.splice(idx, 1);
+      } else {
+        if (assigned) next[i] = value;
+        else next.push(value);
+      }
+      // 角色随僚舰切换时重置为默认
+      if (value && value !== assigned?.shipId) {
+        session.setEscortRole(value, 'gunner');
+      }
+      session.setEscorts(next);
+      renderEscorts();
+    });
+
+    roleSelect.addEventListener('change', () => {
+      if (!assigned) return;
+      session.setEscortRole(assigned.shipId, roleSelect.value);
+      renderEscorts();
+    });
+
+    row.append(shipSelect, roleSelect);
+    container.appendChild(row);
+  }
 }
 
 /** 渲染舰船坞 */

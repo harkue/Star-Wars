@@ -15,7 +15,7 @@ import type { EventState } from '../event/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 6;
+export const SAVE_SCHEMA_VERSION = 7;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -84,6 +84,10 @@ export interface SaveData {
   dropPity: Record<string, number>;
   /** 体力状态（V3.0 A3） */
   stamina: StaminaState;
+  /** 僚舰角色（僚舰 ID → 角色 ID，V3.0 B1） */
+  escortRoles: Record<string, string>;
+  /** 已购买的额外僚舰位数量（V3.0 B1） */
+  extraEscortSlots: number;
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -143,6 +147,8 @@ export function createDefaultSave(): SaveData {
     events: createEventState(),
     dropPity: {},
     stamina: createStaminaState(),
+    escortRoles: {},
+    extraEscortSlots: 0,
     updatedAt: Date.now(),
   };
 }
@@ -201,6 +207,13 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
     ...data,
     schema_version: 6,
     stamina: data.stamina ?? createStaminaState(),
+  }),
+  // v6 → v7 新增僚舰角色与额外僚舰位（V3.0 B1）
+  6: (data) => ({
+    ...data,
+    schema_version: 7,
+    escortRoles: data.escortRoles ?? {},
+    extraEscortSlots: data.extraEscortSlots ?? 0,
   }),
 };
 

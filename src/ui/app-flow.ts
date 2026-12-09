@@ -33,6 +33,11 @@ import {
   staminaDisplay,
 } from '../core/stage/stamina.ts';
 import { performSweep } from '../core/stage/sweep.ts';
+import {
+  getEscortsConfig,
+  listEscortRoles,
+  maxEscortSlots,
+} from '../core/ship/escorts.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
 import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
@@ -593,6 +598,7 @@ export class GameSession {
       level: record?.level ?? 1,
       modules: record?.modules ?? [],
       escorts: this.save.snapshot.escorts ?? [],
+      escortRoles: { ...(this.save.snapshot.escortRoles ?? {}) },
     };
   }
 
@@ -603,7 +609,11 @@ export class GameSession {
         .filter(([, v]) => v.unlocked)
         .map(([k]) => k),
     ]);
-    const check = validateLoadout(loadout, unlocked);
+    const check = validateLoadout(
+      loadout,
+      unlocked,
+      this.save.snapshot.extraEscortSlots ?? 0,
+    );
     if (!check.ok) return check;
 
     this.save.mutate((data) => {
@@ -618,7 +628,68 @@ export class GameSession {
       rec.level = loadout.level;
       data.ships[loadout.shipId] = rec;
       data.escorts = loadout.escorts;
+      data.escortRoles = { ...(loadout.escortRoles ?? {}) };
       data.selectedShip = loadout.shipId;
+    });
+    return { ok: true };
+  }
+
+  /**
+   * 僚舰编队状态（V3.0 B1）
+   * 返回可选角色、已编队僚舰与可用僚舰位
+   */
+  escortsState(): {
+    slots: number;
+    extraSlots: number;
+    roles: { id: string; name: string; description: string }[];
+    assigned: { shipId: string; role: string }[];
+    candidates: string[];
+  } {
+    const cfg = getEscortsConfig();
+    const unlocked = new Set(
+      Object.entries(this.save.snapshot.ships)
+        .filter(([, v]) => v.unlocked)
+        .map(([k]) => k),
+    );
+    const assigned = (this.save.snapshot.escorts ?? []).map((shipId) => ({
+      shipId,
+      role: this.save.snapshot.escortRoles?.[shipId] ?? 'gunner',
+    }));
+    return {
+      slots: maxEscortSlots(this.save.snapshot.extraEscortSlots ?? 0),
+      extraSlots: this.save.snapshot.extraEscortSlots ?? 0,
+      roles: listEscortRoles(),
+      assigned,
+      candidates: [...unlocked],
+    };
+  }
+
+  /** 设置僚舰角色（V3.0 B1） */
+  setEscortRole(shipId: string, role: string): { ok: boolean; error?: string } {
+    const roles = getEscortsConfig().roles as Record<string, unknown>;
+    if (!roles[role]) return { ok: false, error: '僚舰角色不存在' };
+    this.save.mutate((data) => {
+      data.escortRoles = { ...(data.escortRoles ?? {}), [shipId]: role };
+    });
+    return { ok: true };
+  }
+
+  /** 编队僚舰（增删僚舰，V3.0 B1） */
+  setEscorts(shipIds: string[]): { ok: boolean; error?: string } {
+    const unlocked = new Set(
+      Object.entries(this.save.snapshot.ships)
+        .filter(([, v]) => v.unlocked)
+        .map(([k]) => k),
+    );
+    const slots = maxEscortSlots(this.save.snapshot.extraEscortSlots ?? 0);
+    if (shipIds.length > slots) {
+      return { ok: false, error: `僚舰最多 ${slots} 艘` };
+    }
+    if (shipIds.some((id) => !unlocked.has(id))) {
+      return { ok: false, error: '僚舰未解锁' };
+    }
+    this.save.mutate((data) => {
+      data.escorts = [...shipIds];
     });
     return { ok: true };
   }

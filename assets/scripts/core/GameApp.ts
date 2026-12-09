@@ -463,6 +463,30 @@ export class GameApp extends Component {
     this.shipyardView?.renderList(vm.ships, vm.selectedShipId, this.save.snapshot.ships);
   }
 
+  /**
+   * 设置僚舰角色（V3.0 B1）
+   * 角色：guardian 铁壁护卫 / gunner 火力哨戒 / support 维修支援
+   */
+  onSetEscortRole(shipId: string, role: string): void {
+    const result = this.session.setEscortRole(shipId, role);
+    if (!result.ok) return;
+    this.refreshShipyard();
+  }
+
+  /** 编队/取消编队僚舰（V3.0 B1） */
+  onToggleEscort(shipId: string): void {
+    const current = [...this.save.snapshot.escorts];
+    const idx = current.indexOf(shipId);
+    if (idx >= 0) {
+      current.splice(idx, 1);
+    } else {
+      current.push(shipId);
+    }
+    const result = this.session.setEscorts(current);
+    if (!result.ok) return;
+    this.refreshShipyard();
+  }
+
   /** 进入关卡准备页 */
   onOpenBriefing(stageId: string): void {
     this.session.openBriefing(stageId);

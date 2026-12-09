@@ -8,6 +8,7 @@
 import type { ShipConfig } from '../types.ts';
 import { modificationsData } from '../../config/data.ts';
 import { breakthroughBonus } from './breakthrough.ts';
+import { maxEscortSlots } from './escorts.ts';
 
 /** 改装件效果 */
 export interface ModuleEffect {
@@ -110,8 +111,10 @@ export interface Loadout {
   level: number;
   /** 装配的改装件 ID 列表（长度 ≤ 槽位数） */
   modules: string[];
-  /** 僚舰 ID 列表（最多 2） */
+  /** 僚舰 ID 列表（长度 ≤ 僚舰位上限） */
   escorts: string[];
+  /** 僚舰角色（僚舰 ID → 角色 ID，V3.0 B1） */
+  escortRoles?: Record<string, string>;
 }
 
 /** 默认出战配置 */
@@ -235,10 +238,14 @@ export function computeLoadoutStats(
   };
 }
 
-/** 校验出战配置是否合法 */
+/**
+ * 校验出战配置是否合法
+ * @param extraSlots 已购买的额外僚舰位（V3.0 B1）
+ */
 export function validateLoadout(
   loadout: Loadout,
   unlockedShips: Set<string>,
+  extraSlots = 0,
 ): { ok: boolean; error?: string } {
   const cfg = getModificationsConfig();
 
@@ -253,8 +260,8 @@ export function validateLoadout(
       return { ok: false, error: `改装件不存在: ${id}` };
     }
   }
-  if (loadout.escorts.length > 2) {
-    return { ok: false, error: '僚舰最多 2 艘' };
+  if (loadout.escorts.length > maxEscortSlots(extraSlots)) {
+    return { ok: false, error: `僚舰最多 ${maxEscortSlots(extraSlots)} 艘` };
   }
   for (const id of loadout.escorts) {
     if (!unlockedShips.has(id)) {

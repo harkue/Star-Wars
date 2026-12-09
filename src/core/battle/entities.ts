@@ -193,6 +193,10 @@ export interface Escort {
   bulletSpeed: number;
   /** 是否为导弹（追踪） */
   homing: boolean;
+  /** 僚舰角色（V3.0 B1：guardian/gunner/support） */
+  role: string;
+  /** 每秒为主舰修复的装甲量（V3.0 B1：维修支援角色） */
+  repairPerSecond: number;
 }
 
 /** 拾取物 */

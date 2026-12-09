@@ -9,6 +9,7 @@
  */
 import { computeLoadoutStats } from '../ship/loadout.ts';
 import { rareDropChance, regionDropBonus } from '../stage/drop-progression.ts';
+import { getEscortRole } from '../ship/escorts.ts';
 import type { Loadout, LoadoutStats } from '../ship/loadout.ts';
 import {
   ENEMY_EXIT_Y,
@@ -1136,23 +1137,33 @@ export class BattleWorld {
 
   /**
    * 创建僚舰（PRD §3.4）
-   * 僚舰继承主舰 40% 火力、无装甲，最多 2 艘。
+   * 僚舰继承主舰火力、无装甲；V3.0 B1 起按角色差异化：
+   * - guardian 铁壁护卫：低火力，给主舰提供护盾加成
+   * - gunner 火力哨戒：高火力高速输出
+   * - support 维修支援：中火力，持续修复主舰装甲
    */
   private setupEscorts(loadout: Loadout | undefined): void {
     this.escorts.length = 0;
     if (!loadout) return;
     const gun = this.opts.ship.mainGun;
-    // 僚舰火力 = 主舰 40%
-    const damage = this.stats.gunDamage * 0.4;
-    const bulletSpeed = gun.bulletSpeed * 0.8;
 
     const offsets: [number, number][] = [
       [-120, 40],
       [120, 40],
+      [-190, 120],
+      [190, 120],
     ];
 
-    loadout.escorts.slice(0, 2).forEach((shipId, i) => {
+    const roles = loadout.escortRoles ?? {};
+    loadout.escorts.slice(0, offsets.length).forEach((shipId, i) => {
       const off = offsets[i] ?? offsets[0]!;
+      const roleCfg = getEscortRole(roles[shipId] ?? 'gunner');
+      // 护盾加成：叠加到主舰护盾上限（仅 guardian / support 生效）
+      if (roleCfg.shieldBonusRatio > 0) {
+        const bonus = Math.round(this.player.maxShield * roleCfg.shieldBonusRatio);
+        this.player.maxShield += bonus;
+        this.player.shield += bonus;
+      }
       this.escorts.push({
         kind: 'escort',
         alive: true,
@@ -1163,22 +1174,29 @@ export class BattleWorld {
         offsetY: off[1],
         radius: 12,
         fireTimer: 0.8,
-        fireInterval: 1.2,
-        damage,
-        bulletSpeed,
+        fireInterval: roleCfg.fireInterval,
+        damage: this.stats.gunDamage * roleCfg.damageRatio,
+        bulletSpeed: gun.bulletSpeed * roleCfg.bulletSpeedRatio,
         homing: true,
+        role: roles[shipId] ?? 'gunner',
+        repairPerSecond: roleCfg.repairPerSecond,
       });
     });
   }
 
   /**
-   * 更新僚舰：跟随主舰 + 自动攻击
+   * 更新僚舰：跟随主舰 + 自动攻击 + 维修支援修复主舰
    * 僚舰无装甲，不会被击毁（PRD §3.4）
    */
   private updateEscorts(dt: number): void {
     const p = this.player;
     for (const esc of this.escorts) {
       if (!esc.alive) continue;
+
+      // 维修支援：为主舰持续修复装甲（V3.0 B1）
+      if (esc.repairPerSecond > 0 && p.alive && p.hp < p.maxHp) {
+        p.hp = Math.min(p.maxHp, p.hp + esc.repairPerSecond * dt);
+      }
 
       // 跟随：平滑移动到目标偏移位
       const targetX = p.x + esc.offsetX;

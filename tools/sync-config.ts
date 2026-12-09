@@ -38,6 +38,7 @@ const FILES = [
   'breakthrough.json',
   'shop.json',
   'stamina.json',
+  'escorts.json',
   'events.json',
 ];
 

@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T13:08:06.875Z
+ * 生成时间：2026-12-09T13:19:22.103Z
  */
 
 /** 来自 config/ships.json */
@@ -4936,7 +4936,8 @@ export const shopData = {
       "price": 2500,
       "currency": "starCoin",
       "type": "permanent",
-      "amount": 1
+      "amount": 1,
+      "effect": "extra_escort_slot"
     },
     {
       "id": "repair_discount",
@@ -5021,6 +5022,42 @@ export const staminaData = {
   "sweepCost": 3,
   "regenSecondsPerPoint": 300,
   "dailyRefill": 60
+} as const;
+
+/** 来自 config/escorts.json */
+export const escortsData = {
+  "baseSlots": 2,
+  "maxExtraSlots": 2,
+  "extraSlotItemId": "extra_escort_slot",
+  "roles": {
+    "guardian": {
+      "name": "铁壁护卫",
+      "description": "为玩家提供护盾加成，自身火力偏低",
+      "damageRatio": 0.25,
+      "bulletSpeedRatio": 0.8,
+      "fireInterval": 1.8,
+      "shieldBonusRatio": 0.15,
+      "repairPerSecond": 0
+    },
+    "gunner": {
+      "name": "火力哨戒",
+      "description": "高火力压制，弹速更快",
+      "damageRatio": 0.65,
+      "bulletSpeedRatio": 0.95,
+      "fireInterval": 0.9,
+      "shieldBonusRatio": 0,
+      "repairPerSecond": 0
+    },
+    "support": {
+      "name": "维修支援",
+      "description": "持续修复主舰装甲，并提供少量护盾",
+      "damageRatio": 0.3,
+      "bulletSpeedRatio": 0.8,
+      "fireInterval": 1.4,
+      "shieldBonusRatio": 0.05,
+      "repairPerSecond": 1.2
+    }
+  }
 } as const;
 
 /** 来自 config/events.json */
@@ -5271,5 +5308,6 @@ export const ALL_CONFIG_DATA = {
   'breakthrough.json': breakthroughData,
   'shop.json': shopData,
   'stamina.json': staminaData,
+  'escorts.json': escortsData,
   'events.json': eventsData,
 } as const;

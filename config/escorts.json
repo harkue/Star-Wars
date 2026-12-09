@@ -1,0 +1,34 @@
+{
+  "baseSlots": 2,
+  "maxExtraSlots": 2,
+  "extraSlotItemId": "extra_escort_slot",
+  "roles": {
+    "guardian": {
+      "name": "铁壁护卫",
+      "description": "为玩家提供护盾加成，自身火力偏低",
+      "damageRatio": 0.25,
+      "bulletSpeedRatio": 0.8,
+      "fireInterval": 1.8,
+      "shieldBonusRatio": 0.15,
+      "repairPerSecond": 0
+    },
+    "gunner": {
+      "name": "火力哨戒",
+      "description": "高火力压制，弹速更快",
+      "damageRatio": 0.65,
+      "bulletSpeedRatio": 0.95,
+      "fireInterval": 0.9,
+      "shieldBonusRatio": 0,
+      "repairPerSecond": 0
+    },
+    "support": {
+      "name": "维修支援",
+      "description": "持续修复主舰装甲，并提供少量护盾",
+      "damageRatio": 0.3,
+      "bulletSpeedRatio": 0.8,
+      "fireInterval": 1.4,
+      "shieldBonusRatio": 0.05,
+      "repairPerSecond": 1.2
+    }
+  }
+}

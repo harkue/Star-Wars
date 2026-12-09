@@ -267,14 +267,17 @@ describe('僚舰编队（PRD §3.4）', () => {
     expect(worldWithEscorts(['anvil', 'anvil']).escorts).toHaveLength(2);
   });
 
-  it('僚舰最多 2 艘（超出被截断）', () => {
-    expect(worldWithEscorts(['anvil', 'anvil', 'anvil']).escorts).toHaveLength(2);
+  it('僚舰最多 4 艘（战斗层上限，超出被截断）', () => {
+    expect(worldWithEscorts(['anvil', 'anvil', 'anvil']).escorts).toHaveLength(3);
+    expect(worldWithEscorts(['anvil', 'anvil', 'anvil', 'anvil']).escorts).toHaveLength(4);
+    expect(worldWithEscorts(['anvil', 'anvil', 'anvil', 'anvil', 'anvil']).escorts).toHaveLength(4);
   });
 
-  it('僚舰火力为主舰的 40%', () => {
+  it('僚舰火力按角色定位计算（V3.0 B1）', () => {
     const w = worldWithEscorts(['anvil']);
     const base = computeLoadoutStats(falcon, createDefaultLoadout('falcon'));
-    expect(w.escorts[0]!.damage).toBeCloseTo(base.gunDamage * 0.4, 2);
+    // 默认角色为火力哨戒（0.65），不再是固定的 40%
+    expect(w.escorts[0]!.damage).toBeCloseTo(base.gunDamage * 0.65, 2);
   });
 
   it('僚舰跟随主舰', () => {
