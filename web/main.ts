@@ -150,6 +150,8 @@ window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 
 // ── 演出 ──────────────────────────────────────────────────
 const effects = new Effects();
+/** 拾取飘字（V3.0 C3：+N 反馈） */
+const floatingTexts: { x: number; y: number; text: string; age: number; color: string }[] = [];
 /** 待显示的结算结果（等待演出结束后展示） */
 let pendingResult: Parameters<typeof showResult>[0] | null = null;
 /** 上一帧的敌人存活集合，用于检测新击破 */
@@ -643,13 +645,22 @@ function render(world: BattleWorld | null): void {
     ctx.strokeRect(cx(t.x) - 24, cy(t.y) - 24, 48, 48);
   }
 
-  // 敌方弹幕（细化）：直射 → 紫红光珠贴图；散射/抛物 → 紫红散射珠
+  // 敌方弹幕（V3.0 C3：按弹幕型配色区分直射/散射/环射/螺旋/落石/炮塔）
+  const BULLET_COLORS: Record<string, string> = {
+    direct: 'rgba(255,92,224,0.55)',
+    spread: 'rgba(255,92,224,0.55)',
+    fan: 'rgba(255,140,62,0.6)',
+    ring: 'rgba(196,107,255,0.6)',
+    spiral: 'rgba(255,122,217,0.6)',
+    lava: 'rgba(255,157,60,0.65)',
+    turret: 'rgba(80,220,255,0.6)',
+  };
   world.enemyBullets.forEach((b) => {
     const lobbed = b.gravity > 0 || Math.abs(b.vx) > 40;
     const path = lobbed ? RES.bullet('enemy_spread') : RES.bullet('enemy_direct');
     drawBullet(
       b.x, b.y, b.vx, b.vy,
-      'rgba(255,92,224,0.55)',
+      BULLET_COLORS[b.pattern] ?? 'rgba(255,92,224,0.55)',
       path,
       Math.max(10, b.radius * 1.6),
       () => {
@@ -689,15 +700,41 @@ function render(world: BattleWorld | null): void {
     );
   });
 
-  // 拾取物
-  // 拾取物（#67：贴图渲染，缺资源回退色块）
+  // 拾取物（V3.0 C3：按 item 配色 + 脉冲 + 磁吸光环；贴图优先）
+  // 资源缺失时按 item 用程序化色块，保证八种掉落一眼可辨
+  const PICKUP_COLORS: Record<string, string> = {
+    energy: '#ffd94a',
+    ammo: '#7dff8a',
+    star_coin: '#ffcf5c',
+    material: '#8fa8ff',
+    crystal: '#c46bff',
+    shield_module: '#4ce0ff',
+    blueprint: '#ff9d5c',
+    skin_shard: '#ff7ad9',
+  };
   world.pickups.forEach((p) => {
     const path = RES.pickup(p.item);
     const img = images.get(path);
+    // 脉冲：随存活时间轻微缩放（4% 幅度，1.6s 周期）
+    const pulse = 1 + Math.sin(p.life * 4) * 0.04;
     if (img) {
-      drawSprite(img, p.x, p.y, 26);
+      drawSprite(img, p.x, p.y, 26 * pulse);
     } else {
-      drawCircle(p.x, p.y, 10, '#7dff8a');
+      drawCircle(p.x, p.y, 10 * pulse, PICKUP_COLORS[p.item] ?? '#7dff8a');
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.item === 'blueprint' ? 'B' : '', cx(p.x), cy(p.y) + 4);
+    }
+    // 磁吸光环：靠近玩家时显示吸引范围提示
+    const pdx = world.player.x - p.x;
+    const pdy = world.player.y - p.y;
+    if (Math.hypot(pdx, pdy) < 170) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx(p.x), cy(p.y), 14, 0, Math.PI * 2);
+      ctx.stroke();
     }
   });
 
@@ -732,12 +769,16 @@ function render(world: BattleWorld | null): void {
   }
 
 
-  // 音效触发
-  const now = performance.now();
-  if (world.playerBullets.countAlive() > 0 && now - lastSfx.shot > 120) {
-    lastSfx.shot = now;
-    playSfx('sfx_player_shot.01.ogg', 0.25);
-  }
+  // 拾取飘字（V3.0 C3）：向上漂浮并淡出
+  floatingTexts.forEach((f) => {
+    const alpha = Math.max(0, 1 - f.age / 0.8);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = f.color;
+    ctx.font = 'bold 16px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(f.text, cx(f.x), cy(f.y) - f.age * 60);
+    ctx.globalAlpha = 1;
+  });
 
   ctx.restore();
 }
@@ -909,6 +950,38 @@ function frame(now: number): void {
   }
 
   const world = session.currentRunner?.battleWorld ?? null;
+  // V3.0 C3：消费逻辑层事件 —— 命中火花 / 拾取飘字与音效 / 射击音效
+  if (world) {
+    const nowSfx = performance.now();
+    for (const ev of world.drainEvents()) {
+      if (ev.type === 'hit') {
+        effects.hit(ev.x, ev.y);
+        if (nowSfx - lastSfx.hit > 50) {
+          lastSfx.hit = nowSfx;
+          playSfx('sfx_enemy_hit.01.ogg', 0.18);
+        }
+      } else if (ev.type === 'pickup') {
+        floatingTexts.push({
+          x: world.player.x,
+          y: world.player.y - 40,
+          text: `+${ev.amount}`,
+          age: 0,
+          color: ev.item === 'energy' ? '#ffd94a' : '#7dff8a',
+        });
+        playSfx('sfx_pickup.01.ogg', 0.3);
+      } else if (ev.type === 'shoot') {
+        if (nowSfx - lastSfx.shot > 90) {
+          lastSfx.shot = nowSfx;
+          playSfx('sfx_player_shot.01.ogg', 0.22);
+        }
+      }
+    }
+    // 飘字寿命推进
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      floatingTexts[i]!.age += dt;
+      if (floatingTexts[i]!.age > 0.8) floatingTexts.splice(i, 1);
+    }
+  }
   render(world, now / 1000);
   updateHud(world);
   updateTutorial(world);

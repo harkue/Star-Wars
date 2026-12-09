@@ -103,9 +103,9 @@ export const ASSET_PATHS = {
   bullet: (id: string): string => `resources/bullets/bullet_${id}_01`,
   /** 特效 */
   effect: (id: string): string => `resources/effects/effect_${id}_01`,
-  /** 拾取物 */
+  /** 拾取物（star_coin 的资源文件名为 coin） */
   pickup: (id: string, variant = 'common'): string =>
-    `resources/pickups/pickup_${id}_${variant}_01`,
+    `resources/pickups/pickup_${id === 'star_coin' ? 'coin' : id}_${variant}_01`,
   /** 场景背景（layer：far / mid / near，对应视差 1/2/3 层） */
   background: (location: string, layer: string): string =>
     `resources/backgrounds/bg_${location}_${layer}_01`,

@@ -236,6 +236,18 @@ export class BattleView extends Component {
   private pickupCursor = 0;
   private pickupNodes: Node[] = [];
 
+  /** 拾取物按 item 的配色（V3.0 C3：八种掉落一眼可辨；cc.Color 为 interface，直接用字面量） */
+  private static readonly PICKUP_COLORS: Record<string, { r: number; g: number; b: number; a: number }> = {
+    energy: { r: 255, g: 217, b: 74, a: 255 },
+    ammo: { r: 125, g: 255, b: 138, a: 255 },
+    star_coin: { r: 255, g: 207, b: 92, a: 255 },
+    material: { r: 143, g: 168, b: 255, a: 255 },
+    crystal: { r: 196, g: 107, b: 255, a: 255 },
+    shield_module: { r: 76, g: 224, b: 255, a: 255 },
+    blueprint: { r: 255, g: 157, b: 92, a: 255 },
+    skin_shard: { r: 255, g: 122, b: 217, a: 255 },
+  };
+
   private recyclePickups(world: BattleWorld): void {
     let index = 0;
     world.pickups.forEach((p) => {
@@ -245,6 +257,11 @@ export class BattleView extends Component {
         this.pickupNodes[index] = node;
       }
       node.setPosition(p.x * this.scaleFactor, p.y * this.scaleFactor, 0);
+      // 按 item 染色（模板贴图统一，靠颜色区分种类）
+      const sprite = node.getComponentInChildren(Sprite);
+      if (sprite) {
+        sprite.color = BattleView.PICKUP_COLORS[p.item] ?? { r: 125, g: 255, b: 138, a: 255 };
+      }
       node.active = true;
       index += 1;
     });

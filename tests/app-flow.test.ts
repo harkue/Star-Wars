@@ -31,6 +31,7 @@ function killPlayer(session: GameSession): void {
     radius: 10,
     damage: 99,
     gravity: 0,
+    pattern: 'direct',
     life: 5,
   });
   session.update(1 / 60, IDLE);

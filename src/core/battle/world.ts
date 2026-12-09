@@ -26,6 +26,7 @@ import {
 import type {
   Enemy,
   EnemyBullet,
+  EnemyBulletPattern,
   Pickup,
   Player,
   PlayerBullet,
@@ -602,6 +603,7 @@ export class BattleWorld {
         radius: 12,
         damage: Math.round(10 * this.opts.enemyDamageMultiplier),
         gravity: 0,
+        pattern: 'direct',
         life: 8,
       };
       this.enemyBullets.add(bullet);
@@ -672,6 +674,45 @@ export class BattleWorld {
     // 相位隐身
     else if (skill.id === 'phase_cloak') {
       p.invincibleTimer = Math.max(p.invincibleTimer, skill.duration);
+    }
+    // 导弹齐射（Thor）：一次释放 12 枚扇形追踪弹（V3.0 C3）
+    else if (skill.id === 'missile_salvo') {
+      const count = skill.params.missileCount ?? 12;
+      const damage = skill.params.missileDamage ?? 25;
+      const arc = ((skill.params.fireArcDegrees ?? 120) * Math.PI) / 180;
+      for (let i = 0; i < count; i++) {
+        const t = count > 1 ? i / (count - 1) - 0.5 : 0;
+        const angle = -Math.PI / 2 + t * arc;
+        // 优先锁定最近的存活敌机；无目标则直飞
+        let targetId = 0;
+        let bestDist = Infinity;
+        this.enemies.forEach((en) => {
+          if (!en.alive) return;
+          const d = (en.x - p.x) ** 2 + (en.y - p.y) ** 2;
+          if (d < bestDist) {
+            bestDist = d;
+            targetId = en.id;
+          }
+        });
+        this.playerBullets.add({
+          kind: 'playerBullet',
+          alive: true,
+          x: p.x + Math.cos(angle) * 30,
+          y: p.y - p.radius + Math.sin(angle) * 30,
+          vx: Math.cos(angle) * 620,
+          vy: Math.sin(angle) * 620,
+          radius: 7,
+          damage,
+          pierce: 1,
+          hitIds: new Set(),
+          splashRadius: 0,
+          splashFactor: 0,
+          homingTarget: targetId,
+          homingTurn: 200,
+          life: 3,
+        });
+      }
+      this.events.push({ type: 'shoot', x: p.x, y: p.y - p.radius });
     }
 
     this.events.push({ type: 'skillActivated', skillId: skill.id });
@@ -1077,7 +1118,7 @@ export class BattleWorld {
     const offset = e.behaviorTimer * 7;
     for (let i = 0; i < count; i++) {
       const angle = ((i / count) * 360 + offset) * (Math.PI / 180);
-      this.spawnBossBullet(e, angle, speed, e.bulletDamage);
+      this.spawnBossBullet(e, angle, speed, e.bulletDamage, 'ring');
     }
   }
 
@@ -1088,7 +1129,7 @@ export class BattleWorld {
     const spread = 0.9;
     for (let i = 0; i < count; i++) {
       const offset = count === 1 ? 0 : (i / (count - 1) - 0.5) * spread;
-      this.spawnBossBullet(e, base + offset, speed, e.bulletDamage);
+      this.spawnBossBullet(e, base + offset, speed, e.bulletDamage, 'fan');
     }
   }
 
@@ -1097,7 +1138,7 @@ export class BattleWorld {
     const base = e.behaviorTimer * 11;
     for (let i = 0; i < count; i++) {
       const angle = ((i / count) * 360 + base) * (Math.PI / 180);
-      this.spawnBossBullet(e, angle, 260, e.bulletDamage);
+      this.spawnBossBullet(e, angle, 260, e.bulletDamage, 'spiral');
     }
   }
 
@@ -1115,7 +1156,7 @@ export class BattleWorld {
       const flightTime = Math.max(0.9, Math.min(2.0, dist / 600));
       const vx = dx / flightTime;
       const vy = dy / flightTime - 0.5 * 900 * flightTime;
-      const bullet = this.makeBossBullet(e, 0, 0, e.bulletDamage + 6);
+      const bullet = this.makeBossBullet(e, 0, 0, e.bulletDamage + 6, 'lava');
       bullet.x = e.x;
       bullet.y = e.y;
       bullet.vx = vx;
@@ -1132,7 +1173,7 @@ export class BattleWorld {
       const turretAngle = base + (t / turretCount) * 360;
       for (let k = 0; k < shotsPerTurret; k++) {
         const angle = turretAngle * (Math.PI / 180) + (k / shotsPerTurret) * 0.5;
-        this.spawnBossBullet(e, angle, 380, Math.max(6, e.bulletDamage - 3));
+        this.spawnBossBullet(e, angle, 380, Math.max(6, e.bulletDamage - 3), 'turret');
       }
     }
   }
@@ -1143,6 +1184,7 @@ export class BattleWorld {
     angle: number,
     speed: number,
     damage: number,
+    pattern: EnemyBulletPattern = 'direct',
   ): EnemyBullet {
     return {
       kind: 'enemyBullet',
@@ -1154,6 +1196,7 @@ export class BattleWorld {
       radius: 12,
       damage,
       gravity: 0,
+      pattern,
       life: 8,
     };
   }
@@ -1164,8 +1207,9 @@ export class BattleWorld {
     angle: number,
     speed: number,
     damage: number,
+    pattern?: EnemyBulletPattern,
   ): void {
-    this.enemyBullets.add(this.makeBossBullet(e, angle, speed, damage));
+    this.enemyBullets.add(this.makeBossBullet(e, angle, speed, damage, pattern));
   }
 
   /**
@@ -1711,12 +1755,16 @@ export class BattleWorld {
 
     for (let i = 0; i < count; i++) {
       let angle = baseAngle;
+      let pattern: EnemyBulletPattern = 'direct';
       if (e.firePattern === 'spread') {
         angle += (i - (count - 1) / 2) * 14;
+        pattern = 'spread';
       } else if (e.firePattern === 'fan') {
         angle += (i - (count - 1) / 2) * 22;
+        pattern = 'fan';
       } else if (e.firePattern === 'ring') {
         angle = (i / count) * 360;
+        pattern = 'ring';
       }
       const rad = (angle * Math.PI) / 180;
       const bullet: EnemyBullet = {
@@ -1729,6 +1777,7 @@ export class BattleWorld {
         radius: 10,
         damage: e.bulletDamage,
         gravity: 0,
+        pattern,
         life: 6,
       };
       this.enemyBullets.add(bullet);
@@ -1740,6 +1789,30 @@ export class BattleWorld {
 
   private updatePlayerBullets(dt: number): void {
     this.playerBullets.forEach((b) => {
+      // 追踪弹（僚舰导弹）：按 homingTurn 转向目标
+      if (b.homingTarget > 0) {
+        const holder: { e: Enemy | null } = { e: null };
+        this.enemies.forEach((e) => {
+          if (e.alive && e.id === b.homingTarget) holder.e = e;
+        });
+        const target = holder.e;
+        if (target && target.alive) {
+          const desired = Math.atan2(target.y - b.y, target.x - b.x);
+          const current = Math.atan2(b.vy, b.vx);
+          let diff = desired - current;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const maxTurn = (b.homingTurn * Math.PI) / 180;
+          const turn = Math.max(-maxTurn, Math.min(maxTurn, diff));
+          const speed = Math.hypot(b.vx, b.vy);
+          const next = current + turn;
+          b.vx = Math.cos(next) * speed;
+          b.vy = Math.sin(next) * speed;
+        } else {
+          // 目标已亡：直飞，不再追踪
+          b.homingTarget = 0;
+        }
+      }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.life -= dt;
@@ -1762,11 +1835,29 @@ export class BattleWorld {
   }
 
   private updatePickups(dt: number): void {
+    const p = this.player;
     this.pickups.forEach((pu) => {
+      pu.life -= dt;
+      if (pu.life <= 0) {
+        pu.alive = false;
+        return;
+      }
+      // 磁吸：靠近玩家后加速吸向玩家（V3.0 C3 手感细化）
+      const dx = p.x - pu.x;
+      const dy = p.y - pu.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 0 && dist < 170) {
+        const pull = 560 * (1 - dist / 170);
+        pu.vx += (dx / dist) * pull * dt;
+        pu.vy += (dy / dist) * pull * dt;
+      }
+      // 缓慢下沉，避免战场堆积
+      pu.vy += 26 * dt;
       pu.x += pu.vx * dt;
       pu.y += pu.vy * dt;
       pu.vx *= 1 - Math.min(1, dt * 2);
       pu.vy *= 1 - Math.min(1, dt * 2);
+      if (pu.y > SCREEN.height + 40) pu.alive = false;
     });
   }
 
@@ -2087,6 +2178,8 @@ export class BattleWorld {
         radius: 12,
         item,
         amount,
+        // V3.0 C3：12s 过期 + 磁吸，避免战场堆积
+        life: 12,
       };
       this.pickups.add(pu);
     };

@@ -110,9 +110,10 @@ function injectBullets(w: BattleWorld, count: number): void {
       vx: 0,
       vy: 180,
       radius: 10,
-      damage: 6,
+      damage: 10,
       gravity: 0,
-      life: 60,
+      pattern: 'direct',
+      life: 8,
     });
   }
 }

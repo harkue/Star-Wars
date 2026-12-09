@@ -31,6 +31,16 @@ export interface PlayerBullet {
   life: number;
 }
 
+/** 敌方子弹弹幕型（供表现层配色区分） */
+export type EnemyBulletPattern =
+  | 'direct'
+  | 'spread'
+  | 'fan'
+  | 'ring'
+  | 'spiral'
+  | 'lava'
+  | 'turret';
+
 /** 敌方子弹 */
 export interface EnemyBullet {
   kind: 'enemyBullet';
@@ -43,6 +53,8 @@ export interface EnemyBullet {
   damage: number;
   /** 抛物线弹的额外下坠加速度 */
   gravity: number;
+  /** 弹幕型（表现层配色区分） */
+  pattern: EnemyBulletPattern;
   /** 存活时间（秒） */
   life: number;
 }
@@ -210,6 +222,8 @@ export interface Pickup {
   radius: number;
   item: string;
   amount: number;
+  /** 存活时间（秒），超时消散（避免战场堆积） */
+  life: number;
 }
 
 /** 实体联合类型 */

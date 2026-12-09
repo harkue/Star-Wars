@@ -138,7 +138,7 @@ describe('无敌帧机制', () => {
     w.enemyBullets.add({
       kind: 'enemyBullet', alive: true,
       x: w.player.x, y: w.player.y, vx: 0, vy: 0,
-      radius: 10, damage: 8, gravity: 0, life: 5,
+      radius: 10, damage: 8, gravity: 0, pattern: 'direct', life: 5,
     });
     // 护盾会先吸收伤害，扣血计入 damageTaken；无敌帧必定触发
     const shieldBefore = w.player.shield;
@@ -196,6 +196,7 @@ describe('击杀与掉落', () => {
       radius: 12,
       item: 'energy',
       amount: 10,
+      life: 12,
     });
     const e0 = w.player.energy;
     step(w, 0.05);
@@ -243,7 +244,7 @@ describe('关卡流程与胜负', () => {
     w.enemyBullets.add({
       kind: 'enemyBullet', alive: true,
       x: w.player.x, y: w.player.y, vx: 0, vy: 0,
-      radius: 10, damage: 50, gravity: 0, life: 5,
+      radius: 10, damage: 50, gravity: 0, pattern: 'direct', life: 5,
     });
     step(w, 0.1);
     expect(w.finished).toBe(true);
@@ -261,7 +262,7 @@ describe('关卡流程与胜负', () => {
     w.enemyBullets.add({
       kind: 'enemyBullet', alive: true,
       x: w.player.x, y: w.player.y, vx: 0, vy: 0,
-      radius: 10, damage: 50, gravity: 0, life: 5,
+      radius: 10, damage: 50, gravity: 0, pattern: 'direct', life: 5,
     });
     step(w, 0.1);
     expect(w.outcome?.victory).toBe(false);
