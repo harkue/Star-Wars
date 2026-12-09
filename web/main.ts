@@ -17,7 +17,7 @@ import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import type { StageSummary } from '../src/ui/view-models.ts';
-import { listActiveEventStages } from '../src/core/event/index.ts';
+import { listActiveEventStages, getEventConfig } from '../src/core/event/index.ts';
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig, normalizeRewardSummary } from '../src/core/shop/index.ts';
@@ -2023,6 +2023,84 @@ function openEvents(): void {
   renderEvents();
 }
 
+/**
+ * 渲染活动材料兑换面板（V3.0 C2）
+ * 按持有材料聚合各活动的兑换项；活动结束后材料保留仍可兑换
+ */
+function renderEventExchanges(message: HTMLElement | null): void {
+  const panel = document.getElementById('event-exchange');
+  if (!panel) return;
+  panel.textContent = '';
+
+  const events = getEventConfig().events;
+  // material → { eventId, 兑换项 }
+  const byMaterial = new Map<
+    string,
+    { eventId: string; eventName: string; exchanges: { id: string; label: string; cost: number; rewardText: string }[] }
+  >();
+  for (const ev of events) {
+    for (const ex of ev.exchange ?? []) {
+      let group = byMaterial.get(ex.material);
+      if (!group) {
+        group = { eventId: ev.id, eventName: ev.name, exchanges: [] };
+        byMaterial.set(ex.material, group);
+      }
+      group.exchanges.push({
+        id: ex.id,
+        label: ex.label ?? ex.material,
+        cost: ex.cost,
+        rewardText: Object.entries(ex.reward).map(([k, v]) => `${k} ×${v}`).join(' + '),
+      });
+    }
+  }
+
+  const materials = session.eventMaterials();
+  let hasAny = false;
+  for (const [material, group] of byMaterial) {
+    const have = materials[material] ?? 0;
+    if (have <= 0) continue;
+    hasAny = true;
+    const section = document.createElement('div');
+    section.className = 'event-exchange-section';
+    const title = document.createElement('div');
+    title.className = 'event-exchange-title';
+    title.textContent = `${material} ×${have}（来源：${group.eventName}）`;
+    section.appendChild(title);
+    for (const ex of group.exchanges) {
+      const row = document.createElement('div');
+      row.className = 'event-exchange-row';
+      const info = document.createElement('span');
+      info.textContent = `${ex.label} → ${ex.rewardText}（消耗 ${ex.cost}）`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '兑换';
+      btn.disabled = have < ex.cost;
+      btn.addEventListener('click', () => {
+        const r = session.exchangeEvent(group.eventId, ex.id);
+        if (message) {
+          message.textContent = r.success
+            ? `兑换成功：${ex.label} → ${Object.entries(r.rewards ?? {}).map(([k, v]) => `${k} ×${v}`).join('，')}`
+            : (r.error ?? '兑换失败');
+        }
+        if (r.success) {
+          renderEvents();
+          renderMainMenu();
+        }
+      });
+      row.append(info, btn);
+      section.appendChild(row);
+    }
+    panel.appendChild(section);
+  }
+
+  if (!hasAny) {
+    const empty = document.createElement('p');
+    empty.className = 'empty small';
+    empty.textContent = '暂无活动材料 · 通关限时活动关卡获取';
+    panel.appendChild(empty);
+  }
+}
+
 /** 渲染节日活动 */
 function renderEvents(): void {
   const container = document.getElementById('events-list');
@@ -2032,6 +2110,9 @@ function renderEvents(): void {
   container.textContent = '';
   if (pastShop) pastShop.textContent = '';
   if (message) message.textContent = '';
+
+  // V3.0 C2：活动材料兑换面板（持有材料即可兑换，活动结束后仍可用）
+  renderEventExchanges(message);
 
   const list = session.eventsList();
   if (list.length === 0) {

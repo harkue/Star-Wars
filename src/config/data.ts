@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T13:54:01.675Z
+ * 生成时间：2026-12-09T15:04:34.594Z
  */
 
 /** 来自 config/ships.json */
@@ -5232,6 +5232,27 @@ export const eventsData = {
           "currency": "starCoin",
           "image": "player_falcon_victory_01"
         }
+      ],
+      "exchange": [
+        {
+          "id": "exchange_coin",
+          "material": "festival_token",
+          "cost": 10,
+          "reward": {
+            "starCoin": 3000
+          },
+          "label": "星币 ×3000"
+        },
+        {
+          "id": "exchange_shard",
+          "material": "festival_token",
+          "cost": 20,
+          "reward": {
+            "skinShard": 30,
+            "crystal": 5
+          },
+          "label": "皮肤碎片 ×30 + 晶体 ×5"
+        }
       ]
     },
     {
@@ -5283,6 +5304,27 @@ export const eventsData = {
           "price": 15000,
           "currency": "starCoin",
           "image": "player_anvil_victory_01"
+        }
+      ],
+      "exchange": [
+        {
+          "id": "exchange_coin",
+          "material": "spring_token",
+          "cost": 15,
+          "reward": {
+            "starCoin": 3000
+          },
+          "label": "星币 ×3000"
+        },
+        {
+          "id": "exchange_shard",
+          "material": "spring_token",
+          "cost": 30,
+          "reward": {
+            "skinShard": 30,
+            "crystal": 5
+          },
+          "label": "皮肤碎片 ×30 + 晶体 ×5"
         }
       ]
     },
@@ -5343,6 +5385,27 @@ export const eventsData = {
           "currency": "starCoin",
           "image": "player_swift_battle_01"
         }
+      ],
+      "exchange": [
+        {
+          "id": "exchange_coin",
+          "material": "summer_token",
+          "cost": 12,
+          "reward": {
+            "starCoin": 2500
+          },
+          "label": "星币 ×2500"
+        },
+        {
+          "id": "exchange_shard",
+          "material": "summer_token",
+          "cost": 24,
+          "reward": {
+            "skinShard": 25,
+            "crystal": 4
+          },
+          "label": "皮肤碎片 ×25 + 晶体 ×4"
+        }
       ]
     },
     {
@@ -5401,6 +5464,27 @@ export const eventsData = {
           "price": 15000,
           "currency": "starCoin",
           "image": "player_thor_battle_01"
+        }
+      ],
+      "exchange": [
+        {
+          "id": "exchange_coin",
+          "material": "autumn_token",
+          "cost": 12,
+          "reward": {
+            "starCoin": 2500
+          },
+          "label": "星币 ×2500"
+        },
+        {
+          "id": "exchange_shard",
+          "material": "autumn_token",
+          "cost": 24,
+          "reward": {
+            "skinShard": 25,
+            "crystal": 4
+          },
+          "label": "皮肤碎片 ×25 + 晶体 ×4"
         }
       ]
     }

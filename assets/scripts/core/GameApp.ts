@@ -343,12 +343,27 @@ export class GameApp extends Component {
   private refreshEvents(): void {
     const list = this.session.eventsList();
     const past = this.session.pastShopList();
+    // V3.0 C2：兑换回调注入（活动条目内动态克隆的兑换按钮）
+    if (this.eventsView) {
+      this.eventsView.onExchange = (eventId, exchangeId) => {
+        this.exchangeEvent(eventId, exchangeId);
+      };
+    }
     this.eventsView?.render(list, this.save.snapshot.events, past);
   }
 
   /** 领取活动登录赠送（编辑器连线调用） */
   claimEventGift(eventId: string): void {
     const result = this.session.claimEventGift(eventId);
+    if (result.success) {
+      this.refreshEvents();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V3.0 C2：活动材料兑换（编辑器连线调用） */
+  exchangeEvent(eventId: string, exchangeId: string): void {
+    const result = this.session.exchangeEvent(eventId, exchangeId);
     if (result.success) {
       this.refreshEvents();
       this.mainMenuView?.render(this.session.mainMenu());

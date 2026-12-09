@@ -58,8 +58,11 @@ import {
   claimEventLoginGift,
   createEventState,
   eventPhase,
+  exchangeEventMaterial,
   getActiveEventStage,
+  getEventConfig,
   listEvents,
+  listEventExchanges,
   listPastShop,
 } from '../core/event/index.ts';
 import type { EventDisplay } from '../core/event/index.ts';
@@ -386,6 +389,11 @@ export class GameSession {
     return listPastShop();
   }
 
+  /** V3.0 C2：玩家持有的活动材料（界面渲染用） */
+  eventMaterials(): Record<string, number> {
+    return { ...this.save.snapshot.events.materials };
+  }
+
   /** 领取活动登录赠送并立即写盘 */
   claimEventGift(eventId: string): ReturnType<typeof claimEventLoginGift> {
     const result = claimEventLoginGift(this.save.snapshot.events, eventId);
@@ -394,6 +402,31 @@ export class GameSession {
       track(EVENTS.EVENT_GIFT_CLAIM, { eventId });
     }
     return result;
+  }
+
+  /**
+   * V3.0 C2：用活动材料兑换永久内容（PRD §12.3）
+   * 材料不足或兑换项不存在时失败；成功后扣料、入账货币并写盘
+   */
+  exchangeEvent(
+    eventId: string,
+    exchangeId: string,
+  ): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const exchange = listEventExchanges(eventId).find((e) => e.id === exchangeId);
+    if (!exchange) return { success: false, error: '兑换项不存在' };
+
+    const result = exchangeEventMaterial(
+      this.save.snapshot.events,
+      exchange.material,
+      exchange.cost,
+      {},
+    );
+    if (!result.success) return result;
+
+    this.save.addCurrency(exchange.reward);
+    this.save.flush();
+    track(EVENTS.EVENT_EXCHANGE, { eventId, exchangeId });
+    return { success: true, rewards: exchange.reward };
   }
 
   // ── 签到 / 每日挑战操作 ──────────────────────────────

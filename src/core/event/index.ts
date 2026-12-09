@@ -60,6 +60,22 @@ export interface EventConfig {
     currency: string;
     image: string;
   }[];
+  /**
+   * V3.0 C2：活动材料兑换目录（限定材料 → 永久内容）
+   * 活动结束后材料仍可兑换（PRD §12.3）
+   */
+  exchange?: {
+    /** 兑换项 ID */
+    id: string;
+    /** 消耗的活动材料 */
+    material: string;
+    /** 消耗数量 */
+    cost: number;
+    /** 奖励（货币键 → 数量） */
+    reward: Record<string, number>;
+    /** 展示名 */
+    label?: string;
+  }[];
 }
 
 /** 读取活动配置 */
@@ -219,6 +235,17 @@ export function claimEventLoginGift(
 export function listEventStages(eventId: string): EventConfig['stages'] {
   const event = getEventConfig().events.find((e) => e.id === eventId);
   return event ? event.stages : [];
+}
+
+/**
+ * V3.0 C2：活动材料兑换目录
+ * @param eventId 活动 ID
+ */
+export function listEventExchanges(
+  eventId: string,
+): NonNullable<EventConfig['exchange']> {
+  const event = getEventConfig().events.find((e) => e.id === eventId);
+  return event?.exchange ?? [];
 }
 
 /**

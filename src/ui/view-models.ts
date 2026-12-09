@@ -18,7 +18,8 @@ import {
   getBreakthroughCost,
 } from '../core/ship/breakthrough.ts';
 import { staminaDisplay } from '../core/stage/stamina.ts';
-import { getActiveEventStage } from '../core/event/index.ts';
+import { getActiveEventStage, listEventExchanges } from '../core/event/index.ts';
+import type { EventState } from '../core/event/index.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
 import { computeUnlockedShips, computeUnlockedStages, listShips } from './screens.ts';
 
@@ -379,6 +380,49 @@ export function buildStageBriefing(
       0,
     ),
   };
+}
+
+// ── 活动材料兑换（V3.0 C2） ────────────────────────────────
+
+/** 活动材料兑换条目（界面可直接渲染） */
+export interface EventExchangeItem {
+  /** 兑换项 ID */
+  id: string;
+  /** 展示名 */
+  label: string;
+  /** 消耗的活动材料 */
+  material: string;
+  /** 玩家当前持有量 */
+  have: number;
+  /** 消耗数量 */
+  cost: number;
+  /** 是否可兑换（材料充足） */
+  affordable: boolean;
+  /** 奖励文案（如「星币 ×3000」） */
+  rewardText: string;
+}
+
+/**
+ * 组装活动材料兑换列表（PRD §12.3：限定材料兑换永久内容）
+ * 活动结束后材料保留，仍可兑换
+ */
+export function buildEventExchangeView(
+  eventId: string,
+  state: EventState,
+): EventExchangeItem[] {
+  return listEventExchanges(eventId).map((ex) => {
+    const have = state.materials[ex.material] ?? 0;
+    const rewardParts = Object.entries(ex.reward).map(([k, v]) => `${k} ×${v}`);
+    return {
+      id: ex.id,
+      label: ex.label ?? ex.material,
+      material: ex.material,
+      have,
+      cost: ex.cost,
+      affordable: have >= ex.cost,
+      rewardText: rewardParts.join(' + '),
+    };
+  });
 }
 
 // ── 主菜单 ────────────────────────────────────────────────

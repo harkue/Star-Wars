@@ -150,6 +150,31 @@ export class Node {
     this.active = active;
   }
 
+  // ── 事件（镜像 Cocos Node.on/off，供代码层动态绑定点击） ──
+  private readonly listeners = new Map<string, Set<() => void>>();
+
+  on(type: string, fn: () => void): void {
+    let set = this.listeners.get(type);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(type, set);
+    }
+    set.add(fn);
+  }
+
+  off(type: string, fn?: () => void): void {
+    const set = this.listeners.get(type);
+    if (!set) return;
+    if (fn) set.delete(fn);
+    else set.clear();
+  }
+
+  emit(type: string): void {
+    const set = this.listeners.get(type);
+    if (!set) return;
+    for (const fn of [...set]) fn();
+  }
+
   setPosition(x: number, y: number, z: number): void {
     void x;
     void y;

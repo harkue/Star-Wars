@@ -27,6 +27,8 @@ export class EventsView extends Component {
 
   /** 领取登录赠送的回调（由宿主注入） */
   onClaimGift: ((eventId: string) => void) | null = null;
+  /** V3.0 C2：材料兑换回调（由宿主注入） */
+  onExchange: ((eventId: string, exchangeId: string) => void) | null = null;
 
   private activeItems: EventItem[] = [];
   private pastItems: PastShopItem[] = [];
@@ -53,11 +55,14 @@ export class EventsView extends Component {
           item.onClaimGift = (eventId) => {
             this.onClaimGift?.(eventId);
           };
+          item.onExchange = (eventId, exchangeId) => {
+            this.onExchange?.(eventId, exchangeId);
+          };
           this.activeItems.push(item);
         }
       }
       list.forEach((display, i) => {
-        this.activeItems[i]?.bind(display, state.ownedEventSkins);
+        this.activeItems[i]?.bind(display, state);
       });
     }
 

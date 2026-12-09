@@ -1830,6 +1830,41 @@ button.success-flash {
 }
 
 /* ── 节日活动 ── */
+/* ── 活动材料兑换面板（V3.0 C2） ── */
+.event-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.event-exchange-section {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.event-exchange-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+
+.event-exchange-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.event-exchange-row span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .events-list {
   display: flex;
   flex-direction: column;
