@@ -2190,14 +2190,37 @@ function renderEvents(): void {
     gift.append(giftLabel, giftBtn);
     item.appendChild(gift);
 
-    // 限定皮肤
+    // 限定皮肤（V3.0 D2：活动期可购买）
     if (cfg.skins.length > 0) {
       const skinSection = document.createElement('div');
       skinSection.className = 'event-item-skins';
       for (const skin of cfg.skins) {
         const sEl = document.createElement('div');
         sEl.className = 'event-skin-item';
+        const owned = save.snapshot.events.ownedEventSkins.includes(skin.id);
         sEl.textContent = `${skin.name}　${RARITY_LABELS[skin.rarity] ?? skin.rarity}　${skin.price.toLocaleString()} 星币`;
+        if (e.phase === 'active' && !owned) {
+          const buyBtn = document.createElement('button');
+          buyBtn.type = 'button';
+          buyBtn.textContent =
+            save.snapshot.currencies.starCoin >= skin.price ? '购买' : '星币不足';
+          buyBtn.disabled = save.snapshot.currencies.starCoin < skin.price;
+          buyBtn.addEventListener('click', () => {
+            const r = session.purchaseEventSkin(cfg.id, skin.id);
+            if (message) {
+              message.textContent = r.success
+                ? `已购买「${skin.name}」`
+                : (r.error ?? '购买失败');
+            }
+            if (r.success) {
+              renderEvents();
+              renderMainMenu();
+            }
+          });
+          sEl.appendChild(buyBtn);
+        } else if (owned) {
+          sEl.textContent += '　已拥有';
+        }
         skinSection.appendChild(sEl);
       }
       item.appendChild(skinSection);
@@ -2206,13 +2229,14 @@ function renderEvents(): void {
     container.appendChild(item);
   }
 
-  // 往期商店
+  // 往期商店（V3.0 D2：活动结束后限定皮肤永久可购）
   const past = session.pastShopList();
   if (past.length > 0 && pastShop) {
     for (const p of past) {
       const item = document.createElement('div');
       item.className = 'shop-item';
-      if (save.snapshot.events.ownedEventSkins.includes(p.id)) item.classList.add('owned');
+      const owned = save.snapshot.events.ownedEventSkins.includes(p.id);
+      if (owned) item.classList.add('owned');
       const info = document.createElement('div');
       info.className = 'shop-info';
       const name = document.createElement('div');
@@ -2225,8 +2249,31 @@ function renderEvents(): void {
       item.appendChild(info);
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = '查看';
-      button.disabled = true;
+      if (owned) {
+        button.textContent = '已拥有';
+        button.disabled = true;
+      } else {
+        button.textContent = save.snapshot.currencies.starCoin >= p.price ? '购买' : '星币不足';
+        button.disabled = save.snapshot.currencies.starCoin < p.price;
+        button.addEventListener('click', () => {
+          // 往期条目无所属活动上下文，按皮肤 ID 全活动检索
+          const event = getEventConfig().events.find((ev) =>
+            ev.pastShopItems.some((it) => it.id === p.id),
+          );
+          const r = event
+            ? session.purchaseEventSkin(event.id, p.id)
+            : { success: false, error: '皮肤不存在' };
+          if (message) {
+            message.textContent = r.success
+              ? `已购买「${p.name}」`
+              : (r.error ?? '购买失败');
+          }
+          if (r.success) {
+            renderEvents();
+            renderMainMenu();
+          }
+        });
+      }
       item.appendChild(button);
       pastShop.appendChild(item);
     }

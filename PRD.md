@@ -939,6 +939,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 - 非活动期进入被拒绝；活动结束后关卡从地图消失，材料保留可用于兑换。
 - 材料兑换（V3.0 C2）：兑换目录配置于 `events.json` 的 `exchange[]`（`material` / `cost` / `reward` / `label`）；活动页按持有材料聚合展示兑换项，兑换成功扣料并将奖励货币入账（`session.exchangeEvent`）。活动结束后兑换入口仍可用，限定材料可兑换永久内容，往期商店的限定皮肤按星币价永久可购。
 - 主题装饰（V3.0 D1）：`themeForBattle(stageId)` 解析活动关卡/baseStage 的活动主题；Web 战斗按主题切换背景视差（`theme.backgroundLocation`，资源缺失优雅降级）、按 `enemySkin` 对敌舰做色相旋转染色、按 `theme.bgmId` 播放活动 BGM；Cocos 战斗按主题播放 BGM（`bgm_` 前缀映射去除）。非活动期战斗不受影响。
+- 皮肤购买闭环（V3.0 D2）：`session.purchaseEventSkin(eventId, skinId)` 星币扣减并将皮肤入账 `events.ownedEventSkins`（条目优先匹配活动期 `skins[]`，其次 `pastShopItems[]` 上浮价）；活动页限定皮肤与往期商店均提供购买按钮（已拥有 / 星币不足置灰），Web/Cocos 双端接线，购买后刷新界面与主菜单货币。
 
 ### 12.4 免费获取路径（避免付费墙）
 - 累计游戏时长 / 每日签到 / 通关特定挑战 → 可兑换大部分皮肤（限定款仅活动期或往期商店）。

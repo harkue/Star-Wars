@@ -429,6 +429,39 @@ export class GameSession {
     return { success: true, rewards: exchange.reward };
   }
 
+  /**
+   * V3.0 D2：购买活动限定皮肤（活动期主题商店 + 往期商店共用）
+   * 星币扣减、ownedEventSkins 入账并写盘；已拥有 / 星币不足时失败
+   */
+  purchaseEventSkin(
+    eventId: string,
+    skinId: string,
+  ): { success: boolean; error?: string } {
+    const event = getEventConfig().events.find((e) => e.id === eventId);
+    if (!event) return { success: false, error: '活动不存在' };
+
+    // 活动期皮肤优先，其次往期商店条目（价格上浮）
+    const skin =
+      event.skins.find((s) => s.id === skinId) ??
+      event.pastShopItems.find((s) => s.id === skinId);
+    if (!skin) return { success: false, error: '皮肤不存在' };
+
+    if (this.save.snapshot.events.ownedEventSkins.includes(skinId)) {
+      return { success: false, error: '已拥有该皮肤' };
+    }
+    if (this.save.snapshot.currencies.starCoin < skin.price) {
+      return { success: false, error: '星币不足' };
+    }
+
+    this.save.mutate((data) => {
+      data.currencies.starCoin -= skin.price;
+      data.events.ownedEventSkins.push(skinId);
+    });
+    this.save.flush();
+    track(EVENTS.EVENT_SKIN_PURCHASE, { eventId, skinId });
+    return { success: true };
+  }
+
   // ── 签到 / 每日挑战操作 ──────────────────────────────
 
   /** 签到状态（界面渲染用） */

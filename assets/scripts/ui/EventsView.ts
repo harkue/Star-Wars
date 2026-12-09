@@ -29,6 +29,8 @@ export class EventsView extends Component {
   onClaimGift: ((eventId: string) => void) | null = null;
   /** V3.0 C2：材料兑换回调（由宿主注入） */
   onExchange: ((eventId: string, exchangeId: string) => void) | null = null;
+  /** V3.0 D2：往期商店皮肤购买回调（由宿主注入） */
+  onPurchase: ((eventId: string, skinId: string) => void) | null = null;
 
   private activeItems: EventItem[] = [];
   private pastItems: PastShopItem[] = [];
@@ -38,8 +40,13 @@ export class EventsView extends Component {
     this.pastItems = [];
   }
 
-  /** 刷新活动界面 */
-  render(list: EventDisplay[], state: EventState, pastShop: PastShopEntry[]): void {
+  /** 刷新活动界面（V3.0 D2：starCoin 为星币余额，用于往期商店购买按钮） */
+  render(
+    list: EventDisplay[],
+    state: EventState,
+    pastShop: PastShopEntry[],
+    starCoin: number,
+  ): void {
     if (this.emptyLabel) {
       this.emptyLabel.string = list.length === 0 ? '暂无进行中的活动，敬请期待' : '';
     }
@@ -76,7 +83,16 @@ export class EventsView extends Component {
         if (item) this.pastItems.push(item);
       }
       pastShop.forEach((entry, i) => {
-        this.pastItems[i]?.bind(entry, state.ownedEventSkins.includes(entry.id));
+        const pastItem = this.pastItems[i];
+        if (!pastItem) return;
+        pastItem.bind(entry, state.ownedEventSkins.includes(entry.id), starCoin);
+        // V3.0 D2：购买按钮点击（已拥有时按钮隐藏，无需解绑）
+        if (pastItem.buyButton) {
+          pastItem.buyButton.off('click');
+          pastItem.buyButton.on('click', () => {
+            this.onPurchase?.(entry.eventId, entry.id);
+          });
+        }
       });
     }
   }

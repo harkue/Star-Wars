@@ -75,6 +75,7 @@ export const EVENTS = {
   EVENTS_SHOW: 'events_show',
   EVENT_GIFT_CLAIM: 'event_gift_claim',
   EVENT_EXCHANGE: 'event_exchange',
+  EVENT_SKIN_PURCHASE: 'event_skin_purchase',
 
   // ── 排行榜 ──
   LEADERBOARD_SHOW: 'leaderboard_show',

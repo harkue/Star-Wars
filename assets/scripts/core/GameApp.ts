@@ -353,8 +353,16 @@ export class GameApp extends Component {
       this.eventsView.onExchange = (eventId, exchangeId) => {
         this.exchangeEvent(eventId, exchangeId);
       };
+      this.eventsView.onPurchase = (eventId, skinId) => {
+        this.purchaseEventSkin(eventId, skinId);
+      };
     }
-    this.eventsView?.render(list, this.save.snapshot.events, past);
+    this.eventsView?.render(
+      list,
+      this.save.snapshot.events,
+      past,
+      this.save.snapshot.currencies.starCoin,
+    );
   }
 
   /** 领取活动登录赠送（编辑器连线调用） */
@@ -369,6 +377,15 @@ export class GameApp extends Component {
   /** V3.0 C2：活动材料兑换（编辑器连线调用） */
   exchangeEvent(eventId: string, exchangeId: string): void {
     const result = this.session.exchangeEvent(eventId, exchangeId);
+    if (result.success) {
+      this.refreshEvents();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V3.0 D2：购买活动限定皮肤（编辑器连线调用） */
+  purchaseEventSkin(eventId: string, skinId: string): void {
+    const result = this.session.purchaseEventSkin(eventId, skinId);
     if (result.success) {
       this.refreshEvents();
       this.mainMenuView?.render(this.session.mainMenu());
