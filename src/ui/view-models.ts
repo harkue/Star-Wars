@@ -13,10 +13,12 @@ import type { ObjectiveType, ShipId } from '../core/types.ts';
 import type { SaveData, StageProgress } from '../core/save/index.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
 import {
+  breakthroughBonus,
   findBreakthroughTier,
   getBreakthroughConfig,
   getBreakthroughCost,
 } from '../core/ship/breakthrough.ts';
+import type { BreakthroughBonus } from '../core/ship/breakthrough.ts';
 import { staminaDisplay } from '../core/stage/stamina.ts';
 import { previewSweep } from '../core/stage/sweep.ts';
 import { getActiveEventStage, listEventExchanges } from '../core/event/index.ts';
@@ -107,6 +109,10 @@ export interface ShipSummary {
     maxTier: number;
     /** 当前阶位名称 */
     name: string;
+    /** 当前阶位加成（E3：界面展示用） */
+    bonus: BreakthroughBonus;
+    /** 下一阶加成（已满阶为 null，E3：界面展示用） */
+    nextBonus: BreakthroughBonus | null;
     /** 下一阶消耗（已满阶为 null） */
     cost: { crystal: number; alloy: number } | null;
   };
@@ -161,6 +167,8 @@ export function buildShipyard(save: SaveData): {
           tier,
           maxTier: getBreakthroughConfig().maxTier,
           name: findBreakthroughTier(tier)?.name ?? '初始',
+          bonus: breakthroughBonus(tier),
+          nextBonus: bc ? breakthroughBonus(tier + 1) : null,
           cost: bc ? { crystal: bc.crystal, alloy: bc.alloy } : null,
         };
       })(),

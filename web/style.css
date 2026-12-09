@@ -1443,6 +1443,12 @@ button.link {
   font-variant-numeric: tabular-nums;
 }
 
+/* 突破阶位与加成（V3.0 E3） */
+.ship-breakthrough-info {
+  flex-basis: 100%;
+  color: #c9b6ff;
+}
+
 .ship-skill-icon {
   width: 15px;
   height: 15px;

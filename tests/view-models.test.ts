@@ -105,6 +105,47 @@ describe('舰船坞数据组装', () => {
     expect(vm.ships.find((s) => s.id === 'anvil')!.selected).toBe(true);
     expect(vm.ships.filter((s) => s.selected)).toHaveLength(1);
   });
+
+  it('突破状态：初始阶位加成与下一阶预览（V3.0 E3）', () => {
+    const vm = buildShipyard(saveWith());
+    const falcon = vm.ships.find((s) => s.id === 'falcon')!;
+    expect(falcon.breakthrough.tier).toBe(0);
+    expect(falcon.breakthrough.name).toBe('初始');
+    expect(falcon.breakthrough.bonus).toEqual({
+      armorRatio: 0, shieldRatio: 0, damageRatio: 0, skillCooldownRatio: 0,
+    });
+    expect(falcon.breakthrough.nextBonus).toEqual({
+      armorRatio: 0.08, shieldRatio: 0.08, damageRatio: 0.05, skillCooldownRatio: 0.02,
+    });
+    expect(falcon.breakthrough.cost).toEqual({ crystal: 12, alloy: 1500 });
+  });
+
+  it('突破状态：已升阶后展示当前加成与下一阶消耗', () => {
+    const save = progressedSave();
+    save.ships.falcon = {
+      unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 2, weaponMode: 'standard',
+    };
+    const vm = buildShipyard(save);
+    const falcon = vm.ships.find((s) => s.id === 'falcon')!;
+    expect(falcon.breakthrough.tier).toBe(2);
+    expect(falcon.breakthrough.name).toBe('突破 II');
+    expect(falcon.breakthrough.bonus.armorRatio).toBe(0.16);
+    expect(falcon.breakthrough.nextBonus?.armorRatio).toBe(0.25);
+    expect(falcon.breakthrough.cost).toEqual({ crystal: 60, alloy: 9000 });
+  });
+
+  it('突破状态：满阶无下一阶', () => {
+    const save = progressedSave();
+    save.ships.falcon = {
+      unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 3, weaponMode: 'standard',
+    };
+    const vm = buildShipyard(save);
+    const falcon = vm.ships.find((s) => s.id === 'falcon')!;
+    expect(falcon.breakthrough.tier).toBe(3);
+    expect(falcon.breakthrough.name).toBe('突破 III');
+    expect(falcon.breakthrough.nextBonus).toBeNull();
+    expect(falcon.breakthrough.cost).toBeNull();
+  });
 });
 
 describe('关卡摘要', () => {

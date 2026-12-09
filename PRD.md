@@ -90,7 +90,8 @@
 - **舰船突破（V3.0 A1）**：晶体此前只有产出、没有消耗出口，现接入独立养成轴：
   - 每舰 0–3 阶，逐阶消耗**晶体 + 合金**（`config/breakthrough.json`），提供装甲/护盾/主炮伤害加成与技能冷却缩减；
   - 突破加成在「升级 + 改装」之后叠加，作用于实际战斗属性（`computeLoadoutStats`）；
-  - 舰船坞显示当前阶位与下一阶消耗，满阶后按钮禁用；埋点 `ship_breakthrough_click/result`。
+  - 舰船坞显示当前阶位、当前阶加成（装甲/护盾/主炮伤害/技能冷却）与下一阶消耗与加成预览，满阶后按钮禁用；埋点 `ship_breakthrough_click/result`。
+  - 突破配置展示（V3.0 E3）：`ShipSummary.breakthrough` 除阶位与消耗外补 `bonus`（当前阶加成）与 `nextBonus`（下一阶加成，满阶 null）两个字段；Web 舰船坞条目在属性行下展示加成明细、突破按钮文案附带下一阶加成预览，Cocos `ShipyardItem.breakthroughLabel` 同口径展示（阶位名 + 加成 + 下一阶消耗）。
 - **主炮模式（V3.0 B2）**：晶体与改装之外，主炮弹道本身成为第三条武器自定义轴，每舰可在出战前选择一种主炮模式（数据源 `config/weapons.json`，各模式互不冲突、可自由切换）：
   - **标准齐射**：默认模式，弹道集中、伤害均衡；
   - **散射弹幕**：+2 弹丸呈 14° 扇形展开，单发伤害降至 85%，适合弹幕密集关清场；
@@ -1219,7 +1220,7 @@ src/
 | 音频授权台账 | `assets/audio/LEDGER.md` | ✅ 完成（44 条待填充，分 A–G 批次） |
 | Cocos 表现层组件 | `assets/scripts/` | ✅ 完成（GameApp/BattleView/HudView/InputController/CocosAudioPlayer + cc 存根 + 接入说明） |
 | 微信小游戏适配 | `src/platform/wechat/` | ✅ 完成（登录/存储/排行/分享/支付/设备信息，21 项测试覆盖） |
-| 界面数据组装 | `src/ui/view-models.ts` | ✅ 完成（主菜单/舰船坞/关卡准备/结算/图鉴，28 项测试覆盖） |
+| 界面数据组装 | `src/ui/view-models.ts` | ✅ 完成（主菜单/舰船坞/关卡准备/结算/图鉴，31 项测试覆盖；V3.0 E3 舰船坞突破视图补当前/下一阶加成字段） |
 | 游戏会话编排 | `src/ui/app-flow.ts` | ✅ 完成（启动→选舰→开战→结算入账全流程，22 项测试覆盖） |
 | 资源组织脚本 | `tools/organize-resources.py` | ✅ 完成（按类别分目录 + 清单 + 包体报告） |
 | 包体预算报告 | `assets/resources/BUNDLE_BUDGET.md` | ✅ 完成（实测数据，详见 §16.7） |

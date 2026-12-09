@@ -53,12 +53,16 @@ export class ShipyardItem extends Component {
       this.lockHintLabel.string = ship.lockHint ?? '';
     }
 
-    // 突破阶位（V3.0 A1）
+    // 突破阶位与加成（V3.0 A1 / E3）
     if (this.breakthroughLabel) {
       const bt = ship.breakthrough;
+      const pct = (r: number): string => `${Math.round(r * 100)}%`;
+      const bonusText =
+        `装甲+${pct(bt.bonus.armorRatio)} 护盾+${pct(bt.bonus.shieldRatio)} ` +
+        `伤害+${pct(bt.bonus.damageRatio)} 冷却-${pct(bt.bonus.skillCooldownRatio)}`;
       this.breakthroughLabel.string = bt.cost
-        ? `${bt.name} → ${bt.tier + 1}（晶体 ${bt.cost.crystal}）`
-        : `${bt.name} · 已满阶`;
+        ? `${bt.name}（${bonusText}）→ 晶体${bt.cost.crystal}+合金${bt.cost.alloy}`
+        : `${bt.name} · 已满阶（${bonusText}）`;
     }
 
     // 选中标记

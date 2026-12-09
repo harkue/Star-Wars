@@ -241,6 +241,9 @@ export function renderShipList(
 
     const stats = document.createElement('div');
     stats.className = 'ship-stats';
+    // 突破阶位与加成（V3.0 E3）：所有舰船通用（含锁定）
+    const bt = s.breakthrough;
+    const pct = (r: number): string => `${Math.round(r * 100)}%`;
     if (s.unlocked) {
       // 用 DOM 构建，避免 innerHTML
       const addStat = (label: string, value: string | number): void => {
@@ -263,6 +266,17 @@ export function renderShipList(
       skillStat.appendChild(skillIcon);
       skillStat.appendChild(document.createTextNode(` 技能 ${s.skill.name}`));
       stats.appendChild(skillStat);
+      // 突破阶位与加成（V3.0 E3）
+      const btInfo = document.createElement('div');
+      btInfo.className = 'ship-breakthrough-info';
+      btInfo.textContent =
+        `突破 Lv${bt.tier} ${bt.name}：` +
+        `装甲 +${pct(bt.bonus.armorRatio)} 护盾 +${pct(bt.bonus.shieldRatio)} ` +
+        `主炮伤害 +${pct(bt.bonus.damageRatio)} 技能冷却 -${pct(bt.bonus.skillCooldownRatio)}` +
+        (bt.nextBonus
+          ? `（下一阶 → 装甲 +${pct(bt.nextBonus.armorRatio)} 伤害 +${pct(bt.nextBonus.damageRatio)} 冷却 -${pct(bt.nextBonus.skillCooldownRatio)}）`
+          : '');
+      stats.appendChild(btInfo);
     } else {
       stats.textContent = s.lockHint ?? '';
     }
@@ -271,12 +285,16 @@ export function renderShipList(
 
     // 突破按钮（V3.0 A1）：仅在舰船坞传入回调时显示
     if (s.unlocked && onBreakthrough) {
-      const bt = s.breakthrough;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ship-breakthrough-btn';
       btn.dataset.breakthroughShipId = s.id;
-      if (bt.cost) {
+      if (bt.cost && bt.nextBonus) {
+        btn.textContent =
+          `${bt.name} → ${bt.tier + 1}` +
+          `（装甲 +${pct(bt.nextBonus.armorRatio)} 伤害 +${pct(bt.nextBonus.damageRatio)} 冷却 -${pct(bt.nextBonus.skillCooldownRatio)}）` +
+          ` · 晶体 ${bt.cost.crystal} + 合金 ${bt.cost.alloy.toLocaleString()}`;
+      } else if (bt.cost) {
         btn.textContent = `${bt.name} → ${bt.tier + 1} · 晶体 ${bt.cost.crystal} + 合金 ${bt.cost.alloy.toLocaleString()}`;
       } else {
         btn.textContent = `${bt.name} · 已满阶`;
