@@ -24,6 +24,15 @@
       <div id="timer"></div>
     </div>
 
+    <!-- Boss 血条（#90）：默认隐藏，Boss 关出现时显示 -->
+    <div id="boss-bar" class="hidden">
+      <span id="boss-name">BOSS</span>
+      <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+    </div>
+
+    <!-- 低血量屏幕红闪（#90）：默认透明，≤25% 血量时呼吸 -->
+    <div id="low-hp-vignette"></div>
+
     <!-- 顶部返回：战斗中触发确认浮层，避免误触直接丢弃整局 -->
     <button id="btn-quit" type="button" class="icon-btn" title="返回主菜单" aria-label="返回主菜单">‹</button>
 

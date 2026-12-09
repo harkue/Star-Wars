@@ -222,3 +222,32 @@ describe('所有 Boss 都有机制实现', () => {
     }
   });
 });
+
+describe('Boss 血条访问器（#90）', () => {
+  it('world.boss 返回存活的 Boss 实体', () => {
+    const w = worldWithBoss('seraph');
+    const b = w.boss;
+    expect(b, '应返回 Boss 实例').not.toBeNull();
+    expect(b!.bossId).toBe('seraph');
+    expect(b!.hp, '初始应为满血').toBe(b!.maxHp);
+  });
+
+  it('无 Boss 的世界 world.boss 为 null', () => {
+    const stage = config.stages.get('1-1')!;
+    const diff = config.difficulty.get(stage.difficultyKey)!;
+    const w = new BattleWorld({
+      ship: config.ships.get('falcon')!,
+      stage,
+      enemyConfigs: config.enemies,
+      bossConfigs: config.bosses,
+      enemyHpMultiplier: diff.hpMultiplier,
+      enemyDamageMultiplier: diff.damageMultiplier,
+      enemyBulletSpeedMultiplier: diff.bulletSpeedMultiplier,
+      enemyCountMultiplier: diff.countMultiplier,
+      timeLimit: null,
+      rngSeed: 1,
+    });
+    // 开局无 Boss（第 1 关非 Boss 关）
+    expect(w.boss).toBeNull();
+  });
+});

@@ -53,8 +53,37 @@ export class HudView extends Component {
   @property(Node) lowHpWarning: Node | null = null;
   @property(Node) timerWarning: Node | null = null;
 
-  /** 技能冷却总时长（用于计算冷却进度条） */
-  private skillCooldownTotal = 8;
+  // ── Boss 血条（#90） ──
+  @property(ProgressBar) bossBar: ProgressBar | null = null;
+  @property(Label) bossLabel: Label | null = null;
+  /** Boss 当前血量比例 0→1，null 表示本关无 Boss（隐藏血条） */
+  bossRatio: number | null = null;
+  /** Boss 显示名（默认按 typeId） */
+  bossName: string = 'BOSS';
+
+  /** 设置技能冷却总时长（切换舰型时调用） */
+  setSkillCooldownTotal(seconds: number): void {
+    this.skillCooldownTotal = Math.max(1, seconds);
+  }
+
+  /** 设置 Boss 血条数据（由 GameApp.syncRender 每帧更新） */
+  setBossData(ratio: number | null, name?: string): void {
+    this.bossRatio = ratio;
+    if (name) this.bossName = name;
+    if (ratio === null) {
+      if (this.bossBar) this.bossBar.node.active = false;
+      if (this.bossLabel) this.bossLabel.node.active = false;
+      return;
+    }
+    if (this.bossBar) {
+      this.bossBar.node.active = true;
+      this.bossBar.progress = ratio;
+    }
+    if (this.bossLabel) {
+      this.bossLabel.node.active = true;
+      this.bossLabel.string = this.bossName;
+    }
+  }
 
   /** 更新 HUD */
   updateHud(data: HudData | null): void {

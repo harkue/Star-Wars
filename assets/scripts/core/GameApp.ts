@@ -60,6 +60,8 @@ export class GameApp extends Component {
   @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
   @property(SignInView) signInView: SignInView | null = null;
   @property(EventsView) eventsView: EventsView | null = null;
+  /** 退出确认浮层（#90，可选；战斗中点「返回」时弹出） */
+  @property(Node) quitConfirmView: Node | null = null;
   /** 各界面层节点（用于显隐切换） */
   @property(Node) mainMenuRoot: Node | null = null;
   @property(Node) stageMapRoot: Node | null = null;
@@ -174,6 +176,13 @@ export class GameApp extends Component {
     this.battleView?.syncBattle(world);
     if (world) {
       this.hudView?.updateHud(this.buildHudState(world));
+      // Boss 血条（#90）：存活 Boss 时显示血量比例与名称
+      const boss = world.boss;
+      if (boss && boss.alive) {
+        this.hudView?.setBossData(boss.hp / boss.maxHp, boss.typeId.toUpperCase());
+      } else {
+        this.hudView?.setBossData(null);
+      }
     }
   }
 
@@ -394,7 +403,41 @@ export class GameApp extends Component {
 
   /** 返回主菜单 */
   onBackToMenu(): void {
+    // 战斗中 → 先弹确认浮层（#90 对齐 Web #88 语义），避免误触丢局
+    if (this.session.currentRunner) {
+      this.onRequestQuit();
+      return;
+    }
     this.session.backToMenu();
+  }
+
+  /** 战斗中请求退出（编辑器按钮 / Esc 均可绑定到本方法） */
+  onRequestQuit(): void {
+    if (!this.session.currentRunner) return;
+    // 弹确认：由 UI 预制体显示（见 quitConfirmView 绑定），玩家确认后调用 onConfirmQuit()
+    this.showQuitConfirm();
+  }
+
+  /** 玩家确认放弃并返回（#90） */
+  onConfirmQuit(): void {
+    this.hideQuitConfirm();
+    this.audio.stopBgm();
+    this.session.backToMenu();
+  }
+
+  /** 玩家选择继续战斗（#90） */
+  onStayInBattle(): void {
+    this.hideQuitConfirm();
+  }
+
+  /** 显示退出确认浮层（#90） */
+  private showQuitConfirm(): void {
+    if (this.quitConfirmView) this.quitConfirmView.active = true;
+  }
+
+  /** 隐藏退出确认浮层（#90） */
+  private hideQuitConfirm(): void {
+    if (this.quitConfirmView) this.quitConfirmView.active = false;
   }
 
   /** 选择舰船并确认 */

@@ -28,6 +28,13 @@ import { WebRouter, renderStageList, renderShipList, renderCollection } from './
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
 
+// Boss 血条（#90）：默认隐藏，世界中存在 Boss 时显示
+const bossBar = document.getElementById('boss-bar') as HTMLElement;
+const bossBarFill = document.getElementById('boss-bar-fill') as HTMLElement;
+const bossName = document.getElementById('boss-name') as HTMLElement;
+/** 低血量屏幕红闪（#90）：血量 ≤25% 时常亮呼吸 */
+const lowHpVignette = document.getElementById('low-hp-vignette') as HTMLElement;
+
 // ── 存档（localStorage） ──────────────────────────────────
 class WebStorage implements StorageAdapter {
   read(key: string): string | null {
@@ -787,6 +794,8 @@ function updateHud(world: BattleWorld | null): void {
     timer.classList.remove('warn');
     wave.textContent = '波次 —';
     score.textContent = '得分 0';
+    bossBar.classList.add('hidden');
+    lowHpVignette.classList.remove('on');
     return;
   }
 
@@ -796,6 +805,18 @@ function updateHud(world: BattleWorld | null): void {
   hpFill.style.width = `${ratio * 100}%`;
   // 低血量（≤ 25%）切红色高亮，CSS 接管渐变与辉光
   hpFill.classList.toggle('low', ratio <= 0.25);
+  // 低血量屏幕红闪（#90）：与血条同步，≤25% 呼吸
+  lowHpVignette.classList.toggle('on', ratio <= 0.25);
+
+  // Boss 血条（#90）：世界中存在 Boss 时显示，名称随 Boss 型号
+  const boss = world.boss;
+  if (boss && boss.alive) {
+    bossBar.classList.remove('hidden');
+    bossName.textContent = boss.typeId.toUpperCase();
+    bossBarFill.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+  } else {
+    bossBar.classList.add('hidden');
+  }
 
   const waveProgress = world.waveProgress;
   wave.textContent = `波次 ${waveProgress.remaining}/${waveProgress.total}`;

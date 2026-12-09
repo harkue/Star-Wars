@@ -138,6 +138,15 @@ export class BattleWorld {
   /** 目标单位（护送/防守） */
   targetUnit: TargetUnit | null;
 
+  /** 当前 Boss（存活时返回；否则 null）— 供 HUD 血条展示（#90） */
+  get boss(): Enemy | null {
+    let found: Enemy | null = null;
+    this.enemies.forEach((e) => {
+      if (e.bossId) found = e;
+    });
+    return found;
+  }
+
   /** 波次状态 */
   private waveIndex = 0;
   private waveTimer = 0;
