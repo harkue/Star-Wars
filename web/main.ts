@@ -974,6 +974,17 @@ function frame(now: number): void {
           lastSfx.shot = nowSfx;
           playSfx('sfx_player_shot.01.ogg', 0.22);
         }
+      } else if (ev.type === 'bossSkill') {
+        // V3.0 C4：Boss 专属技能 —— 警报 + 强震动
+        effects.addShake(0.5, 16);
+        playSfx('sfx_alarm.01.ogg', 0.4);
+      } else if (ev.type === 'phaseChanged') {
+        // Boss 阶段切换：中等震动提示压迫升级
+        effects.addShake(0.3, 10);
+      } else if (ev.type === 'enemyKilled' && ev.kind === 'boss') {
+        // Boss 击破：大震动 + 爆炸音
+        effects.addShake(0.6, 22);
+        playSfx('sfx_explode_mid.01.ogg', 0.6);
       }
     }
     // 飘字寿命推进

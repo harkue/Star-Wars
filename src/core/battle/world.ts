@@ -60,6 +60,7 @@ export type BattleEvent =
   | { type: 'targetUnitHit'; x: number; y: number; hp: number }
   | { type: 'targetUnitDead' }
   | { type: 'phaseChanged'; phase: number }
+  | { type: 'bossSkill'; bossId: string }
   | { type: 'hitStop'; duration: number };
 
 /** 战斗结果 */
@@ -250,6 +251,8 @@ export class BattleWorld {
   private eliteKillTimeBonus = 0;
   /** 敌人攻击目标单位的参数（间隔/伤害），来自配置表 */
   private targetUnitAttack = { interval: 0.5, damage: 20 };
+  /** Boss 专属技能冷却（按敌人 id），V3.0 C4 */
+  private readonly bossSkillCd = new Map<number, number>();
 
   /** 事件队列（表现层每帧消费） */
   readonly events: BattleEvent[] = [];
@@ -999,6 +1002,17 @@ export class BattleWorld {
       e.vx = 0;
     }
 
+    // V3.0 C4：Boss 专属技能 —— 阶段 2 起进入冷却循环，释放后全屏压迫技
+    // 冷却按敌人 id 独立计时（不新增实体字段，Map 承载）
+    const SKILL_COOLDOWN = 14;
+    let cd = (this.bossSkillCd.get(e.id) ?? 0) - dt;
+    if (e.phase >= 2 && cd <= 0) {
+      this.fireBossSkill(e);
+      cd = SKILL_COOLDOWN;
+      this.events.push({ type: 'bossSkill', bossId: e.bossId! });
+    }
+    this.bossSkillCd.set(e.id, Math.max(0, cd));
+
     switch (e.bossId) {
       case 'seraph': {
         // 接管移动（位置由本方法管理，不受 hover 路径重置影响）
@@ -1175,6 +1189,42 @@ export class BattleWorld {
         const angle = turretAngle * (Math.PI / 180) + (k / shotsPerTurret) * 0.5;
         this.spawnBossBullet(e, angle, 380, Math.max(6, e.bulletDamage - 3), 'turret');
       }
+    }
+  }
+
+  /**
+   * Boss 专属技能（V3.0 C4）
+   * 阶段 2 起每 14s 释放一次全屏压迫技，与基础弹幕错峰形成战斗节奏：
+   * | Boss | 技能 | 表现 |
+   * | --- | --- | --- |
+   * | Seraph 母巢 | 虫群风暴 | 召唤 4 蜂群机 + 8 发扇形弹幕 |
+   * | Magmion 熔岩巨人 | 熔岩新星 | 20 发大环 + 5 颗落石 |
+   * | Archon 机械泰坦 | 激光阵列 | 双段 12 发扇形 + 炮塔齐射 |
+   * | Nyx 噬星者 | 引力坍缩 | 20 发螺旋 + 12 发环弹交叉 |
+   * | Omega 终焉造物 | 终焉射线 | 24 发大环 + 16 发扇形全覆盖 |
+   */
+  private fireBossSkill(e: Enemy): void {
+    switch (e.bossId) {
+      case 'seraph':
+        this.summonMinions(e, 4);
+        this.fireBossFan(e, 8, 300);
+        break;
+      case 'magmion':
+        this.fireBossRing(e, 20, 340);
+        this.fireBossLavaRocks(e, 5);
+        break;
+      case 'archon':
+        this.fireBossFan(e, 12, 320);
+        this.fireBossTurrets(e, 4, 3);
+        break;
+      case 'nyx':
+        this.fireBossSpiral(e, 20);
+        this.fireBossRing(e, 12, 300);
+        break;
+      case 'omega':
+        this.fireBossRing(e, 24, 360);
+        this.fireBossFan(e, 16, 340);
+        break;
     }
   }
 
