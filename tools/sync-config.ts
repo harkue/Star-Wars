@@ -37,6 +37,7 @@ const FILES = [
   'modifications.json',
   'breakthrough.json',
   'shop.json',
+  'stamina.json',
   'events.json',
 ];
 

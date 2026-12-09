@@ -23,6 +23,8 @@ export class MainMenuView extends Component {
   @property(Label) crystalLabel: Label | null = null;
   @property(Label) skinShardLabel: Label | null = null;
   @property(Label) sweepTicketLabel: Label | null = null;
+  /** 体力（V3.0 A3，可选绑定） */
+  @property(Label) staminaLabel: Label | null = null;
 
   // ── 当前舰船 ──
   @property(Node) currentShipNode: Node | null = null;
@@ -59,6 +61,9 @@ export class MainMenuView extends Component {
     }
     if (this.sweepTicketLabel) {
       this.sweepTicketLabel.string = String(vm.currencies.sweepTicket);
+    }
+    if (this.staminaLabel) {
+      this.staminaLabel.string = `${vm.stamina.current}/${vm.stamina.max}`;
     }
 
     // 当前舰船

@@ -1,0 +1,7 @@
+{
+  "max": 60,
+  "battleCost": 6,
+  "sweepCost": 3,
+  "regenSecondsPerPoint": 300,
+  "dailyRefill": 60
+}

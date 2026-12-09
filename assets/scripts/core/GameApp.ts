@@ -469,9 +469,14 @@ export class GameApp extends Component {
   }
 
   /** 开始战斗 */
-  onStartBattle(stageId: string): void {
-    this.session.startBattle(stageId);
+  onStartBattle(stageId: string): boolean {
+    const started = this.session.startBattle(stageId);
+    if (!started) {
+      // 体力不足（V3.0 A3）：保持在准备页，由 UI 读取 flowError 提示
+      return false;
+    }
     this.session.skipBriefing();
+    return true;
   }
 
   /** 再来一局 */

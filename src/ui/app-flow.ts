@@ -27,6 +27,12 @@ import {
 } from '../core/ship/breakthrough.ts';
 import type { BreakthroughResult } from '../core/ship/breakthrough.ts';
 import type { ShipId } from '../core/types.ts';
+import {
+  getStaminaConfig,
+  spendStamina,
+  staminaDisplay,
+} from '../core/stage/stamina.ts';
+import { performSweep } from '../core/stage/sweep.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
 import { EVENTS, track, trackBattleEnd, trackBattleStart } from '../core/analytics/index.ts';
@@ -452,6 +458,39 @@ export class GameSession {
     return getBreakthroughConfig();
   }
 
+  /** 体力状态（UI 展示用） */
+  staminaState() {
+    return {
+      ...staminaDisplay(this.save.snapshot.stamina),
+      battleCost: getStaminaConfig().battleCost,
+    };
+  }
+
+  /**
+   * 扫荡关卡（V3.0 A3：每次额外消耗体力）
+   * 扫荡券校验与产出衰减仍由 performSweep 负责。
+   */
+  sweepStage(stageId: string, count = 1): { done: number; error?: string } {
+    let done = 0;
+    for (let i = 0; i < count; i++) {
+      if (!spendStamina(this.save.snapshot.stamina, getStaminaConfig().sweepCost)) {
+        this.flowError = '体力不足，无法继续扫荡';
+        return { done, error: this.flowError };
+      }
+      const result = performSweep(stageId, this.save.snapshot);
+      if (!result.success) {
+        // 体力已扣但扫荡失败（如券不足）：退还体力，避免双重惩罚
+        this.save.snapshot.stamina.current += getStaminaConfig().sweepCost;
+        this.flowError = result.error ?? '扫荡失败';
+        return { done, error: this.flowError };
+      }
+      done += 1;
+    }
+    this.flowError = null;
+    this.save.flush();
+    return { done };
+  }
+
   /** 装备已拥有的皮肤 */
   equipSkin(shipId: string, skinId: string): PurchaseResult {
     const result = equipSkin(this.save.snapshot, shipId, skinId);
@@ -484,14 +523,28 @@ export class GameSession {
    * 开始战斗
    * 进入 battle 界面并创建关卡运行器
    */
+  /** 最近一次体力不足等流程错误（供 UI 显示） */
+  flowError: string | null = null;
+
   startBattle(stageId: string, shipId?: ShipId): boolean {
     const config = loadConfig();
     if (!config.stages.has(stageId)) return false;
-    // 关卡开始 → 引导第一步（PRD §6.9）
-    this.tutorial.trigger('stage_start');
 
     const ship = (shipId ?? this.save.snapshot.selectedShip) as ShipId;
     if (!config.ships.has(ship)) return false;
+
+    // V3.0 A3：挑战消耗体力，不足时拒绝开局
+    const cost = getStaminaConfig().battleCost;
+    if (!spendStamina(this.save.snapshot.stamina, cost)) {
+      this.flowError = '体力不足，可使用晶体补给或等待恢复';
+      return false;
+    }
+    this.flowError = null;
+    // 体力扣除立即写盘：中途放弃战斗也不退还（V3.0 A3）
+    this.save.flush();
+
+    // 关卡开始 → 引导第一步（PRD §6.9）
+    this.tutorial.trigger('stage_start');
     this.shipId = ship;
 
     this.runner = new StageRunner(

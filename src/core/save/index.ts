@@ -12,9 +12,10 @@ import { createEventState } from '../event/index.ts';
 import type { SignInState } from '../stage/signin.ts';
 import type { DailyChallengeState } from '../stage/daily-challenge.ts';
 import type { EventState } from '../event/index.ts';
+import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 5;
+export const SAVE_SCHEMA_VERSION = 6;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -81,6 +82,8 @@ export interface SaveData {
   events: EventState;
   /** 稀有掉落保底计数（V3.0 A2，跨关持久化） */
   dropPity: Record<string, number>;
+  /** 体力状态（V3.0 A3） */
+  stamina: StaminaState;
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -139,6 +142,7 @@ export function createDefaultSave(): SaveData {
     daily: createDailyChallengeState(),
     events: createEventState(),
     dropPity: {},
+    stamina: createStaminaState(),
     updatedAt: Date.now(),
   };
 }
@@ -191,6 +195,12 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
     ...data,
     schema_version: 5,
     dropPity: data.dropPity ?? {},
+  }),
+  // v5 → v6 新增体力状态（V3.0 A3）
+  5: (data) => ({
+    ...data,
+    schema_version: 6,
+    stamina: data.stamina ?? createStaminaState(),
   }),
 };
 

@@ -17,6 +17,7 @@ import {
   getBreakthroughConfig,
   getBreakthroughCost,
 } from '../core/ship/breakthrough.ts';
+import { staminaDisplay } from '../core/stage/stamina.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
 import { computeUnlockedShips, computeUnlockedStages, listShips } from './screens.ts';
 
@@ -355,6 +356,8 @@ export interface MainMenuViewModel {
   /** 总关卡数 */
   totalStages: number;
   currencies: SaveData['currencies'];
+  /** 体力（V3.0 A3） */
+  stamina: { current: number; max: number; secondsToNext: number };
   /** 当前舰船 */
   currentShip: ShipSummary | null;
   /** 继续游戏的目标关卡（下一个未通关的已解锁关卡） */
@@ -398,6 +401,7 @@ export function buildMainMenu(save: SaveData): MainMenuViewModel {
     clearedStages: clearedStages.length,
     totalStages: config.stageOrder.length,
     currencies: { ...save.currencies },
+    stamina: staminaDisplay(save.stamina),
     currentShip,
     nextStage,
     pendingShipUnlocks: listShips().length - unlockedShips.size,

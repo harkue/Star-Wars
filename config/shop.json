@@ -165,6 +165,15 @@
       "currency": "starCoin",
       "type": "consumable",
       "amount": 1
+    },
+    {
+      "id": "stamina_refill",
+      "name": "晶体补给 · 体力 ×30",
+      "price": 12,
+      "currency": "crystal",
+      "type": "consumable",
+      "amount": 30,
+      "effect": "stamina"
     }
   ],
   "redeemCodes": [

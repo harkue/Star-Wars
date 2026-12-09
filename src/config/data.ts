@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T13:05:21.174Z
+ * 生成时间：2026-12-09T13:08:06.875Z
  */
 
 /** 来自 config/ships.json */
@@ -4945,6 +4945,15 @@ export const shopData = {
       "currency": "starCoin",
       "type": "consumable",
       "amount": 1
+    },
+    {
+      "id": "stamina_refill",
+      "name": "晶体补给 · 体力 ×30",
+      "price": 12,
+      "currency": "crystal",
+      "type": "consumable",
+      "amount": 30,
+      "effect": "stamina"
     }
   ],
   "redeemCodes": [
@@ -5003,6 +5012,15 @@ export const shopData = {
       }
     }
   ]
+} as const;
+
+/** 来自 config/stamina.json */
+export const staminaData = {
+  "max": 60,
+  "battleCost": 6,
+  "sweepCost": 3,
+  "regenSecondsPerPoint": 300,
+  "dailyRefill": 60
 } as const;
 
 /** 来自 config/events.json */
@@ -5252,5 +5270,6 @@ export const ALL_CONFIG_DATA = {
   'modifications.json': modificationsData,
   'breakthrough.json': breakthroughData,
   'shop.json': shopData,
+  'stamina.json': staminaData,
   'events.json': eventsData,
 } as const;

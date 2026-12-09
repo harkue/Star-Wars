@@ -10,6 +10,7 @@ import { loadConfig } from '../../config/index.ts';
 import type { SaveData } from '../save/index.ts';
 import { shopData } from '../../config/data.ts';
 import { EVENTS, track, trackRedeem } from '../analytics/index.ts';
+import { addStamina } from '../stage/stamina.ts';
 
 /** 皮肤配置 */
 export interface SkinConfig {
@@ -43,9 +44,11 @@ export interface ConvenienceConfig {
   id: string;
   name: string;
   price: number;
-  currency: 'starCoin';
+  currency: Currency;
   type: 'consumable' | 'permanent';
   amount: number;
+  /** 道具效果（V3.0 A3：stamina = 补充体力；缺省沿用原扫荡券逻辑） */
+  effect?: 'stamina';
 }
 
 /** 兑换码配置 */
@@ -304,11 +307,15 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
   // ── 便利道具 ──
   const item = cfg.convenience.find((i) => i.id === itemId);
   if (item) {
-    if (save.currencies.starCoin < item.price) {
-      return { success: false, error: '星币不足' };
+    const currency = item.currency as Currency;
+    if (save.currencies[currency] < item.price) {
+      return { success: false, error: `${CURRENCY_NAMES[currency]}不足` };
     }
-    save.currencies.starCoin -= item.price;
-    if (item.type === 'permanent') {
+    save.currencies[currency] -= item.price;
+    if (item.effect === 'stamina') {
+      // V3.0 A3：晶体补给 → 体力（复用晶体消耗出口）
+      addStamina(save.stamina, item.amount);
+    } else if (item.type === 'permanent') {
       // 永久僚舰位等：记录在 redeemHistory 作为永久权益标记
       save.redeemHistory.unshift({
         code: `shop:${item.id}`,
@@ -318,7 +325,7 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
     } else {
       save.currencies.sweepTicket += item.amount;
     }
-    return { success: true, spent: { starCoin: item.price } };
+    return { success: true, spent: { [currency]: item.price } };
   }
 
   return { success: false, error: '商品不存在' };

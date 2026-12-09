@@ -1067,6 +1067,8 @@ function renderMainMenu(): void {
   set('menu-alloy', String(vm.currencies.alloy));
   set('menu-crystal', String(vm.currencies.crystal));
   set('menu-shard', String(vm.currencies.skinShard));
+  const st = vm.stamina;
+  set('menu-stamina', `${st.current}/${st.max}`);
 }
 
 /** 渲染关卡选择 */
@@ -1115,6 +1117,11 @@ function renderBriefing(stageId: string): void {
       ? `最佳 ${'★'.repeat(vm.stars)}　${vm.bestScore} 分　${vm.bestTime}s`
       : '尚未通关',
   );
+  const staminaMsg = document.getElementById('brief-message');
+  if (staminaMsg) {
+    const st = session.staminaState();
+    staminaMsg.textContent = `体力 ${st.current}/${st.max} · 本关消耗 ${st.battleCost}`;
+  }
 
   const shipContainer = document.getElementById('ship-list');
   if (shipContainer) {
@@ -1836,10 +1843,17 @@ function startBattle(): void {
   }
   // 开局收起可能残留的确认浮层，避免新战斗被冻结帧挡住
   dismissQuit();
+  const msg = document.getElementById('brief-message');
+  const started = session.startBattle(currentStageId);
+  if (!started) {
+    if (msg) msg.textContent = session.flowError ?? '无法开始战斗';
+    renderMainMenu();
+    return;
+  }
+  if (msg) msg.textContent = `体力 -${session.staminaState().battleCost}`;
   router.show('battle');
   // 战斗画面此前隐藏，显示后需重算画布尺寸
   requestAnimationFrame(resize);
-  session.startBattle(currentStageId);
   session.skipBriefing();
   playBgm('bgm_solar_battle.ogg');
   applyShipIcons();
