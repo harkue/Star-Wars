@@ -13,7 +13,7 @@ import { GameSession } from '../../../src/ui/app-flow.ts';
 import { SaveManager } from '../../../src/core/save/index.ts';
 import { loadConfig } from '../../../src/config/index.ts';
 import { buildStageSummary } from '../../../src/ui/view-models.ts';
-import { listActiveEventStages } from '../../../src/core/event/index.ts';
+import { listActiveEventStages, themeForBattle } from '../../../src/core/event/index.ts';
 import { BattleWorld } from '../../../src/core/battle/world.ts';
 import type { BattleInput } from '../../../src/core/battle/world.ts';
 import type { LeaderboardType } from '../../../src/platform/index.ts';
@@ -36,6 +36,7 @@ import { EventsView } from '../ui/EventsView.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
+import type { BgmId } from '../../../src/audio/manager.ts';
 import { InputController } from '../core/InputController.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport } from '../../../src/core/analytics/index.ts';
 import { pushSave } from '../../../src/core/save/cloud-sync.ts';
@@ -252,7 +253,11 @@ export class GameApp extends Component {
           this.save.snapshot.selectedShip,
         );
         if (stageId) {
-          this.audio.playBgm(bgmForStage(stageId));
+          // V3.0 D1：活动期战斗使用活动主题 BGM（配置带 bgm_ 前缀，映射时去除）
+          const theme = themeForBattle(stageId);
+          this.audio.playBgm(
+            theme ? (theme.bgmId.replace(/^bgm_/, '') as BgmId) : bgmForStage(stageId),
+          );
         }
         break;
 

@@ -17,7 +17,7 @@ import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import type { StageSummary } from '../src/ui/view-models.ts';
-import { listActiveEventStages, getEventConfig } from '../src/core/event/index.ts';
+import { listActiveEventStages, getEventConfig, themeForBattle } from '../src/core/event/index.ts';
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig, normalizeRewardSummary } from '../src/core/shop/index.ts';
@@ -490,15 +490,24 @@ function drawCircle(x: number, y: number, r: number, color: string): void {
   ctx.fill();
 }
 
-/** 背景视差 */
-const backgroundLocation = 'venus';
+/** 背景视差（V3.0 D1：活动期切换为活动主题背景） */
+let backgroundLocation = 'venus';
 let bgLayers: HTMLImageElement[] = [];
 
+/** V3.0 D1：当前战斗的活动主题（无主题为 null） */
+let activeEventTheme: EventConfig['theme'] | null = null;
+
 async function loadBackgrounds(): Promise<void> {
-  const loc = session.snapshot ? backgroundLocation : backgroundLocation;
   bgLayers = await Promise.all(
-    ['far', 'mid', 'near'].map((l) => loadImage(RES.background(loc, l))),
+    ['far', 'mid', 'near'].map((l) => loadImage(RES.background(backgroundLocation, l))),
   );
+}
+
+/** 活动敌人配色：把 enemySkin 映射为 Canvas 色相旋转滤镜 */
+function enemyTintFilter(skin: string): string {
+  let hash = 0;
+  for (let i = 0; i < skin.length; i++) hash = (hash * 31 + skin.charCodeAt(i)) % 360;
+  return `hue-rotate(${hash}deg) saturate(1.5) brightness(1.1)`;
 }
 
 /** 敌舰贴图缓存 */
@@ -745,7 +754,15 @@ function render(world: BattleWorld | null): void {
   world.enemies.forEach((e) => {
     const img = enemyImage(e.typeId);
     const size = e.typeId === 'seraph' ? 180 : e.radius * 3.4;
-    drawSprite(img ?? undefined, e.x, e.y, size);
+    // V3.0 D1：活动主题敌人配色（色相旋转滤镜）
+    if (activeEventTheme) {
+      ctx.save();
+      ctx.filter = enemyTintFilter(activeEventTheme.enemySkin);
+      drawSprite(img ?? undefined, e.x, e.y, size);
+      ctx.restore();
+    } else {
+      drawSprite(img ?? undefined, e.x, e.y, size);
+    }
     // 血条
     const ratio = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
@@ -2225,8 +2242,16 @@ function startBattle(): void {
   // 开局收起可能残留的确认浮层，避免新战斗被冻结帧挡住
   dismissQuit();
   const msg = document.getElementById('brief-message');
+  // V3.0 D1：解析活动主题（背景/BGM/敌人配色）
+  activeEventTheme = themeForBattle(currentStageId);
+  if (activeEventTheme && activeEventTheme.backgroundLocation !== backgroundLocation) {
+    backgroundLocation = activeEventTheme.backgroundLocation;
+    void loadBackgrounds();
+  }
+
   const started = session.startBattle(currentStageId);
   if (!started) {
+    activeEventTheme = null;
     if (msg) msg.textContent = session.flowError ?? '无法开始战斗';
     renderMainMenu();
     return;
@@ -2236,7 +2261,7 @@ function startBattle(): void {
   // 战斗画面此前隐藏，显示后需重算画布尺寸
   requestAnimationFrame(resize);
   session.skipBriefing();
-  playBgm('bgm_solar_battle.ogg');
+  playBgm(activeEventTheme ? `${activeEventTheme.bgmId}.ogg` : 'bgm_solar_battle.ogg');
   applyShipIcons();
 }
 

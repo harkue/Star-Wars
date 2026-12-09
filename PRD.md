@@ -938,6 +938,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 - 通关发放 `limitMaterial`（每次通关均发放，材料累计于 `events.materials`）；关卡进度记在 baseStage 上，不进入线性解锁链、不计入总分与星数统计。
 - 非活动期进入被拒绝；活动结束后关卡从地图消失，材料保留可用于兑换。
 - 材料兑换（V3.0 C2）：兑换目录配置于 `events.json` 的 `exchange[]`（`material` / `cost` / `reward` / `label`）；活动页按持有材料聚合展示兑换项，兑换成功扣料并将奖励货币入账（`session.exchangeEvent`）。活动结束后兑换入口仍可用，限定材料可兑换永久内容，往期商店的限定皮肤按星币价永久可购。
+- 主题装饰（V3.0 D1）：`themeForBattle(stageId)` 解析活动关卡/baseStage 的活动主题；Web 战斗按主题切换背景视差（`theme.backgroundLocation`，资源缺失优雅降级）、按 `enemySkin` 对敌舰做色相旋转染色、按 `theme.bgmId` 播放活动 BGM；Cocos 战斗按主题播放 BGM（`bgm_` 前缀映射去除）。非活动期战斗不受影响。
 
 ### 12.4 免费获取路径（避免付费墙）
 - 累计游戏时长 / 每日签到 / 通关特定挑战 → 可兑换大部分皮肤（限定款仅活动期或往期商店）。

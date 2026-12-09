@@ -296,6 +296,20 @@ export function addEventMaterial(
 }
 
 /**
+ * V3.0 D1：战斗主题解析
+ * 活动关卡本身或其 baseStage 处于进行中活动时，返回活动主题（背景/BGM/敌人配色）；
+ * 否则返回 null（普通战斗）。
+ */
+export function themeForBattle(
+  stageId: string,
+  now: Date = new Date(),
+): EventConfig['theme'] | null {
+  const direct = getActiveEventStage(stageId, now);
+  if (direct) return direct.event.theme;
+  return eventThemeFor(stageId, now);
+}
+
+/**
  * 活动主题装饰（PRD §12.3：背景替换 + 专属敌人配色）
  */
 export function eventThemeFor(
