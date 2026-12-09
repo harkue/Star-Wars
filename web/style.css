@@ -9,15 +9,52 @@
 }
 
 :root {
+  /* 色彩语义 */
   --bg: #050a18;
   --panel: rgba(12, 22, 44, 0.92);
+  --panel-card: rgba(10, 22, 44, 0.72);
+  --panel-card-hover: rgba(18, 40, 74, 0.85);
+  --panel-card-dim: rgba(10, 22, 44, 0.6);
   --border: rgba(90, 180, 255, 0.35);
+  --border-soft: rgba(90, 180, 255, 0.16);
+  --border-hover: rgba(120, 200, 255, 0.6);
   --cyan: #4ce0ff;
+  --cyan-dim: rgba(76, 224, 255, 0.12);
+  --cyan-glow: rgba(76, 224, 255, 0.35);
   --text: #dbe7f5;
+  --text-strong: #f0f7ff;
   --muted: #7f92ad;
   --green: #4ade80;
   --red: #ef4444;
   --amber: #fbbf24;
+
+  /* 间距阶梯（4px 基准） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 圆角阶梯 */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  /* 字号阶梯 */
+  --fs-xs: 10px;
+  --fs-sm: 11.5px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+
+  /* 阴影 */
+  --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.4);
+  --shadow-panel: 0 12px 48px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 2px var(--cyan-glow);
 }
 
 html, body {
@@ -67,7 +104,7 @@ html, body {
   right: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 12px;
   pointer-events: none;
 }
@@ -75,18 +112,25 @@ html, body {
 #hp-bar {
   position: relative;
   flex: 1;
-  height: 18px;
-  background: rgba(0, 0, 0, 0.55);
+  height: 20px;
+  background: rgba(0, 0, 0, 0.6);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 #hp-fill {
   height: 100%;
   width: 0%;
-  background: var(--green);
+  background: linear-gradient(90deg, #22c55e, #4ade80);
   transition: width 0.12s linear;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+}
+
+#hp-fill.low {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
 }
 
 #hp {
@@ -95,31 +139,50 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
-  text-shadow: 0 1px 2px #000;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
 
 .hud-chip {
   flex: 0 0 auto;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(4, 12, 28, 0.72);
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  background: rgba(4, 12, 28, 0.78);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-shadow: 0 1px 2px #000;
 }
 
+#score {
+  color: var(--amber);
+}
+
 #timer {
   min-width: 56px;
   text-align: right;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
   text-shadow: 0 1px 3px #000;
+}
+
+#timer.warn {
+  color: var(--red);
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 #hud-bottom {
@@ -298,28 +361,65 @@ html, body {
 button {
   flex: 1;
   padding: 10px 14px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: rgba(20, 40, 70, 0.8);
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
 
 button:hover {
   background: rgba(30, 60, 100, 0.9);
 }
 
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
 button.primary {
   background: linear-gradient(180deg, #1e88d8, #1565b8);
-  border-color: #4ce0ff;
+  border-color: var(--cyan);
 }
 
 button.primary:hover {
   background: linear-gradient(180deg, #29a0f0, #1a76cc);
+}
+
+button.big {
+  padding: 14px 20px;
+  font-size: var(--fs-lg);
+  border-radius: var(--radius-md);
+}
+
+/* 交互卡片：hover 提升 + 键盘可见性 */
+.stage-item,
+.ship-item,
+.coll-item,
+.shop-item,
+.rank-item,
+.daily-task {
+  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.stage-item:focus-visible,
+.ship-item:focus-visible,
+.shop-item:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .tip {
@@ -382,13 +482,13 @@ button.primary:hover {
 }
 
 #result-panel {
-  width: 86%;
+  width: 88%;
   max-width: 380px;
   padding: 22px 20px;
-  background: rgba(12, 22, 44, 0.96);
+  background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
   animation: panel-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   max-height: 96%;
   overflow-y: auto;
@@ -400,10 +500,11 @@ button.primary:hover {
 }
 
 #result-title {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
   text-align: center;
   margin-bottom: 4px;
-  letter-spacing: 1px;
+  letter-spacing: 2px;
+  font-weight: 700;
 }
 
 #result-title.fail {
@@ -462,18 +563,38 @@ button.primary:hover {
 .score-box {
   padding: 12px 14px;
   background: rgba(4, 10, 24, 0.75);
-  border: 1px solid rgba(90, 180, 255, 0.16);
-  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
   margin-bottom: 12px;
 }
 
 .score-box .row {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   padding: 3px 0;
   margin: 0;
+}
+
+/* 得分明细 2 列网格，降低纵向堆叠密度 */
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 14px;
+}
+
+.score-grid .row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  padding: 3px 0;
+}
+
+.score-grid .row b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .score-box .row b {
@@ -482,16 +603,18 @@ button.primary:hover {
 }
 
 .score-box .row.total {
-  border-top: 1px solid rgba(90, 180, 255, 0.2);
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border-soft);
   margin-top: 6px;
   padding-top: 8px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--text);
 }
 
 .score-box .row.total b {
   color: var(--amber);
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .stat-row {
@@ -1251,8 +1374,47 @@ button.link {
 
 .section-title {
   margin: 14px 0 8px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--muted);
+}
+
+/* ── 统一空态：列表/宫格无内容时居中提示 ── */
+.empty {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  background: var(--panel-card-dim);
+  border: 1px dashed var(--border-soft);
+  border-radius: var(--radius-md);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.6;
+}
+
+/* ── 成功反馈动效（领取/入账/确认）── */
+@keyframes success-flash {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  100% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+}
+
+button.success-flash {
+  border-color: var(--green);
+  color: var(--green);
+  animation: success-flash 0.6s ease-out;
+}
+
+@keyframes reward-pop {
+  0% { transform: scale(1); opacity: 0.4; }
+  40% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.reward.reward-pop {
+  animation: reward-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
 }
 
 /* ── 每日签到 ── */
@@ -1477,12 +1639,21 @@ button.link {
 .settings-grid label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 
+.settings-grid label > :first-child {
+  flex: 1 1 auto;
+}
+
+/* 滑块类：数值标签在左、滑块在右 */
+.settings-grid label:has(input[type='range']) {
+  justify-content: flex-start;
+}
+
+/* 开关类：checkbox 紧跟标签文本（视觉左侧对齐） */
 .settings-grid label.check {
   justify-content: flex-start;
 }
@@ -1542,5 +1713,49 @@ button.link {
 
   .play-cta {
     padding: 16px 14px 12px;
+  }
+
+  /* 列表 / 宫格 / 空态窄屏适配 */
+  .menu-inner.wide {
+    padding: 14px 12px 12px;
+  }
+
+  .shop-list {
+    grid-template-columns: 1fr;
+  }
+
+  .signin-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+    gap: 8px 12px;
+  }
+
+  .settings-grid input[type='range'] {
+    width: 140px;
+  }
+
+  .score-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-buttons {
+    flex-direction: column;
+  }
+
+  .result-buttons button {
+    width: 100%;
+  }
+
+  .stat-row {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .screen-head h2 {
+    font-size: var(--fs-lg);
   }
 }

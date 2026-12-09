@@ -763,8 +763,10 @@ function updateHud(world: BattleWorld | null): void {
   if (!world) {
     hp.textContent = '—';
     hpFill.style.width = '0%';
+    hpFill.classList.remove('low');
     info.textContent = '点击「开始战斗」进入';
     timer.textContent = '';
+    timer.classList.remove('warn');
     wave.textContent = '波次 —';
     score.textContent = '得分 0';
     return;
@@ -774,8 +776,8 @@ function updateHud(world: BattleWorld | null): void {
   const ratio = Math.max(0, p.hp / p.maxHp);
   hp.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
   hpFill.style.width = `${ratio * 100}%`;
-  hpFill.style.background =
-    ratio > 0.5 ? '#4ade80' : ratio > 0.25 ? '#fbbf24' : '#ef4444';
+  // 低血量（≤ 25%）切红色高亮，CSS 接管渐变与辉光
+  hpFill.classList.toggle('low', ratio <= 0.25);
 
   const waveProgress = world.waveProgress;
   wave.textContent = `波次 ${waveProgress.remaining}/${waveProgress.total}`;
@@ -790,9 +792,11 @@ function updateHud(world: BattleWorld | null): void {
   if (world.timeRemaining !== null) {
     parts.push(`倒计时 ${world.timeRemaining.toFixed(1)}s`);
     timer.textContent = world.timeRemaining.toFixed(0);
-    timer.style.color = world.timeRemaining <= 15 ? '#ef4444' : '#e2e8f0';
+    // 剩余 ≤15s 进入告警脉冲
+    timer.classList.toggle('warn', world.timeRemaining <= 15);
   } else {
     timer.textContent = '';
+    timer.classList.remove('warn');
   }
   info.textContent = parts.join('　');
 
@@ -936,6 +940,7 @@ function showResult(vm: {
     setText('reward-coin', `+${vm.rewards.starCoin}`);
     setText('reward-alloy', `+${vm.rewards.alloy}`);
     setText('reward-crystal', `+${vm.rewards.crystal}`);
+    flashSuccess(null, resultReward);
   } else {
     resultReward.classList.add('hidden');
   }
@@ -945,6 +950,20 @@ function showResult(vm: {
 
 function hideResult(): void {
   resultOverlay.classList.add('hidden');
+}
+
+/** 轻量成功反馈：按钮绿色闪烁 + 奖励块弹出（视觉确认） */
+function flashSuccess(btn?: HTMLButtonElement | null, rewardEl?: HTMLElement | null): void {
+  if (btn) {
+    btn.classList.remove('success-flash');
+    void btn.offsetWidth;
+    btn.classList.add('success-flash');
+  }
+  if (rewardEl) {
+    rewardEl.classList.remove('reward-pop');
+    void rewardEl.offsetWidth;
+    rewardEl.classList.add('reward-pop');
+  }
 }
 
 // ── 界面路由 ──────────────────────────────────────────────
@@ -1349,6 +1368,8 @@ function claimSigninReward(): void {
   if (r.success) {
     renderMainMenu();
     renderSignin();
+    const claimBtn = document.getElementById('btn-claim-signin');
+    flashSuccess(claimBtn ?? undefined);
   }
 }
 
@@ -1427,7 +1448,7 @@ async function renderLeaderboard(): Promise<void> {
   }
   if (entries.length === 0) {
     const empty = document.createElement('p');
-    empty.className = 'muted';
+    empty.className = 'empty';
     empty.textContent = '暂无成绩，先去闯关吧';
     container.appendChild(empty);
     return;
@@ -1613,7 +1634,7 @@ function renderEvents(): void {
   const list = session.eventsList();
   if (list.length === 0) {
     const empty = document.createElement('p');
-    empty.className = 'muted';
+    empty.className = 'empty';
     empty.textContent = '暂无进行中的活动，敬请期待';
     container.appendChild(empty);
   }
