@@ -310,7 +310,10 @@ export class GameApp extends Component {
       }
 
       case 'daily': {
-        this.signInView?.renderDaily(this.session.dailyChallengeState());
+        this.signInView?.renderDaily(
+          this.session.dailyChallengeState(),
+          this.session.weeklyChallengeState(),
+        );
         this.audio.playBgm('menu');
         break;
       }
@@ -345,6 +348,18 @@ export class GameApp extends Component {
     const result = this.session.claimDailyTask(task.id);
     if (result.success) {
       this.signInView?.renderDaily(this.session.dailyChallengeState());
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** 领取周挑战奖励（编辑器连线调用，V3.0 E2） */
+  claimWeekly(): void {
+    const result = this.session.claimWeekly();
+    if (result.success) {
+      this.signInView?.renderDaily(
+        this.session.dailyChallengeState(),
+        this.session.weeklyChallengeState(),
+      );
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }

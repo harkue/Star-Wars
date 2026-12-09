@@ -491,6 +491,11 @@ export class GameSession {
     return ensureDailyTasks(this.save.snapshot.daily, new Date(), 'default');
   }
 
+  /** V3.0 E2：周挑战状态（界面渲染用，跨周自动刷新） */
+  weeklyChallengeState(): WeeklyChallengeState {
+    return ensureWeeklyChallenge(this.weekly, new Date(), this.clearedStageCount());
+  }
+
   /** 领取每日挑战任务奖励并立即写盘 */
   claimDailyTask(taskId: string): { success: boolean; error?: string; rewards?: Record<string, number> } {
     const result = claimTask(this.save.snapshot.daily, taskId);

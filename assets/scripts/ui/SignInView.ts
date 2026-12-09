@@ -8,7 +8,7 @@
  */
 import { _decorator, Component, Node, Label } from 'cc';
 import type { SignInStatus } from '../../../src/core/stage/signin.ts';
-import type { DailyChallengeState } from '../../../src/core/stage/daily-challenge.ts';
+import type { DailyChallengeState, WeeklyChallengeState } from '../../../src/core/stage/daily-challenge.ts';
 import { SignInCell } from './SignInCell.ts';
 import { DailyTaskItem } from './DailyTaskItem.ts';
 
@@ -35,6 +35,12 @@ export class SignInView extends Component {
   @property(Node) taskTemplate: Node | null = null;
   @property(Label) tierLabel: Label | null = null;
   @property(Label) dailyStreakLabel: Label | null = null;
+
+  // ── 周挑战（V3.0 E2） ──
+  @property(Node) weeklyRoot: Node | null = null;
+  @property(Label) weeklyTitleLabel: Label | null = null;
+  @property(Label) weeklyDescLabel: Label | null = null;
+  @property(Node) weeklyClaimButton: Node | null = null;
 
   // ── 运行时 ──
   private cells: SignInCell[] = [];
@@ -80,8 +86,11 @@ export class SignInView extends Component {
     }
   }
 
-  /** 刷新每日挑战界面 */
-  renderDaily(state: DailyChallengeState): void {
+  /**
+   * 刷新每日挑战界面
+   * @param weekly 周挑战状态（V3.0 E2），null 时隐藏周挑战区块
+   */
+  renderDaily(state: DailyChallengeState, weekly?: WeeklyChallengeState | null): void {
     if (this.dailyRoot) this.dailyRoot.active = this.mode === 'daily';
 
     if (this.tierLabel) this.tierLabel.string = `难度 ${state.tier} 档`;
@@ -99,6 +108,22 @@ export class SignInView extends Component {
         if (item) this.tasks.push(item);
       }
       state.tasks.forEach((task, i) => this.tasks[i]?.bind(task));
+    }
+
+    // 周挑战区块（V3.0 E2）
+    if (this.weeklyRoot) this.weeklyRoot.active = this.mode === 'daily' && !!weekly?.task;
+    if (this.weeklyTitleLabel && weekly) {
+      this.weeklyTitleLabel.string = `周挑战 · 连续 ${weekly.streak} 周`;
+    }
+    if (this.weeklyDescLabel && weekly?.task) {
+      const wt = weekly.task;
+      this.weeklyDescLabel.string = wt.completed
+        ? `已完成：${wt.title}`
+        : `进行中：${wt.title}（进度 ${wt.progress}/${wt.threshold}）`;
+    }
+    if (this.weeklyClaimButton) {
+      // 未完成不可领；完成未领才显示领取按钮（点击由编辑器连线到 GameApp.claimWeekly）
+      this.weeklyClaimButton.active = !!weekly?.task && weekly.task.completed && !weekly.claimed;
     }
   }
 

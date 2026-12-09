@@ -1865,6 +1865,47 @@ function renderDailyChallenge(): void {
     item.appendChild(button);
     container.appendChild(item);
   }
+
+  // V3.0 E2：周挑战区块
+  const weekly = session.weeklyChallengeState();
+  if (weekly.task) {
+    const weeklySection = document.createElement('div');
+    weeklySection.className = 'weekly-challenge';
+    const wTitle = document.createElement('div');
+    wTitle.className = 'weekly-title';
+    wTitle.textContent = `周挑战 · 连续 ${weekly.streak} 周`;
+    weeklySection.appendChild(wTitle);
+
+    const wDesc = document.createElement('div');
+    wDesc.className = 'weekly-desc';
+    const wt = weekly.task;
+    wDesc.textContent = wt.completed
+      ? `已完成：${wt.title}`
+      : `进行中：${wt.title}（进度 ${wt.progress}/${wt.threshold})`;
+    weeklySection.appendChild(wDesc);
+
+    const wBtn = document.createElement('button');
+    wBtn.type = 'button';
+    if (weekly.claimed) {
+      wBtn.textContent = '已领取';
+      wBtn.disabled = true;
+    } else if (!wt.completed) {
+      wBtn.textContent = '未完成';
+      wBtn.disabled = true;
+    } else {
+      const rewardText = Object.entries(wt.rewards).map(([k, v]) => `${k} ×${v ?? 0}`).join('，');
+      wBtn.textContent = `领取奖励（${rewardText}）`;
+      wBtn.addEventListener('click', () => {
+        const r = session.claimWeekly();
+        if (r.success) {
+          renderDailyChallenge();
+          renderMainMenu();
+        }
+      });
+    }
+    weeklySection.appendChild(wBtn);
+    container.appendChild(weeklySection);
+  }
 }
 
 /** 渲染排行榜 */

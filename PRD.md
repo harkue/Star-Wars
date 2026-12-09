@@ -1235,7 +1235,7 @@ src/
 | 云存档同步 | `src/core/save/cloud-sync.ts` + `server/` | ✅ 完成（结算入账后上传，updatedAt 时间戳仲裁，失败静默降级；PRD §14 离线可玩） |
 | 皮肤渲染 | `src/ui/player-image.ts` + `web/main.ts` + `assets/scripts/`（BattleView/ShipyardView/SpriteLoader） | ✅ 完成（web 与 Cocos 共用路径解析：皮肤优先、跨舰回退、缺资源回退默认涂装；Cocos 开战换肤带竞态保护） |
 | 好友榜适配 | `src/platform/wechat/index.ts` | ✅ 适配层完成（`postFriendBoardMessage` 转发开放数据域消息；子域工程与真机验证需外部环境） |
-| 签到/每日挑战界面 | Cocos `assets/scripts/ui/SignInView.ts`（双模式复用）+ web 界面 | ✅ 完成（主菜单入口 / 红点提示 / 领取奖励入账 / 每日任务进度推进；状态存 `SaveData` schema v2，随云存档同步） |
+| 签到/每日挑战界面 | Cocos `assets/scripts/ui/SignInView.ts`（双模式复用）+ web 界面 | ✅ 完成（主菜单入口 / 红点提示 / 领取奖励入账 / 每日任务进度推进；V3.0 E2 追加周挑战区块：连续周数展示 + 完成领取 + 连续 4 周额外碎片，Web/Cocos 双端接线；状态存 `SaveData` schema v2，随云存档同步） |
 | 节日活动界面 | Cocos `assets/scripts/ui/EventsView.ts` + web 界面（`config/events.json`） | ✅ 完成（当前活动列表 / 登录赠送领取 / 往期商店条目；活动状态存 `SaveData` schema v3，随云存档同步；V2.0 完整体系：4 主题轮换——星际庆典 / 新春贺岁 / 盛夏星港 / 秋分星港，`config/events.json` 驱动，周期 4–6 周，往期价格上浮 25%） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；扩展清单符合 3.x；场景脚本按展开参数接收 `args`，组件按 `@ccclass` 名挂载，预制体经 `cce.Prefab.createPrefabAssetFromNode` 写出，资源刷新走 `asset-db.refresh`，主场景直接写入 Creator 默认场景模板并经资源库索引后打开） |
@@ -1449,6 +1449,13 @@ assets/resources/{ships,bullets,effects,pickups,backgrounds,ui}/
 | 内容 | 1 个高难度任务（如「单局无伤通关 1-8」） |
 | 奖励 | 星币 × 3000 + 稀有晶体 × 5 + 皮肤碎片 × 10 |
 | 记录 | 每周完成情况计入连续周数，连续 4 周额外奖励皮肤碎片 × 30 |
+
+实现说明（V3.0 E2，周挑战领取 UI）：
+- 状态由 `weeklyChallengeState()`（`src/ui/app-flow.ts`）跨周自动刷新，进度由战斗结算经 `applyBattleToWeekly` 推进（仅无伤通关类条件计入）。
+- Web 每日挑战页底部渲染周挑战区块：标题带连续周数、描述显示任务进度（`progress/threshold`），完成且未领取时显示「领取奖励（含奖励明细）」按钮，点击调 `session.claimWeekly()` 成功后刷新每日页与主菜单。
+- Cocos `SignInView` 复用每日挑战页：`weeklyRoot` / `weeklyTitleLabel` / `weeklyDescLabel` / `weeklyClaimButton` 节点（编辑器连线），`renderDaily` 第二参数接收周状态，完成且未领取才显示领取按钮，点击由编辑器连线到 `GameApp.claimWeekly()`（成功后刷新每日挑战页与主菜单）。
+- 领取成功奖励入账并写盘（`claimWeekly` → `claimWeeklyChallenge` + `save.addCurrency`），未完成 / 已领取时按钮不可点或领取失败。
+
 
 ### 18.3 与其他系统的关系
 
