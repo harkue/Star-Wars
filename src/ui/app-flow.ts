@@ -54,9 +54,11 @@ import type { DailyChallengeState, WeeklyChallengeState } from '../core/stage/da
 import { claimSignIn, querySignIn } from '../core/stage/signin.ts';
 import type { SignInClaimResult, SignInStatus } from '../core/stage/signin.ts';
 import {
+  addEventMaterial,
   claimEventLoginGift,
   createEventState,
   eventPhase,
+  getActiveEventStage,
   listEvents,
   listPastShop,
 } from '../core/event/index.ts';
@@ -109,6 +111,8 @@ export class GameSession {
   };
 
   private runner: StageRunner | null = null;
+  /** V3.0 C1：当前战斗是否为活动专属关卡（结算时发放 limitMaterial） */
+  private eventStageId: string | null = null;
   private pendingResult: ResultViewModel | null = null;
   private readonly listeners = new Set<(e: SessionEvent) => void>();
 
@@ -535,7 +539,18 @@ export class GameSession {
 
   startBattle(stageId: string, shipId?: ShipId): boolean {
     const config = loadConfig();
-    if (!config.stages.has(stageId)) return false;
+
+    // V3.0 C1：活动专属关卡（不在 stages 表中，活动期可进入）
+    const eventStage = getActiveEventStage(stageId);
+    if (eventStage) {
+      // 活动关卡复用 baseStage 的波次/难度/目标，以 baseStage ID 创建运行器
+      this.eventStageId = stageId; // 保留活动关卡 ID 供结算发放材料
+      stageId = eventStage.stage.baseStage;
+    } else if (!config.stages.has(stageId)) {
+      return false;
+    } else {
+      this.eventStageId = null;
+    }
 
     const ship = (shipId ?? this.save.snapshot.selectedShip) as ShipId;
     if (!config.ships.has(ship)) return false;
@@ -830,6 +845,15 @@ export class GameSession {
       this.save.addCurrency(result.firstClearRewards);
       granted = { ...result.firstClearRewards };
     }
+
+    // V3.0 C1：活动专属关卡通关发放 limitMaterial
+    if (result.victory && this.eventStageId) {
+      const eventStage = getActiveEventStage(this.eventStageId);
+      if (eventStage) {
+        addEventMaterial(this.save.snapshot.events, eventStage.stage.limitMaterial, eventStage.stage.limitMaterialAmount);
+      }
+    }
+    this.eventStageId = null;
 
     // 图鉴收集
     const config = loadConfig();

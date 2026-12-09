@@ -18,6 +18,7 @@ import {
   getBreakthroughCost,
 } from '../core/ship/breakthrough.ts';
 import { staminaDisplay } from '../core/stage/stamina.ts';
+import { getActiveEventStage } from '../core/event/index.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
 import { computeUnlockedShips, computeUnlockedStages, listShips } from './screens.ts';
 
@@ -199,6 +200,20 @@ export interface StageSummary {
   timeLimit: number | null;
   /** 星级条件文案 */
   starConditions: { label: string; description: string }[];
+  /**
+   * V3.0 C1：活动专属关卡信息（普通关卡为 undefined）
+   * 活动关卡复用 baseStage 的波次/难度/目标，活动期才可进入，通关发 limitMaterial
+   */
+  event?: {
+    /** 活动 ID */
+    eventId: string;
+    /** 活动名 */
+    eventName: string;
+    /** 通关发放的活动材料 */
+    limitMaterial: string;
+    /** 材料数量 */
+    limitMaterialAmount: number;
+  };
 }
 
 /** 星级条件的文案 */
@@ -243,12 +258,19 @@ function describeStarCondition(
 export function buildStageSummary(
   stageId: string,
   save: SaveData,
+  now: Date = new Date(),
 ): StageSummary | null {
   const config = loadConfig();
-  const stage = config.stages.get(stageId);
+  const eventStage = getActiveEventStage(stageId, now);
+  const baseStage = eventStage
+    ? config.stages.get(eventStage.stage.baseStage)
+    : undefined;
+  const stage = config.stages.get(stageId) ?? baseStage;
   if (!stage) return null;
 
-  const progress: StageProgress = save.stages[stageId] ?? {
+  // 活动关卡的进度跟随 baseStage（避免污染线性解锁链与总分统计）
+  const progressStageId = eventStage ? eventStage.stage.baseStage : stageId;
+  const progress: StageProgress = save.stages[progressStageId] ?? {
     stars: 0,
     bestScore: 0,
     bestTime: 0,
@@ -278,10 +300,12 @@ export function buildStageSummary(
 
   return {
     id: stage.id,
-    name: stage.name,
+    // V3.0 C1：活动关卡显示活动专有关卡名
+    name: eventStage ? eventStage.stage.name : stage.name,
     region: stage.region,
     regionLabel: REGION_LABELS[stage.region] ?? stage.region,
-    unlocked: unlocked.has(stage.id),
+    // 活动关卡活动期即可进入，不参与线性解锁链
+    unlocked: eventStage ? true : unlocked.has(stage.id),
     cleared: progress.cleared,
     stars: progress.stars,
     bestScore: progress.bestScore,
@@ -296,13 +320,27 @@ export function buildStageSummary(
     hasBoss: stage.hasBoss,
     timeLimit: stage.timeLimit,
     starConditions: stage.starConditions.map(describeStarCondition),
+    ...(eventStage
+      ? {
+          event: {
+            eventId: eventStage.event.id,
+            eventName: eventStage.event.name,
+            limitMaterial: eventStage.stage.limitMaterial,
+            limitMaterialAmount: eventStage.stage.limitMaterialAmount,
+          },
+        }
+      : {}),
   };
 }
 
 /** 组装关卡准备页数据 */
-export function buildStageBriefing(stageId: string, save: SaveData) {
+export function buildStageBriefing(
+  stageId: string,
+  save: SaveData,
+  now: Date = new Date(),
+) {
   const config = loadConfig();
-  const summary = buildStageSummary(stageId, save);
+  const summary = buildStageSummary(stageId, save, now);
   if (!summary) throw new Error(`关卡不存在: ${stageId}`);
 
   // 推荐舰型：按解锁状态与定位给出
@@ -323,7 +361,9 @@ export function buildStageBriefing(stageId: string, save: SaveData) {
     (id) => unlockedShips.has(id),
   );
 
-  const stage = config.stages.get(stageId)!;
+  // V3.0 C1：活动关卡取 baseStage 配置（难度/敌人总数口径一致）
+  const eventStage = getActiveEventStage(stageId);
+  const stage = config.stages.get(eventStage ? eventStage.stage.baseStage : stageId)!;
   return {
     ...summary,
     recommendedShipIds: recommended.length ? recommended : ['falcon'],

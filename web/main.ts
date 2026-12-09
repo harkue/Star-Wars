@@ -16,6 +16,9 @@ import type { ShipId } from '../src/core/types.ts';
 import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
+import type { StageSummary } from '../src/ui/view-models.ts';
+import { listActiveEventStages } from '../src/core/event/index.ts';
+import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig, normalizeRewardSummary } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
@@ -1176,11 +1179,89 @@ function renderStageMap(): void {
     openBriefing(stageId);
   });
 
+  // V3.0 C1：活动专属关卡区块（活动期叠加在关卡地图末尾）
+  renderEventStages(container, (stageId) => {
+    currentStageId = stageId;
+    openBriefing(stageId);
+  });
+
   const region = document.getElementById('map-region');
   if (region) {
     const cleared = summaries.filter((s) => s.cleared).length;
     region.textContent = `进度 ${cleared}/${summaries.length}`;
   }
+}
+
+/**
+ * 渲染活动专属关卡区块（V3.0 C1）
+ * 仅活动期显示；复用 renderStageList 的节点样式，附活动名与材料奖励
+ */
+function renderEventStages(
+  container: HTMLElement,
+  onPick: (stageId: string) => void,
+): void {
+  const eventStages = listActiveEventStages()
+    .map(({ event, stage }) => ({
+      summary: buildStageSummary(stage.id, save.snapshot),
+      event,
+      stage,
+    }))
+    .filter((e): e is { summary: NonNullable<typeof e.summary>; event: typeof e.event; stage: typeof e.stage } => e.summary !== null);
+
+  if (eventStages.length === 0) return;
+
+  const block = document.createElement('div');
+  block.className = 'stage-event-block';
+
+  const heading = document.createElement('div');
+  heading.className = 'stage-event-heading';
+  heading.textContent = '限时活动关卡';
+  block.appendChild(heading);
+
+  for (const { summary, event, stage } of eventStages) {
+    const node = buildEventStageNode(summary, event, stage, onPick);
+    block.appendChild(node);
+  }
+
+  container.appendChild(block);
+}
+
+/** 活动关卡节点（圆形节点 + 活动名 + 材料奖励标签） */
+function buildEventStageNode(
+  summary: StageSummary,
+  event: EventConfig,
+  stage: EventConfig['stages'][number],
+  onPick: (stageId: string) => void,
+): HTMLElement {
+  const node = document.createElement('div');
+  node.className = 'stage-node event';
+  node.dataset.stageId = summary.id;
+
+  const line = document.createElement('div');
+  line.className = 'stage-node-line';
+  node.appendChild(line);
+
+  const circle = document.createElement('div');
+  circle.className = 'stage-node-circle';
+  circle.textContent = '限';
+  node.appendChild(circle);
+
+  const label = document.createElement('div');
+  label.className = 'stage-node-label';
+  const name = document.createElement('div');
+  name.className = 'stage-node-name';
+  name.textContent = `${event.name} · ${summary.name}`;
+  label.appendChild(name);
+
+  const reward = document.createElement('span');
+  reward.className = 'tag event-reward-tag';
+  reward.textContent = `通关奖励 ${stage.limitMaterial} ×${stage.limitMaterialAmount}`;
+  label.appendChild(reward);
+
+  node.appendChild(label);
+
+  node.addEventListener('click', () => onPick(summary.id));
+  return node;
 }
 
 /** 渲染关卡准备 */
@@ -1207,6 +1288,13 @@ function renderBriefing(stageId: string): void {
       ? `最佳 ${'★'.repeat(vm.stars)}　${vm.bestScore} 分　${vm.bestTime}s`
       : '尚未通关',
   );
+  // V3.0 C1：活动关卡显示通关材料奖励
+  const eventRow = document.getElementById('brief-event');
+  if (eventRow) {
+    eventRow.textContent = vm.event
+      ? `活动关卡 · 通关发放 ${vm.event.limitMaterial} ×${vm.event.limitMaterialAmount}`
+      : '';
+  }
   const staminaMsg = document.getElementById('brief-message');
   if (staminaMsg) {
     const st = session.staminaState();

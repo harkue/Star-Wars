@@ -30,14 +30,22 @@ export class StageMapItem extends Component {
 
     if (this.numberLabel) {
       this.numberLabel.string = stage.unlocked
-        ? stage.id.replace(/^[a-z]+-/, '')
+        ? stage.event
+          ? '限'
+          : stage.id.replace(/^[a-z]+-/, '')
         : '锁';
     }
     if (this.nameLabel) {
-      this.nameLabel.string = stage.unlocked ? stage.name : '未解锁';
+      this.nameLabel.string = stage.unlocked
+        ? stage.event
+            ? `${stage.event.eventName} · ${stage.name}`
+            : stage.name
+        : '未解锁';
     }
     if (this.tagLabel) {
-      this.tagLabel.string = stage.objective.label;
+      this.tagLabel.string = stage.event
+        ? `活动关卡 · 奖励 ${stage.event.limitMaterial}×${stage.event.limitMaterialAmount}`
+        : stage.objective.label;
     }
     if (this.bossTagNode) this.bossTagNode.active = stage.hasBoss;
     if (this.timeTagNode) this.timeTagNode.active = stage.timeLimit !== null;

@@ -222,6 +222,40 @@ export function listEventStages(eventId: string): EventConfig['stages'] {
 }
 
 /**
+ * V3.0 C1：解析活动专属关卡
+ * 若 stageId 是某进行中活动的专属关卡，返回该活动与关卡配置；
+ * 否则返回 null（普通关卡）。
+ * 活动关卡复用 baseStage 的波次/难度/目标，仅活动期可进入、通关发 limitMaterial。
+ */
+export function getActiveEventStage(
+  stageId: string,
+  now: Date = new Date(),
+): { event: EventConfig; stage: EventConfig['stages'][number] } | null {
+  for (const event of getEventConfig().events) {
+    if (eventPhase(event, now) !== 'active') continue;
+    const stage = event.stages.find((s) => s.id === stageId);
+    if (stage) return { event, stage };
+  }
+  return null;
+}
+
+/**
+ * 列出所有进行中活动的专属关卡（供关卡列表叠加展示）
+ */
+export function listActiveEventStages(
+  now: Date = new Date(),
+): { event: EventConfig; stage: EventConfig['stages'][number] }[] {
+  const result: { event: EventConfig; stage: EventConfig['stages'][number] }[] = [];
+  for (const event of getEventConfig().events) {
+    if (eventPhase(event, now) !== 'active') continue;
+    for (const stage of event.stages) {
+      result.push({ event, stage });
+    }
+  }
+  return result;
+}
+
+/**
  * 活动专属材料累计
  * 限时活动关卡产出的材料用于兑换永久内容
  */

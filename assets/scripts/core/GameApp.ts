@@ -13,6 +13,7 @@ import { GameSession } from '../../../src/ui/app-flow.ts';
 import { SaveManager } from '../../../src/core/save/index.ts';
 import { loadConfig } from '../../../src/config/index.ts';
 import { buildStageSummary } from '../../../src/ui/view-models.ts';
+import { listActiveEventStages } from '../../../src/core/event/index.ts';
 import { BattleWorld } from '../../../src/core/battle/world.ts';
 import type { BattleInput } from '../../../src/core/battle/world.ts';
 import type { LeaderboardType } from '../../../src/platform/index.ts';
@@ -366,7 +367,11 @@ export class GameApp extends Component {
     const summaries = config.stageOrder
       .map((id) => buildStageSummary(id, this.save.snapshot))
       .filter((s): s is NonNullable<typeof s> => s !== null);
-    this.stageMapView?.refresh(summaries);
+    // V3.0 C1：活动专属关卡叠加在末尾（活动期才可进入）
+    const eventSummaries = listActiveEventStages()
+      .map(({ stage }) => buildStageSummary(stage.id, this.save.snapshot))
+      .filter((s): s is NonNullable<typeof s> => s !== null);
+    this.stageMapView?.refresh([...summaries, ...eventSummaries]);
   }
 
   /** 构建 HUD 状态 */
