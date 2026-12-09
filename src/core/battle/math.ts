@@ -84,12 +84,20 @@ export function normalizeAngle(deg: number): number {
   return ((deg + 540) % 360) - 180;
 }
 
-/** 玩家活动区（屏幕下方 60%，PRD §6.5） */
+/**
+ * 玩家活动区（全屏幕可活动，取消 PRD §6.5 原「下半 60%」上界限制）
+ *
+ * 原设计把玩家钳在 y ∈ [768, 1856]（下方 60%），导致敌人悬停/俯冲时
+ * 掉在上半屏的拾取物（能量/弹药/护盾/碎片等）够不到。改为允许玩家
+ * 在整个屏幕高度内机动（保留 40px 纵向缓冲与横向边界），
+ * 这样上半屏掉落的道具可以拾取。
+ * 初始位置仍锚定在屏幕下方（见 PLAYER_START_RATIO），避免开局顶到敌机出生区。
+ */
 export const PLAYER_AREA = {
   x: 0,
-  y: SCREEN.playerAreaTop,
+  y: 0,
   w: SCREEN.width,
-  h: SCREEN.playerAreaBottom - SCREEN.playerAreaTop,
+  h: SCREEN.height,
 } as const;
 
 /** 敌人生成区（屏幕上方，屏幕外缓冲区在 -120 ~ 0） */

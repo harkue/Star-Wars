@@ -16,14 +16,13 @@ import {
  *        y = 0     屏幕顶部
  *                 · 敌机出生区（上方，y < 0）
  *                 · 敌方弹幕主要活动区
- *        y = 768   玩家活动区上界
- *                 · 玩家活动区（屏幕下方 60%）
- *        y = 1856  玩家活动区下界
  *        y = 1920  屏幕底部
  * ```
  *
- * 这些不变量一旦被破坏，游戏方向就会整体颠倒，
- * 因此用测试锁定，避免后续改动无意破坏。
+ * 玩家可在全屏幕高度内机动（取消原「下半 60%」上界限制，
+ * 以便拾取敌人掉在上半屏的道具）；开局仍锚定在屏幕下方。
+ * 敌机依旧从屏幕上方俯冲进入。这些不变量一旦被破坏，
+ * 游戏方向就会整体颠倒，因此用测试锁定。
  */
 
 const IDLE: BattleInput = { moveX: 0, moveY: 0, skillPressed: false };
@@ -46,39 +45,38 @@ function makeWorld(stageId = '1-1'): BattleWorld {
   });
 }
 
-describe('方向约定：玩家在下方', () => {
-  it('玩家初始位置在屏幕下方 60% 区域内', () => {
+describe('方向约定：玩家可全屏活动（开局在下方）', () => {
+  it('玩家初始位置在屏幕下方，且在全屏活动区内', () => {
     const w = makeWorld();
-    expect(w.player.y).toBeGreaterThan(SCREEN.playerAreaTop);
-    expect(w.player.y).toBeLessThanOrEqual(SCREEN.playerAreaBottom);
+    // 开局锚定屏幕下方 70% 高度（SCREEN.height * PLAYER_START_RATIO）
+    expect(w.player.y).toBeGreaterThan(SCREEN.height * 0.5);
+    expect(w.player.y).toBeLessThanOrEqual(SCREEN.height);
   });
 
-  it('玩家初始位置靠近活动区下缘（下方）', () => {
+  it('玩家初始位置靠近屏幕下缘（下方）', () => {
     const w = makeWorld();
-    const areaCenter = (SCREEN.playerAreaTop + SCREEN.playerAreaBottom) / 2;
-    expect(w.player.y).toBeGreaterThan(areaCenter);
+    expect(w.player.y).toBeGreaterThan(SCREEN.height / 2);
   });
 
-  it('玩家初始位置用 PLAYER_START_RATIO 定义', () => {
+  it('玩家初始位置用 PLAYER_START_RATIO 定义（相对全屏高度）', () => {
     const w = makeWorld();
-    const expected =
-      SCREEN.playerAreaTop +
-      (SCREEN.playerAreaBottom - SCREEN.playerAreaTop) * PLAYER_START_RATIO;
+    const expected = Math.round(SCREEN.height * PLAYER_START_RATIO);
     expect(w.player.y).toBeCloseTo(expected, 0);
   });
 
-  it('玩家被限制在活动区内（下方 60%）', () => {
+  it('玩家被限制在屏幕高度内（可活动到上半屏）', () => {
     const w = makeWorld();
     for (let i = 0; i < 600; i++) {
       w.update(1 / 60, { moveX: 1, moveY: 1, skillPressed: false });
-      expect(w.player.y).toBeGreaterThanOrEqual(SCREEN.playerAreaTop);
-      expect(w.player.y).toBeLessThanOrEqual(SCREEN.playerAreaBottom);
+      expect(w.player.y).toBeGreaterThanOrEqual(0);
+      expect(w.player.y).toBeLessThanOrEqual(SCREEN.height);
     }
   });
 
-  it('玩家活动区在屏幕下半部分', () => {
-    expect(SCREEN.playerAreaTop / SCREEN.height).toBeGreaterThan(0.35);
-    expect(SCREEN.playerAreaBottom / SCREEN.height).toBeGreaterThan(0.9);
+  it('玩家活动区覆盖全屏高度', () => {
+    // 取消原下半 60% 限制：上界到 0、下界到 1920
+    expect(SCREEN.playerAreaTop / SCREEN.height).toBeGreaterThanOrEqual(0);
+    expect(SCREEN.playerAreaBottom / SCREEN.height).toBeLessThanOrEqual(1);
   });
 });
 

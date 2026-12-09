@@ -261,7 +261,8 @@ export class BattleWorld {
       kind: 'player',
       alive: true,
       x: SCREEN.width / 2,
-      y: PLAYER_AREA.y + PLAYER_AREA.h * PLAYER_START_RATIO,
+      // 开局锚定屏幕下方 70% 高度，避免直接顶到上方敌机出生区
+      y: Math.round(SCREEN.height * PLAYER_START_RATIO),
       vx: 0,
       vy: 0,
       hp: this.stats.armor,
