@@ -472,7 +472,7 @@ button.big {
 }
 
 /* 交互卡片：hover 提升 + 键盘可见性 */
-.stage-item,
+.stage-node,
 .ship-item,
 .coll-item,
 .shop-item,
@@ -481,7 +481,7 @@ button.big {
   transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
 }
 
-.stage-item:focus-visible,
+.stage-node:focus-visible,
 .ship-item:focus-visible,
 .shop-item:focus-visible {
   outline: none;
@@ -1044,81 +1044,9 @@ button.link {
   margin-bottom: 14px;
 }
 
-.stage-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 13px;
-  background: rgba(10, 22, 44, 0.72);
-  border: 1px solid rgba(90, 180, 255, 0.16);
-  border-radius: 9px;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
-}
+/* 关卡节点化地图（#91）：按星区分组 + 节点链，节点样式见下方 .stage-node 段 */
 
-.stage-item:hover:not(.locked) {
-  border-color: var(--cyan);
-  background: rgba(18, 40, 74, 0.85);
-  transform: translateX(2px);
-}
-
-.stage-item.locked {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.stage-item.boss {
-  border-color: rgba(248, 113, 113, 0.42);
-}
-
-.stage-no {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 7px;
-  background: rgba(76, 224, 255, 0.12);
-  color: var(--cyan);
-}
-
-.stage-item.locked .stage-no {
-  background: rgba(120, 130, 150, 0.15);
-  color: var(--muted);
-}
-
-.stage-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.stage-name {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
-.stage-meta {
-  font-size: 10.5px;
-  color: var(--muted);
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.stage-stars {
-  font-size: 13px;
-  letter-spacing: 1px;
-  flex-shrink: 0;
-  color: var(--amber);
-}
-
-.stage-stars .off { color: #2a3550; }
-
-/* 星区分组小标题（#89） */
+/* 星区分组小标题（#89/#91） */
 .stage-region-heading {
   font-size: 11px;
   font-weight: 600;
@@ -1134,6 +1062,143 @@ button.link {
 /* 首组标题贴近列表顶，避免双重间距 */
 .stage-region-heading:first-child {
   margin-top: 0;
+}
+
+/* ── 关卡节点化地图（#91） ── */
+.stage-map {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-node {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px 6px 22px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.stage-node:hover:not(.locked) {
+  background: rgba(18, 40, 74, 0.55);
+}
+
+.stage-node.locked {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.stage-node-line {
+  position: absolute;
+  left: 15px;
+  top: 18px; /* 对齐圆形节点中心 */
+  bottom: -4px; /* 接到下一节点 */
+  width: 2px;
+  background: var(--border-soft);
+}
+
+/* 首节点隐藏连接线（无上一节点可连） */
+.stage-node:first-of-type .stage-node-line,
+.stage-region-heading + .stage-node .stage-node-line {
+  top: 50%;
+  bottom: 50%;
+  opacity: 0;
+}
+
+/* 推荐关脉冲 */
+.stage-node.recommended .stage-node-line {
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+
+.stage-node-circle {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 50%;
+  background: rgba(20, 40, 70, 0.9);
+  border: 2px solid var(--border);
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.stage-node.recommended .stage-node-circle {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 4px var(--cyan-glow);
+  animation: node-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px var(--cyan-glow); }
+  50% { box-shadow: 0 0 0 8px transparent; }
+}
+
+.stage-node.cleared .stage-node-circle,
+.stage-node-circle.cleared {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.stage-node.boss .stage-node-circle {
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+.stage-node-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+  min-width: 0;
+}
+
+.stage-node-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-node-stars {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--amber);
+}
+
+.stage-node-stars .off { color: #2a3550; }
+
+.stage-node .tag {
+  align-self: flex-start;
+}
+
+/* 窄屏：节点缩小 + 减少间距（#91） */
+@media (max-width: 600px) {
+  .stage-node {
+    padding-left: 18px;
+    gap: 6px;
+  }
+  .stage-node-line {
+    left: 12px;
+  }
+  .stage-node-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+  .stage-node-name {
+    font-size: 11px;
+  }
 }
 
 .tag {

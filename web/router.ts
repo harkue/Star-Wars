@@ -93,13 +93,14 @@ export class WebRouter {
 }
 
 /**
- * 关卡卡片渲染
- * @param container 容器
- * @param stages 关卡摘要列表
- * @param onPick 选中回调
+ * 关卡节点化地图渲染（#91）
  *
- * 按星区（regionLabel）分组渲染，组间插入小标题；同一星区内保持 stageOrder 顺序。
- * 未解锁关卡灰显（.locked）且不可点，已通关关卡带星级。
+ * 按星区分组呈现「星区标题 + 节点链」：
+ *   - 每关一个圆形节点，节点间用连接线串联（线性解锁路径）
+ *   - 当前推荐关（首个 unlocked 且未 cleared）节点脉冲高亮
+ *   - 节点下显示序号、名称、星级、BOSS 标记
+ *   - 未解锁节点灰显、锁图标，不可点
+ *   - 窄屏下节点自动换行（flex-wrap）不溢出
  */
 export function renderStageList(
   container: HTMLElement,
@@ -107,91 +108,96 @@ export function renderStageList(
   onPick: (stageId: string) => void,
 ): void {
   container.textContent = '';
+  container.classList.add('stage-map');
+
+  // 推荐关 = 第一个 unlocked 且未 cleared 的关卡（线性解锁语义）
+  const recommended = stages.find((s) => s.unlocked && !s.cleared);
 
   let lastRegion = '';
   for (const s of stages) {
     if (s.regionLabel !== lastRegion) {
       lastRegion = s.regionLabel;
-      const heading = document.createElement('div');
-      heading.className = 'stage-region-heading';
-      heading.textContent = s.regionLabel;
-      container.appendChild(heading);
+      container.appendChild(buildRegionBlock(s, recommended?.id));
     }
-    container.appendChild(buildStageCard(s, onPick));
+    container.appendChild(buildStageNode(s, recommended?.id === s.id, onPick));
   }
 }
 
-/** 单张关卡卡片（分组标题与卡片拆分，保持 DOM 结构稳定） */
-function buildStageCard(
+/** 星区标题块 */
+function buildRegionBlock(
   s: StageSummary,
+  recommendedId: string | undefined,
+): HTMLElement {
+  const heading = document.createElement('div');
+  heading.className = 'stage-region-heading';
+  heading.textContent = s.regionLabel;
+  void recommendedId;
+  return heading;
+}
+
+/** 单个关卡节点 */
+function buildStageNode(
+  s: StageSummary,
+  isRecommended: boolean,
   onPick: (stageId: string) => void,
 ): HTMLElement {
-  const item = document.createElement('div');
-  item.className = 'stage-item';
-  if (!s.unlocked) item.classList.add('locked');
-  if (s.hasBoss) item.classList.add('boss');
-  item.dataset.stageId = s.id;
+  const node = document.createElement('div');
+  node.className = 'stage-node';
+  if (!s.unlocked) node.classList.add('locked');
+  if (isRecommended) node.classList.add('recommended');
+  if (s.hasBoss) node.classList.add('boss');
+  node.dataset.stageId = s.id;
 
-  // 序号
-  const no = document.createElement('div');
-  no.className = 'stage-no';
-  no.textContent = s.unlocked ? s.id.replace(/^[a-z]+-/, '') : '🔒';
-  item.appendChild(no);
+  // 连接线（每个节点自带左侧连接线，首节点隐藏）
+  const line = document.createElement('div');
+  line.className = 'stage-node-line';
+  node.appendChild(line);
 
-  // 信息
-  const info = document.createElement('div');
-  info.className = 'stage-info';
+  // 圆形节点
+  const circle = document.createElement('div');
+  circle.className = 'stage-node-circle';
+  if (s.cleared) {
+    circle.textContent = '✓';
+    circle.classList.add('cleared');
+  } else if (s.unlocked) {
+    circle.textContent = s.id.replace(/^[a-z]+-/, '');
+  } else {
+    circle.textContent = '🔒';
+  }
+  node.appendChild(circle);
 
+  // 标签信息
+  const label = document.createElement('div');
+  label.className = 'stage-node-label';
   const name = document.createElement('div');
-  name.className = 'stage-name';
+  name.className = 'stage-node-name';
   name.textContent = s.unlocked ? s.name : '未解锁';
-  info.appendChild(name);
-
-  const meta = document.createElement('div');
-  meta.className = 'stage-meta';
-
-  const objTag = document.createElement('span');
-  objTag.className = `tag ${s.objective.type}`;
-  objTag.textContent = s.objective.label;
-  meta.appendChild(objTag);
+  label.appendChild(name);
 
   if (s.hasBoss) {
     const bossTag = document.createElement('span');
     bossTag.className = 'tag boss-tag';
     bossTag.textContent = 'BOSS';
-    meta.appendChild(bossTag);
+    label.appendChild(bossTag);
   }
-  if (s.timeLimit !== null) {
-    const limitTag = document.createElement('span');
-    limitTag.textContent = `限时 ${s.timeLimit}s`;
-    meta.appendChild(limitTag);
-  }
-  const waveTag = document.createElement('span');
-  waveTag.textContent = `${s.waveCount} 波`;
-  meta.appendChild(waveTag);
-
-  info.appendChild(meta);
-  item.appendChild(info);
 
   // 星级
   const stars = document.createElement('div');
-  stars.className = 'stage-stars';
+  stars.className = 'stage-node-stars';
   for (let i = 0; i < 3; i++) {
     const star = document.createElement('span');
-    if (i < s.stars) {
-      star.textContent = '★';
-    } else {
-      star.textContent = '☆';
-      star.className = 'off';
-    }
+    star.textContent = i < s.stars ? '★' : '☆';
+    if (i >= s.stars) star.className = 'off';
     stars.appendChild(star);
   }
-  item.appendChild(stars);
+  label.appendChild(stars);
+
+  node.appendChild(label);
 
   if (s.unlocked) {
-    item.addEventListener('click', () => onPick(s.id));
+    node.addEventListener('click', () => onPick(s.id));
   }
-  return item;
+  return node;
 }
 
 /**

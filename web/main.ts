@@ -1086,8 +1086,8 @@ function renderStageMap(): void {
 
   const region = document.getElementById('map-region');
   if (region) {
-    const first = summaries.find((s) => s.unlocked);
-    region.textContent = first?.regionLabel ?? '太阳系';
+    const cleared = summaries.filter((s) => s.cleared).length;
+    region.textContent = `进度 ${cleared}/${summaries.length}`;
   }
 }
 

@@ -83,7 +83,7 @@ describe('渲染方向回归（玩家在下、敌机在上）', () => {
         // 走完整流程进入战斗：主菜单 → 闯关 → 选第一关 → 开始战斗
         await page.locator('#btn-play').click();
         await page.waitForTimeout(200);
-        await page.locator('#stage-list .stage-item').first().click();
+        await page.locator('#stage-list .stage-node').first().click();
         await page.waitForTimeout(200);
         await page.locator('#btn-start').click();
         await page.waitForTimeout(700);
