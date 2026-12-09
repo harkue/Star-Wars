@@ -9,6 +9,9 @@ import {
   previewSweep,
   sweepRatio,
 } from '../src/core/stage/sweep.ts';
+import { GameSession } from '../src/ui/app-flow.ts';
+import { MemoryStorage, SaveManager } from '../src/core/save/index.ts';
+import { buildStageBriefing } from '../src/ui/view-models.ts';
 
 const config = loadConfig();
 
@@ -178,5 +181,66 @@ describe('扫荡预览', () => {
     const preview = previewSweep('1-1', save);
     expect(preview.ok).toBe(false);
     expect(preview.reason).toBeTruthy();
+  });
+});
+
+// ── V3.0 E1：扫荡 UI 接线 ──────────────────────────────────
+
+describe('扫荡 · 会话层（session.sweepStage）', () => {
+  function makeSession(cleared: boolean, tickets: number): { session: GameSession; save: SaveManager } {
+    const save = new SaveManager(new MemoryStorage());
+    if (cleared) {
+      save.mutate((d) => {
+        d.stages['1-1'] = { stars: 3, bestScore: 9000, bestTime: 60, cleared: true, sweepCount: 0 };
+        d.currencies.sweepTicket = tickets;
+      });
+    } else {
+      save.mutate((d) => {
+        d.currencies.sweepTicket = tickets;
+      });
+    }
+    return { session: new GameSession(save), save };
+  }
+
+  it('已通关且有券时扫荡成功', () => {
+    const { session, save } = makeSession(true, 3);
+    const r = session.sweepStage('1-1');
+    expect(r.done).toBe(1);
+    expect(save.snapshot.currencies.sweepTicket).toBe(2);
+    expect(save.snapshot.currencies.starCoin).toBeGreaterThan(0);
+  });
+
+  it('未通关时扫荡失败', () => {
+    const { session } = makeSession(false, 3);
+    const r = session.sweepStage('1-1');
+    expect(r.done).toBe(0);
+    expect(r.error).toBeTruthy();
+  });
+
+  it('扫荡券不足时扫荡失败', () => {
+    const { session } = makeSession(true, 0);
+    const r = session.sweepStage('1-1');
+    expect(r.done).toBe(0);
+    expect(r.error).toBeTruthy();
+  });
+});
+
+describe('扫荡 · 准备页预览（buildStageBriefing.sweep）', () => {
+  it('已通关关卡的 briefing 含 sweep 预览', () => {
+    const save = new SaveManager(new MemoryStorage());
+    save.mutate((d) => {
+      d.stages['1-1'] = { stars: 3, bestScore: 9000, bestTime: 60, cleared: true, sweepCount: 0 };
+      d.currencies.sweepTicket = 3;
+    });
+    const briefing = buildStageBriefing('1-1', save.snapshot);
+    expect(briefing.sweep).not.toBeNull();
+    expect(briefing.sweep!.ok).toBe(true);
+    expect(briefing.sweep!.rewards.starCoin).toBeGreaterThan(0);
+  });
+
+  it('未通关关卡的 briefing sweep 为 null', () => {
+    const save = new SaveManager(new MemoryStorage());
+    const briefing = buildStageBriefing('1-1', save.snapshot);
+    expect(briefing.sweep).toBeNull();
   });
 });

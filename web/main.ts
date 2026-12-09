@@ -1312,6 +1312,24 @@ function renderBriefing(stageId: string): void {
       ? `活动关卡 · 通关发放 ${vm.event.limitMaterial} ×${vm.event.limitMaterialAmount}`
       : '';
   }
+
+  // V3.0 E1：扫荡按钮（已通关且可扫荡时显示）
+  const sweepBtn = document.getElementById('btn-sweep') as HTMLButtonElement;
+  if (sweepBtn) {
+    if (vm.sweep && vm.sweep.ok) {
+      sweepBtn.classList.remove('hidden');
+      const st = session.staminaState();
+      const ticket = save.snapshot.currencies.sweepTicket;
+      sweepBtn.textContent =
+        `扫荡 ×1` +
+        (vm.sweep.rewards.starCoin > 0 ? `（星币 +${vm.sweep.rewards.starCoin}）` : '') +
+        (vm.sweep.rewards.alloy > 0 ? `（合金 +${vm.sweep.rewards.alloy}）` : '') +
+        ` · 券 ${ticket} · 体力 -${st.sweepCost ?? 3}`;
+      sweepBtn.disabled = ticket < 1 || st.current < (st.sweepCost ?? 3);
+    } else {
+      sweepBtn.classList.add('hidden');
+    }
+  }
   const staminaMsg = document.getElementById('brief-message');
   if (staminaMsg) {
     const st = session.staminaState();
@@ -2449,6 +2467,17 @@ async function boot(): Promise<void> {
     location.reload();
   });
   document.getElementById('btn-start')!.addEventListener('click', startBattle);
+  // V3.0 E1：扫荡按钮（已通关关卡）
+  document.getElementById('btn-sweep')!.addEventListener('click', () => {
+    if (!currentStageId) return;
+    const r = session.sweepStage(currentStageId);
+    const msg = document.getElementById('brief-message');
+    if (msg) {
+      msg.textContent = r.error ?? `扫荡完成 ×${r.done}，奖励已入账`;
+    }
+    renderBriefing(currentStageId);
+    renderMainMenu();
+  });
   // 战斗中点「‹」→ 弹确认浮层；结算面板已显示时 btn-quit 不可见，无需处理
   document.getElementById('btn-quit')!.addEventListener('click', requestQuit);
   quitStay.addEventListener('click', dismissQuit);

@@ -540,6 +540,7 @@ export class GameSession {
     return {
       ...staminaDisplay(this.save.snapshot.stamina),
       battleCost: getStaminaConfig().battleCost,
+      sweepCost: getStaminaConfig().sweepCost,
     };
   }
 

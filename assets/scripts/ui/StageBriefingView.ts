@@ -24,6 +24,15 @@ export interface StageBriefingData {
   stars: number;
   bestScore: number;
   bestTime: number;
+  /** V3.0 E1：扫荡预览（已通关时非 null） */
+  sweep: {
+    ok: boolean;
+    reason?: string;
+    rewards: { starCoin: number; alloy: number; crystal: number; skinShard: number; sweepTicket: number };
+    ratio: number;
+    nextIndex: number;
+    sweepCount: number;
+  } | null;
 }
 
 @ccclass('StageBriefingView')
@@ -50,6 +59,13 @@ export class StageBriefingView extends Component {
   // ── 历史记录 ──
   @property(Label) bestRecordLabel: Label | null = null;
   @property(Node) bossBadge: Node | null = null;
+
+  // ── V3.0 E1：扫荡 ──
+  @property(Node) sweepButton: Node | null = null;
+  @property(Label) sweepButtonLabel: Label | null = null;
+
+  /** V3.0 E1：扫荡回调（由宿主注入） */
+  onSweep: ((stageId: string) => void) | null = null;
 
   /** 更新关卡准备页 */
   render(data: StageBriefingData): void {
@@ -100,5 +116,18 @@ export class StageBriefingView extends Component {
 
     // Boss 标记
     if (this.bossBadge) this.bossBadge.active = data.hasBoss;
+
+    // V3.0 E1：扫荡按钮（已通关且可扫荡时显示）
+    if (data.sweep && data.sweep.ok && this.sweepButton) {
+      this.sweepButton.active = true;
+      if (this.sweepButtonLabel) {
+        const parts: string[] = ['扫荡 ×1'];
+        if (data.sweep.rewards.starCoin > 0) parts.push(`星币 +${data.sweep.rewards.starCoin}`);
+        if (data.sweep.rewards.alloy > 0) parts.push(`合金 +${data.sweep.rewards.alloy}`);
+        this.sweepButtonLabel.string = parts.join(' · ');
+      }
+    } else if (this.sweepButton) {
+      this.sweepButton.active = false;
+    }
   }
 }

@@ -18,6 +18,7 @@ import {
   getBreakthroughCost,
 } from '../core/ship/breakthrough.ts';
 import { staminaDisplay } from '../core/stage/stamina.ts';
+import { previewSweep } from '../core/stage/sweep.ts';
 import { getActiveEventStage, listEventExchanges } from '../core/event/index.ts';
 import type { EventState } from '../core/event/index.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
@@ -379,6 +380,20 @@ export function buildStageBriefing(
         ),
       0,
     ),
+    /** V3.0 E1：扫荡预览（已通关时可用） */
+    sweep: summary.cleared
+      ? (() => {
+          const p = previewSweep(stageId, save);
+          return {
+            ok: p.ok,
+            reason: p.reason,
+            rewards: p.rewards,
+            ratio: p.ratio,
+            nextIndex: p.nextIndex,
+            sweepCount: save.stages[stageId]?.sweepCount ?? 0,
+          };
+        })()
+      : null,
   };
 }
 

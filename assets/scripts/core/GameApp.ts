@@ -242,6 +242,11 @@ export class GameApp extends Component {
 
       case 'stage_briefing':
         if (stageId) {
+          if (this.briefingView) {
+            this.briefingView.onSweep = (sid) => {
+              this.sweepStage(sid);
+            };
+          }
           this.briefingView?.render(this.session.briefing(stageId));
         }
         break;
@@ -388,6 +393,16 @@ export class GameApp extends Component {
     const result = this.session.purchaseEventSkin(eventId, skinId);
     if (result.success) {
       this.refreshEvents();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V3.0 E1：扫荡关卡（编辑器连线调用） */
+  sweepStage(stageId: string): void {
+    const result = this.session.sweepStage(stageId);
+    if (result.done > 0) {
+      // 重新渲染准备页（刷新扫荡次数与产出预览）
+      this.briefingView?.render(this.session.briefing(stageId));
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }
