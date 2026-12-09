@@ -151,6 +151,11 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       expect(await isVisible(page, 'shipyard')).toBe(true);
       expect(await page.locator('#yard-list .ship-item').count()).toBe(6);
 
+      // 舰船突破按钮（V3.0 A1）：新存档晶体为 0，点击给出不足提示
+      expect(await page.locator('#yard-list .ship-breakthrough-btn').count()).toBeGreaterThan(0);
+      await page.locator('#yard-list .ship-breakthrough-btn').first().click();
+      expect(await page.locator('#yard-message').textContent()).toContain('晶体不足');
+
       // 从舰船坞返回主菜单，再进入图鉴
       await page.locator('#btn-yard-back').click();
       await page.waitForTimeout(200);

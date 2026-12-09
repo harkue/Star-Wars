@@ -89,6 +89,8 @@ export interface BattleWorldOptions {
   ship: ShipConfig;
   /** 出战编队（改装与升级后的实际属性，PRD §3.3 / §3.4） */
   loadout?: Loadout;
+  /** 舰船突破阶位（V3.0 A1，默认 0） */
+  breakthroughTier?: number;
   stage: StageConfig;
   enemyConfigs: Map<string, EnemyConfig>;
   /** Boss 配置表 */
@@ -265,6 +267,7 @@ export class BattleWorld {
     this.stats = computeLoadoutStats(
       ship,
       opts.loadout ?? { shipId: ship.id, level: 1, modules: [], escorts: [] },
+      opts.breakthroughTier ?? 0,
     );
     this.player = {
       kind: 'player',

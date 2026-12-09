@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-07T11:29:33.005Z
+ * 生成时间：2026-12-09T12:54:36.219Z
  */
 
 /** 来自 config/ships.json */
@@ -4713,6 +4713,53 @@ export const modificationsData = {
   }
 } as const;
 
+/** 来自 config/breakthrough.json */
+export const breakthroughData = {
+  "maxTier": 3,
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "初始",
+      "crystalCost": 0,
+      "alloyCost": 0,
+      "armorRatio": 0,
+      "shieldRatio": 0,
+      "damageRatio": 0,
+      "skillCooldownRatio": 0
+    },
+    {
+      "tier": 1,
+      "name": "突破 I",
+      "crystalCost": 12,
+      "alloyCost": 1500,
+      "armorRatio": 0.08,
+      "shieldRatio": 0.08,
+      "damageRatio": 0.05,
+      "skillCooldownRatio": 0.02
+    },
+    {
+      "tier": 2,
+      "name": "突破 II",
+      "crystalCost": 30,
+      "alloyCost": 4000,
+      "armorRatio": 0.16,
+      "shieldRatio": 0.16,
+      "damageRatio": 0.1,
+      "skillCooldownRatio": 0.04
+    },
+    {
+      "tier": 3,
+      "name": "突破 III",
+      "crystalCost": 60,
+      "alloyCost": 9000,
+      "armorRatio": 0.25,
+      "shieldRatio": 0.25,
+      "damageRatio": 0.16,
+      "skillCooldownRatio": 0.06
+    }
+  ]
+} as const;
+
 /** 来自 config/shop.json */
 export const shopData = {
   "skins": [
@@ -5185,6 +5232,7 @@ export const ALL_CONFIG_DATA = {
   'drops.json': dropsData,
   'economy.json': economyData,
   'modifications.json': modificationsData,
+  'breakthrough.json': breakthroughData,
   'shop.json': shopData,
   'events.json': eventsData,
 } as const;

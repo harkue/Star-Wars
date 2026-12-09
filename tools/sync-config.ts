@@ -34,6 +34,7 @@ const FILES = [
   'drops.json',
   'economy.json',
   'modifications.json',
+  'breakthrough.json',
   'shop.json',
   'events.json',
 ];

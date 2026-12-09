@@ -21,6 +21,11 @@ import {
   redeemCode,
 } from '../core/shop/index.ts';
 import type { PurchaseResult, ShopEntry } from '../core/shop/index.ts';
+import {
+  applyBreakthrough,
+  getBreakthroughConfig,
+} from '../core/ship/breakthrough.ts';
+import type { BreakthroughResult } from '../core/ship/breakthrough.ts';
 import type { ShipId } from '../core/types.ts';
 import { createDefaultLoadout, validateLoadout } from '../core/ship/loadout.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
@@ -288,6 +293,7 @@ export class GameSession {
           equippedSkin: 'default',
           modules: [],
           level: 1,
+          breakthrough: 0,
         };
       }
     });
@@ -426,6 +432,26 @@ export class GameSession {
     return result;
   }
 
+  /** 舰船突破并立即写盘（V3.0 A1：晶体消耗出口） */
+  breakthroughShip(shipId: string): BreakthroughResult {
+    // 舰船坞的 unlocked 由关卡进度推导；存档记录可能尚未实体化（新存档首舰），
+    // 此处先按进度补齐记录，避免误判「舰船未解锁」。
+    if (
+      !this.save.snapshot.ships[shipId] &&
+      this.computeUnlockedShips().has(shipId as ShipId)
+    ) {
+      this.save.unlockShip(shipId);
+    }
+    const result = applyBreakthrough(this.save.snapshot, shipId);
+    if (result.success) this.save.flush();
+    return result;
+  }
+
+  /** 突破配置（界面展示用） */
+  breakthroughConfig() {
+    return getBreakthroughConfig();
+  }
+
   /** 装备已拥有的皮肤 */
   equipSkin(shipId: string, skinId: string): PurchaseResult {
     const result = equipSkin(this.save.snapshot, shipId, skinId);
@@ -468,7 +494,13 @@ export class GameSession {
     if (!config.ships.has(ship)) return false;
     this.shipId = ship;
 
-    this.runner = new StageRunner(stageId, ship, undefined, this.currentLoadout(ship));
+    this.runner = new StageRunner(
+      stageId,
+      ship,
+      undefined,
+      this.currentLoadout(ship),
+      this.save.snapshot.ships[ship]?.breakthrough ?? 0,
+    );
     // 拾取物入账（皮肤碎片等，PRD §12.4）
     this.runner.onPickup = (item, amount) => {
       this.save.addCurrency({ [item]: amount } as Record<string, number>);
@@ -525,6 +557,7 @@ export class GameSession {
         equippedSkin: 'default',
         modules: [],
         level: 1,
+        breakthrough: 0,
       };
       rec.modules = loadout.modules;
       rec.level = loadout.level;

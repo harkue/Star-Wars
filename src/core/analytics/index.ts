@@ -33,6 +33,9 @@ export const EVENTS = {
   SHIPYARD_SHOW: 'shipyard_show',
   SHIP_SELECT: 'ship_select',
   LOADOUT_CHANGE: 'loadout_change',
+  /** 舰船突破（V3.0 A1） */
+  SHIP_BREAKTHROUGH_CLICK: 'ship_breakthrough_click',
+  SHIP_BREAKTHROUGH_RESULT: 'ship_breakthrough_result',
 
   // ── 战斗 ──
   BATTLE_START: 'battle_start',

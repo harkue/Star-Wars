@@ -14,7 +14,7 @@ import type { DailyChallengeState } from '../stage/daily-challenge.ts';
 import type { EventState } from '../event/index.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 3;
+export const SAVE_SCHEMA_VERSION = 4;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -40,6 +40,8 @@ export interface ShipRecord {
   modules: string[];
   /** 升级等级 */
   level: number;
+  /** 突破阶位（V3.0 A1，0 = 未突破） */
+  breakthrough: number;
 }
 
 /** 存档主体 */
@@ -170,6 +172,17 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
     schema_version: 3,
     events: data.events ?? createEventState(),
   }),
+  // v3 → v4 新增舰船突破阶位（V3.0 A1）
+  3: (data) => ({
+    ...data,
+    schema_version: 4,
+    ships: Object.fromEntries(
+      Object.entries(data.ships ?? {}).map(([id, rec]) => [
+        id,
+        { ...rec, breakthrough: rec.breakthrough ?? 0 },
+      ]),
+    ),
+  }),
 };
 
 /** 执行迁移链 */
@@ -298,6 +311,7 @@ export class SaveManager {
           equippedSkin: 'default',
           modules: [],
           level: 1,
+          breakthrough: 0,
         };
       }
     });

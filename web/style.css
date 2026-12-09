@@ -1292,6 +1292,23 @@ button.link {
   box-shadow: inset 0 0 0 1px rgba(76, 224, 255, 0.28);
 }
 
+/* 舰船突破按钮（V3.0 A1）：晶体 + 合金消耗出口 */
+.ship-breakthrough-btn {
+  flex: 0 0 auto;
+  max-width: 180px;
+  padding: 6px 8px;
+  font-size: 10px;
+  color: var(--cyan);
+  border-color: rgba(76, 224, 255, 0.4);
+  background: rgba(76, 224, 255, 0.08);
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.ship-breakthrough-btn:hover:not(:disabled) {
+  background: rgba(76, 224, 255, 0.18);
+}
+
 .ship-icon {
   width: 40px;
   height: 40px;

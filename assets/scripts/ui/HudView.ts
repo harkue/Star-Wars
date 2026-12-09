@@ -61,10 +61,8 @@ export class HudView extends Component {
   /** Boss 显示名（默认按 typeId） */
   bossName: string = 'BOSS';
 
-  /** 设置技能冷却总时长（切换舰型时调用） */
-  setSkillCooldownTotal(seconds: number): void {
-    this.skillCooldownTotal = Math.max(1, seconds);
-  }
+  /** 技能冷却总时长（用于计算冷却进度条） */
+  private skillCooldownTotal = 8;
 
   /** 设置 Boss 血条数据（由 GameApp.syncRender 每帧更新） */
   setBossData(ratio: number | null, name?: string): void {

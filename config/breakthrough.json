@@ -1,0 +1,45 @@
+{
+  "maxTier": 3,
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "初始",
+      "crystalCost": 0,
+      "alloyCost": 0,
+      "armorRatio": 0,
+      "shieldRatio": 0,
+      "damageRatio": 0,
+      "skillCooldownRatio": 0
+    },
+    {
+      "tier": 1,
+      "name": "突破 I",
+      "crystalCost": 12,
+      "alloyCost": 1500,
+      "armorRatio": 0.08,
+      "shieldRatio": 0.08,
+      "damageRatio": 0.05,
+      "skillCooldownRatio": 0.02
+    },
+    {
+      "tier": 2,
+      "name": "突破 II",
+      "crystalCost": 30,
+      "alloyCost": 4000,
+      "armorRatio": 0.16,
+      "shieldRatio": 0.16,
+      "damageRatio": 0.1,
+      "skillCooldownRatio": 0.04
+    },
+    {
+      "tier": 3,
+      "name": "突破 III",
+      "crystalCost": 60,
+      "alloyCost": 9000,
+      "armorRatio": 0.25,
+      "shieldRatio": 0.25,
+      "damageRatio": 0.16,
+      "skillCooldownRatio": 0.06
+    }
+  ]
+}

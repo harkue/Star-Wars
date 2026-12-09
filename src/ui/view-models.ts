@@ -12,6 +12,11 @@ import { loadConfig } from '../config/index.ts';
 import type { ObjectiveType, ShipId } from '../core/types.ts';
 import type { SaveData, StageProgress } from '../core/save/index.ts';
 import { calculateTotalScore } from '../core/score/index.ts';
+import {
+  findBreakthroughTier,
+  getBreakthroughConfig,
+  getBreakthroughCost,
+} from '../core/ship/breakthrough.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
 import { computeUnlockedShips, computeUnlockedStages, listShips } from './screens.ts';
 
@@ -90,6 +95,17 @@ export interface ShipSummary {
     description: string;
     cooldown: number;
   };
+  /** 突破状态（V3.0 A1） */
+  breakthrough: {
+    /** 当前阶位 */
+    tier: number;
+    /** 最高阶位 */
+    maxTier: number;
+    /** 当前阶位名称 */
+    name: string;
+    /** 下一阶消耗（已满阶为 null） */
+    cost: { crystal: number; alloy: number } | null;
+  };
 }
 
 /** 组装舰船坞数据 */
@@ -134,6 +150,16 @@ export function buildShipyard(save: SaveData): {
         description: cfg.skill.description,
         cooldown: cfg.skill.cooldown,
       },
+      breakthrough: (() => {
+        const tier = save.ships[id]?.breakthrough ?? 0;
+        const bc = getBreakthroughCost(tier);
+        return {
+          tier,
+          maxTier: getBreakthroughConfig().maxTier,
+          name: findBreakthroughTier(tier)?.name ?? '初始',
+          cost: bc ? { crystal: bc.crystal, alloy: bc.alloy } : null,
+        };
+      })(),
     };
   });
 

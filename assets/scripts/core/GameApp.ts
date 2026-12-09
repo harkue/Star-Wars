@@ -225,9 +225,7 @@ export class GameApp extends Component {
       }
 
       case 'shipyard': {
-        const vm = this.session.shipyard();
-        // 传入存档舰船状态，条目预览显示当前涂装（#52）
-        this.shipyardView?.renderList(vm.ships, vm.selectedShipId, this.save.snapshot.ships);
+        this.refreshShipyard();
         this.audio.playBgm('menu');
         break;
       }
@@ -445,6 +443,24 @@ export class GameApp extends Component {
     if (this.session.selectShip(shipId as never)) {
       this.session.backToMenu();
     }
+  }
+
+  /**
+   * 舰船突破（V3.0 A1）：编辑器按钮绑定本方法，默认突破当前选中舰船。
+   * 成功后刷新舰船坞列表，让阶位/消耗立即更新。
+   */
+  onBreakthroughShip(shipId?: string): void {
+    const id = shipId || this.save.snapshot.selectedShip;
+    const result = this.session.breakthroughShip(id);
+    if (result.success) {
+      this.refreshShipyard();
+    }
+  }
+
+  /** 刷新舰船坞（突破后立即更新列表） */
+  private refreshShipyard(): void {
+    const vm = this.session.shipyard();
+    this.shipyardView?.renderList(vm.ships, vm.selectedShipId, this.save.snapshot.ships);
   }
 
   /** 进入关卡准备页 */

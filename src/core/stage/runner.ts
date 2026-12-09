@@ -60,12 +60,16 @@ export class StageRunner {
 
   /** 出战编队（改装 / 升级 / 僚舰） */
   readonly loadout: Loadout;
+  /** 突破阶位（V3.0 A1） */
+  readonly breakthroughTier: number;
 
   constructor(
     stageId: string,
     shipId: ShipId,
     rngSeed?: number,
     loadout?: Loadout,
+    /** 舰船突破阶位（V3.0 A1，默认 0） */
+    breakthroughTier = 0,
   ) {
     const config = loadConfig();
     const stage = config.stages.get(stageId);
@@ -74,6 +78,7 @@ export class StageRunner {
     this.shipId = shipId;
     this.rngSeed = rngSeed;
     this.loadout = loadout ?? { ...createDefaultLoadout(shipId), shipId };
+    this.breakthroughTier = breakthroughTier;
   }
 
   private readonly rngSeed?: number;
@@ -165,6 +170,7 @@ export class StageRunner {
     this.world = new BattleWorld({
       ship,
       loadout: this.loadout,
+      breakthroughTier: this.breakthroughTier,
       stage: this.stage,
       enemyConfigs: config.enemies,
       bossConfigs: config.bosses,

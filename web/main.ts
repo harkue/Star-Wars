@@ -1138,10 +1138,25 @@ function renderShipyard(): void {
   const container = document.getElementById('yard-list');
   if (!container) return;
 
-  renderShipList(container, vm.ships, vm.selectedShipId, (shipId) => {
-    session.selectShip(shipId);
-    renderShipyard();
-  });
+  renderShipList(
+    container,
+    vm.ships,
+    vm.selectedShipId,
+    (shipId) => {
+      session.selectShip(shipId);
+      renderShipyard();
+    },
+    (shipId) => {
+      const result = session.breakthroughShip(shipId);
+      const message = document.getElementById('yard-message');
+      if (message) {
+        message.textContent = result.success
+          ? `突破成功：${shipId} 达到 ${result.tier} 阶`
+          : (result.error ?? '突破失败');
+      }
+      if (result.success) renderShipyard();
+    },
+  );
   applyShipIcons();
 
   const count = document.getElementById('yard-count');

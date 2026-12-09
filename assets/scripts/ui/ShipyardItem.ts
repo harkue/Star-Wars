@@ -24,6 +24,8 @@ export class ShipyardItem extends Component {
   @property(Label) lockHintLabel: Label | null = null;
   @property(Node) selectedMark: Node | null = null;
   @property(Node) lockedDim: Node | null = null;
+  /** 突破阶位标签（V3.0 A1，可选绑定） */
+  @property(Label) breakthroughLabel: Label | null = null;
 
   /** 绑定的舰船 ID */
   shipId = '';
@@ -49,6 +51,14 @@ export class ShipyardItem extends Component {
     if (this.lockedDim) this.lockedDim.active = !ship.unlocked;
     if (this.lockHintLabel) {
       this.lockHintLabel.string = ship.lockHint ?? '';
+    }
+
+    // 突破阶位（V3.0 A1）
+    if (this.breakthroughLabel) {
+      const bt = ship.breakthrough;
+      this.breakthroughLabel.string = bt.cost
+        ? `${bt.name} → ${bt.tier + 1}（晶体 ${bt.cost.crystal}）`
+        : `${bt.name} · 已满阶`;
     }
 
     // 选中标记

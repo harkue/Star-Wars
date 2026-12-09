@@ -140,7 +140,7 @@ describe('皮肤碎片兑换闭环（PRD §12.4）', () => {
   function makeSave(): SaveData {
     const save = createDefaultSave();
     save.ships = {
-      falcon: { unlocked: true, equippedSkin: 'default', modules: [], level: 1 },
+      falcon: { unlocked: true, equippedSkin: 'default', modules: [], level: 1, breakthrough: 0 },
     };
     save.currencies.starCoin = 100000;
     save.currencies.skinShard = 100;

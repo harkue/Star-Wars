@@ -265,6 +265,7 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
       equippedSkin: 'default',
       modules: [],
       level: 1,
+      breakthrough: 0,
     };
     record.equippedSkin = skin.id;
     save.ships[skin.shipId] = record;
@@ -290,6 +291,7 @@ export function purchase(save: SaveData, itemId: string): PurchaseResult {
             equippedSkin: 'default',
             modules: [],
             level: 1,
+            breakthrough: 0,
           };
           record.equippedSkin = target.id;
           save.ships[target.shipId] = record;
@@ -357,6 +359,7 @@ function equipSkinUntracked(
     equippedSkin: 'default',
     modules: [],
     level: 1,
+    breakthrough: 0,
   };
   record.equippedSkin = skinId;
   save.ships[shipId] = record;

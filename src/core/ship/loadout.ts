@@ -7,6 +7,7 @@
  */
 import type { ShipConfig } from '../types.ts';
 import { modificationsData } from '../../config/data.ts';
+import { breakthroughBonus } from './breakthrough.ts';
 
 /** 改装件效果 */
 export interface ModuleEffect {
@@ -149,6 +150,8 @@ export function getUpgradeCost(currentLevel: number): {
 export function computeLoadoutStats(
   ship: ShipConfig,
   loadout: Loadout,
+  /** 突破阶位（V3.0 A1，默认 0 = 无加成） */
+  breakthroughTier = 0,
 ): LoadoutStats {
   // 基础值
   let armor = ship.armor;
@@ -199,6 +202,14 @@ export function computeLoadoutStats(
     if (e.missileDamage) missileDamage = Math.max(missileDamage, e.missileDamage);
     if (e.missileInterval) missileInterval = Math.min(missileInterval, e.missileInterval);
   }
+
+  // ── 突破加成（V3.0 A1）──
+  // 在升级与改装之后叠加，作为独立的永久成长轴
+  const bt = breakthroughBonus(breakthroughTier);
+  armor *= 1 + bt.armorRatio;
+  shield *= 1 + bt.shieldRatio;
+  gunDamage *= 1 + bt.damageRatio;
+  skillCooldown *= 1 - bt.skillCooldownRatio;
 
   // 射速下限保护：防止连续改装导致射速失控
   gunInterval = Math.max(0.05, gunInterval);

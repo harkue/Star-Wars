@@ -262,9 +262,9 @@ async function main(): Promise<void> {
   // 主菜单 → 闯关 → 选第一关 → 开始战斗
   await page.locator('#btn-play').click();
   await page.waitForTimeout(250);
-  check('已进入关卡选择', await page.locator('#stage-list .stage-item').count() === 36);
+  check('已进入关卡选择', await page.locator('#stage-list .stage-node').count() === 36);
 
-  await page.locator('#stage-list .stage-item').first().click();
+  await page.locator('#stage-list .stage-node').first().click();
   await page.waitForTimeout(250);
   check('已进入关卡准备', (await page.locator('#ship-list .ship-item').count()) === 6);
 

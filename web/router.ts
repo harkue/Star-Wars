@@ -206,12 +206,14 @@ function buildStageNode(
  * @param ships 舰船列表
  * @param selectedId 当前选中
  * @param onPick 选中回调
+ * @param onBreakthrough 突破回调（传入时在已解锁舰船上显示「突破」按钮，V3.0 A1）
  */
 export function renderShipList(
   container: HTMLElement,
   ships: ShipSummary[],
   selectedId: string,
   onPick: (shipId: ShipId) => void,
+  onBreakthrough?: (shipId: ShipId) => void,
 ): void {
   container.textContent = '';
 
@@ -266,6 +268,26 @@ export function renderShipList(
     }
     info.appendChild(stats);
     item.appendChild(info);
+
+    // 突破按钮（V3.0 A1）：仅在舰船坞传入回调时显示
+    if (s.unlocked && onBreakthrough) {
+      const bt = s.breakthrough;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ship-breakthrough-btn';
+      btn.dataset.breakthroughShipId = s.id;
+      if (bt.cost) {
+        btn.textContent = `${bt.name} → ${bt.tier + 1} · 晶体 ${bt.cost.crystal} + 合金 ${bt.cost.alloy.toLocaleString()}`;
+      } else {
+        btn.textContent = `${bt.name} · 已满阶`;
+        btn.disabled = true;
+      }
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation(); // 避免同时触发选中舰船
+        onBreakthrough(s.id as ShipId);
+      });
+      item.appendChild(btn);
+    }
 
     // 选中标记
     if (s.unlocked) {
