@@ -69,6 +69,14 @@ export class InputController extends Component {
     return view?.getFrameSizeInPixels().width ?? 1080;
   }
 
+  /**
+   * 拖拽距离 → 移动向量换算的满速距离（逻辑像素，逻辑宽度固定 1080）。
+   * 与 Web 端 web/main.ts 的 MAX_DRAG 保持一致（双端输入手感统一）。
+   * 历史上 maxDrag=220 距离钳制过严，玩家难以飞越屏幕上半部；
+   * 现放宽到 540（= 屏幕半宽，约 1.5s 全速位移）。
+   */
+  static readonly MAX_DRAG = 540;
+
   /** 采样当前输入 */
   sample(): BattleInput {
     let moveX = 0;
@@ -82,7 +90,7 @@ export class InputController extends Component {
       const dx = (this.dragCurrent.x - this.dragAnchor.x) * this.screenScale;
       const dy = (this.dragCurrent.y - this.dragAnchor.y) * this.screenScale;
       const len = Math.hypot(dx, dy);
-      const maxDrag = 220;
+      const maxDrag = InputController.MAX_DRAG;
       if (len > 0) {
         const clamped = Math.min(len, maxDrag);
         moveX = (dx / len) * (clamped / maxDrag);

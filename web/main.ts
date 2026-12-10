@@ -583,16 +583,26 @@ let accumulator = 0;
 let lastTime = performance.now();
 let lastSfx = { shot: 0, hit: 0, death: 0 };
 
+/**
+ * 拖拽距离 → 移动向量的换算（双端一致，见 InputController.ts）
+ *
+ * 历史上用 maxDrag=220 逻辑像素做距离钳制（约 0.5s 全速位移），
+ * 限制过严导致玩家难以自由移动至屏幕上半部。
+ * 现放宽到 540（= SCREEN.width/2，约 1.5s 全速位移，接近屏幕半宽）：
+ * 拖满 540 逻辑像素才达到满速 1.0，短拖则按距离比例缩放移动。
+ * 逻辑层（PLAYER_AREA 全屏）不设纵向限制，本处为唯一输入端距离上限。
+ */
+const MAX_DRAG = 540;
+
 function updateInput(): void {
   if (dragging) {
     const dx = dragCurrent.x - dragAnchor.x;
     const dy = dragCurrent.y - dragAnchor.y;
     const len = Math.hypot(dx, dy);
-    const maxDrag = 220;
     if (len > 0) {
-      const clamped = Math.min(len, maxDrag);
-      input.moveX = (dx / len) * (clamped / maxDrag);
-      input.moveY = (dy / len) * (clamped / maxDrag);
+      const clamped = Math.min(len, MAX_DRAG);
+      input.moveX = (dx / len) * (clamped / MAX_DRAG);
+      input.moveY = (dy / len) * (clamped / MAX_DRAG);
     } else {
       input.moveX = 0;
       input.moveY = 0;
