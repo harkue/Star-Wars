@@ -5,6 +5,7 @@
  * 数据来源为纯逻辑层的 BattleWorld 状态，HUD 只负责显示。
  */
 import { _decorator, Component, Node, Label, Sprite, ProgressBar } from 'cc';
+import { COLORS } from './design-tokens';
 
 const { ccclass, property } = _decorator;
 
@@ -136,8 +137,11 @@ export class HudView extends Component {
       this.waveLabel.node.active = endless || data.wavesTotal > 0;
       if (endless) {
         this.waveLabel.string = `${data.wavesRemaining}`;
+        // 无尽模式波数用弱化色，与标准模式区分
+        this.waveLabel.color = { r: 127, g: 146, b: 173, a: 255 }; // COLORS.MUTED
       } else if (data.wavesTotal > 0) {
         this.waveLabel.string = `${data.wavesRemaining}/${data.wavesTotal}`;
+        this.waveLabel.color = { r: 219, g: 231, b: 245, a: 255 }; // COLORS.TEXT
       }
     }
 

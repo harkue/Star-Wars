@@ -615,6 +615,7 @@ function updateInput(): void {
 function render(world: BattleWorld | null): void {
   const w = cssW();
   const h = cssH();
+  ctx.save();
 
   // 背景：三层视差，逐层向下滚动并无缝平铺
   ctx.clearRect(0, 0, w, h);
@@ -1160,6 +1161,13 @@ const resultReward = document.getElementById('result-reward') as HTMLElement;
 const resultEndless = document.getElementById('result-endless') as HTMLElement;
 /** V4.0 F4：幽灵竞速对比行 */
 const resultGhost = document.getElementById('result-ghost') as HTMLElement;
+/** 界面优化：结算面板分区标签（战绩/得分明细/统计/奖励） */
+const sectionLabels: Record<string, HTMLElement> = {
+  battle: document.getElementById('section-label-battle') as HTMLElement,
+  score: document.getElementById('section-label-score') as HTMLElement,
+  stats: document.getElementById('section-label-stats') as HTMLElement,
+  reward: document.getElementById('section-label-reward') as HTMLElement,
+};
 const endlessScoreEl = document.getElementById('endless-score') as HTMLElement;
 const endlessWavesEl = document.getElementById('endless-waves') as HTMLElement;
 const endlessElapsedEl = document.getElementById('endless-elapsed') as HTMLElement;
@@ -1203,6 +1211,10 @@ function showResult(vm: {
   const resultStars = document.getElementById('result-stars') as HTMLElement;
   const resultScoreBox = document.getElementById('result-score-box') as HTMLElement;
   const resultStats = document.querySelector('#result-panel .stat-row') as HTMLElement | null;
+  // 界面优化：控制分区标签显隐
+  const setSection = (show: boolean, ...keys: Array<keyof typeof sectionLabels>) => {
+    keys.forEach((k) => sectionLabels[k]?.classList.toggle('hidden', !show));
+  };
   if (isEndless) {
     resultTitle.textContent = '无尽结束';
     resultTitle.className = 'endless';
@@ -1212,6 +1224,9 @@ function showResult(vm: {
     if (resultScoreBox) resultScoreBox.classList.add('hidden');
     if (resultStats) resultStats.classList.add('hidden');
     if (resultReward) resultReward.classList.add('hidden');
+    // 无尽模式隐藏「得分明细/统计/奖励」分区标签，只保留「战绩」
+    setSection(false, 'score', 'stats', 'reward');
+    setSection(true, 'battle');
     // V4.0 F4：无尽模式无幽灵对比
     resultGhost.classList.add('hidden');
     resultEndless.classList.remove('hidden');
@@ -1232,6 +1247,8 @@ function showResult(vm: {
   resultTitle.textContent = vm.victory ? '任务完成' : '任务失败';
   resultTitle.className = vm.victory ? 'win' : 'fail';
   resultReason.textContent = vm.failMessage ?? '';
+  // 界面优化：标准模式显示所有分区标签
+  setSection(true, 'battle', 'score', 'stats', 'reward');
 
   // 星级
   starNodes.forEach((node, i) => {

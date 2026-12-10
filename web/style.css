@@ -55,6 +55,10 @@
   --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.4);
   --shadow-panel: 0 12px 48px rgba(0, 0, 0, 0.6);
   --shadow-focus: 0 0 0 2px var(--cyan-glow);
+
+  /* 通用 accent 语义（节日活动礼物按钮等复用主色调） */
+  --accent: #4ce0ff;
+  --accent-dim: rgba(76, 224, 255, 0.12);
 }
 
 html, body {
@@ -693,6 +697,23 @@ button.big {
   min-height: 16px;
 }
 
+/* 结算面板分区小标题：分隔线 + 小号大写标题，提升信息层次 */
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.section-label.no-border {
+  border-top: none;
+  padding-top: 0;
+}
+
 #result-stars {
   display: flex;
   justify-content: center;
@@ -1107,12 +1128,34 @@ button.big {
 }
 .play-cta:active { transform: translateY(0); }
 
+/* 主菜单功能分组：养成 / 留存 / 工具 */
+.menu-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 2px;
+}
+
 /* 图标网格：3 列 */
 .menu-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  margin-bottom: 18px;
 }
 
 .menu-icon {
@@ -1346,6 +1389,25 @@ button.link {
   }
   .stage-node-name {
     font-size: 11px;
+  }
+  /* Boss / 目标血条上移，避免与 #hud-top（高约 40px）重叠 */
+  #boss-bar {
+    top: 46px;
+    width: 88%;
+  }
+  #target-bar {
+    top: 88px;
+    width: 78%;
+  }
+  /* 技能按钮缩小，避免与 #hud-bottom（bottom:8px）过近 */
+  #skill {
+    width: 68px;
+    height: 68px;
+    bottom: 28px;
+  }
+  #skill-icon {
+    width: 32px;
+    height: 32px;
   }
 }
 
