@@ -1245,6 +1245,7 @@ src/
 | 赛季通行证（V4.0 F2） | `config/battle-pass.json` + `src/core/battlepass/index.ts` + Cocos `BattlePassView` + web 通行证页 | ✅ 完成（42 天赛季、免费/付费双轨 30 级、玩法产出经验、星币直购、跨赛季未领付费奖励折星币；存档 schema v10 新增 `battlePass`） |
 | 无尽生存模式（V4.0 F3） | `config/stages.json` 锚点关卡 + `src/core/endless/index.ts` + Web/Cocos 主菜单入口与结算块 | ✅ 完成（void-8 通关解锁；波次递增 +2/波封顶 40、间隔递减、每 5 波 striker；无尽分 = 存活×10+击杀×5，独立纪录 `stats.endlessBest`（stats 结构随 v9 建）；死亡结算不发货币不推进进度） |
 | 好友幽灵竞速（V4.0 F4） | `src/core/ghost/index.ts` + `src/ui/app-flow.ts` 录制/封存/对手拉取 + Web 幽灵叠加/结算对比/分享卡 + Cocos BattleView.ghostNode/ResultView 对比行/分享接线 + 服务端轨迹存取 | ✅ 完成（0.1s 降采样 1200 点上限、事件身份去重；破个人最佳才写 `stats.ghostReplays`；在线 high_score 榜取最佳非己轨迹，离线回退本地最佳；服务端仅 high_score 榜回传；Web 分享卡可下载 PNG，Cocos 微信分享文案模板化；存档 schema v11 新增 `ghostReplays`） |
+| 护送/据点防守目标（V4.0 F5） | `config/stages.json` escort/hold 目标关（各 4 关）+ `src/core/battle/world.ts` 目标单位行为（护送行进/据点静止/敌人概率攻击目标/护盾回复）+ 双端目标节点与准备页文案 | ✅ 完成（核心玩法此前批次已实装，本批补端到端验证：护送抵达通关/目标被毁失败/据点存活通关/据点被毁失败 6 条 `tests/objective-flow.test.ts`；敌人按 `targetAttackProb` 承伤与玩家操作挂钩） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；扩展清单符合 3.x；场景脚本按展开参数接收 `args`，组件按 `@ccclass` 名挂载，预制体经 `cce.Prefab.createPrefabAssetFromNode` 写出，资源刷新走 `asset-db.refresh`，主场景直接写入 Creator 默认场景模板并经资源库索引后打开） |
 | 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |
@@ -1587,6 +1588,9 @@ interface DailyTask {
 | 护送 | 保护目标单位（货船）存活抵达终点，货船被毁即失败；玩家需在弹幕中护航 |
 | 据点防守 | 守住据点 N 秒，据点 HP 归零失败；敌人波次按难度系数缩放 |
 | 配置 | stages.json 目标类型扩展 `escort` / `defense`，波次表复用现有结构 |
+| 实装 | 护送 = objective type `escort`（4 关：1-6/near-4/galaxy-4/void-4），运输舰匀速沿直线路径前进（`escortSpeed`），抵达终点且波次清空即胜，被毁即败（`target_dead`）；据点防守 = objective type `hold`（4 关：1-9/near-6/galaxy-6/void-6），据点静止（`outpostHp`/`outpostShield`），撑过全部波次且据点存活即胜；敌人进入攻击范围后按 `targetAttackProb` 概率攻击目标单位（玩家清理越快承伤越少），目标护盾脱战回复 |
+| 表现 | 双端复用目标单位节点（Web `targetUnitNode` / Cocos `targetUnitNode`），关卡准备页 `OBJECTIVE_LABELS` 展示目标类型文案与说明 |
+| 验证 | `tests/objective-flow.test.ts`（护送抵达通关/运输舰被毁/据点存活通关/据点被毁/双端配置 6 条）+ `tests/battle.test.ts` 目标单位既有覆盖（移动/静止/攻击/护盾回复） |
 
 ---
 
