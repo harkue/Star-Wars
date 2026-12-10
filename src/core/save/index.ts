@@ -16,7 +16,7 @@ import type { GhostReplay } from '../ghost/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 11;
+export const SAVE_SCHEMA_VERSION = 12;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -126,6 +126,11 @@ export interface SaveData {
     /** 付费轨已领取的配置条目索引（按顺序连续） */
     claimedPaid: number;
   };
+  /** 分享奖励状态（V4.0 收尾：PRD §11.5 每日首次分享奖励） */
+  share: {
+    /** 上次发放分享奖励的日期（YYYY-MM-DD；当日已领则不再发） */
+    lastRewardDate: string;
+  };
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -197,6 +202,7 @@ export function createDefaultSave(): SaveData {
     },
     achievements: { claimed: [] },
     battlePass: { seasonId: '', level: 1, exp: 0, paid: false, claimedFree: -1, claimedPaid: -1 },
+    share: { lastRewardDate: '' },
     updatedAt: Date.now(),
   };
 }
@@ -309,6 +315,12 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       ...(data.stats ?? {}),
       ghostReplays: data.stats?.ghostReplays ?? {},
     },
+  }),
+  // v11 → v12 新增分享奖励状态（V4.0 收尾：PRD §11.5 每日首次分享奖励）
+  11: (data) => ({
+    ...data,
+    schema_version: 12,
+    share: data.share ?? { lastRewardDate: '' },
   }),
 };
 

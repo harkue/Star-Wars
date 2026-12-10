@@ -905,6 +905,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 - 结算页提供「分享成绩」生成图片卡：含玩家头像、舰型、关卡、星级、排名。
 - 分享文案模板化，可分享至微信/社交平台，链接跳转小程序或应用商店。
 - 分享奖励（每日首次分享给少量材料），不与排行榜分数挂钩。
+- 实装：Web 分享卡含关卡名/舰型/星级/得分/用时/幽灵对比，可下载 PNG；下载后调用 `claimShareReward` 领取每日首次奖励（星币 100 + 合金 30，UTC+8 自然日去重）；Cocos `GameApp.onShareResult` 分享回调后同样领取；存档 schema v12 新增 `share.lastRewardDate`。
 
 ---
 
@@ -1090,7 +1091,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | **V1.5** | 银河系（累计 28 关）、特效包/UI 主题/音乐包、第二主题活动、每日挑战 | 内容与商业化体系扩充 |
 | **V2.0** | 深空终章（累计 36 关，首通总时长 3–4 小时达成）、完整节日活动体系、往期商店 | 内容规模与时长目标达成 |
 | **V3.0** | 晶体消耗出口（突破/体力）、僚舰角色与扩展位、主炮模式、精英小 Boss、活动专属关卡与材料兑换、活动主题装饰、皮肤购买闭环、扫荡、周挑战领取 UI、突破配置展示 | 养成轴与经济闭环收口 |
-| **V4.0** | 成就系统、赛季通行证、无尽生存模式、好友幽灵竞速、护送/据点防守目标实装 | 长期留存与异步社交深化 | ✅ 已完成（F1–F5 五批次全部交付，存档 schema v11） |
+| **V4.0** | 成就系统、赛季通行证、无尽生存模式、好友幽灵竞速、护送/据点防守目标实装 | 长期留存与异步社交深化 | ✅ 已完成（F1–F5 五批次全部交付，存档 schema v12） |
 
 ### MVP 交付清单（Definition of Done）
 MVP 的目标是**验证核心手感与换舰体验**，只做能跑通闭环的最小内容。
@@ -1244,7 +1245,7 @@ src/
 | 成就系统（V4.0 F1） | `config/achievements.json` + `src/core/achievement/index.ts` + Cocos `AchievementView` + web 成就页 | ✅ 完成（17 成就四组：战斗/收集/养成/日常；事件型进度由战斗结算 `recordBattleResult` 推进，推导型从存档推导；领取入账写盘，主菜单红点；存档 schema v9 新增 `stats`/`achievements`） |
 | 赛季通行证（V4.0 F2） | `config/battle-pass.json` + `src/core/battlepass/index.ts` + Cocos `BattlePassView` + web 通行证页 | ✅ 完成（42 天赛季、免费/付费双轨 30 级、玩法产出经验、星币直购、跨赛季未领付费奖励折星币；存档 schema v10 新增 `battlePass`） |
 | 无尽生存模式（V4.0 F3） | `config/stages.json` 锚点关卡 + `src/core/endless/index.ts` + Web/Cocos 主菜单入口与结算块 | ✅ 完成（void-8 通关解锁；波次递增 +2/波封顶 40、间隔递减、每 5 波 striker；无尽分 = 存活×10+击杀×5，独立纪录 `stats.endlessBest`（stats 结构随 v9 建）；死亡结算不发货币不推进进度） |
-| 好友幽灵竞速（V4.0 F4） | `src/core/ghost/index.ts` + `src/ui/app-flow.ts` 录制/封存/对手拉取 + Web 幽灵叠加/结算对比/分享卡 + Cocos BattleView.ghostNode/ResultView 对比行/分享接线 + 服务端轨迹存取 | ✅ 完成（0.1s 降采样 1200 点上限、事件身份去重；破个人最佳才写 `stats.ghostReplays`；在线 high_score 榜取最佳非己轨迹，离线回退本地最佳；服务端仅 high_score 榜回传；Web 分享卡可下载 PNG，Cocos 微信分享文案模板化；存档 schema v11 新增 `ghostReplays`） |
+| 好友幽灵竞速（V4.0 F4） | `src/core/ghost/index.ts` + `src/ui/app-flow.ts` 录制/封存/对手拉取 + Web 幽灵叠加/结算对比/分享卡 + Cocos BattleView.ghostNode/ResultView 对比行/分享接线 + 服务端轨迹存取 | ✅ 完成（0.1s 降采样 1200 点上限、事件身份去重；破个人最佳才写 `stats.ghostReplays`；在线 high_score 榜取最佳非己轨迹，离线回退本地最佳；服务端仅 high_score 榜回传；Web 分享卡含舰型可下载 PNG，Cocos 微信分享文案模板化；分享奖励每日首次领取星币 100+合金 30；存档 schema v12 新增 `share.lastRewardDate`） |
 | 护送/据点防守目标（V4.0 F5） | `config/stages.json` escort/hold 目标关（各 4 关）+ `src/core/battle/world.ts` 目标单位行为（护送行进/据点静止/敌人概率攻击目标/护盾回复）+ 双端目标节点与准备页文案 | ✅ 完成（核心玩法此前批次已实装，本批补端到端验证：护送抵达通关/目标被毁失败/据点存活通关/据点被毁失败 6 条 `tests/objective-flow.test.ts`；敌人按 `targetAttackProb` 承伤与玩家操作挂钩） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；扩展清单符合 3.x；场景脚本按展开参数接收 `args`，组件按 `@ccclass` 名挂载，预制体经 `cce.Prefab.createPrefabAssetFromNode` 写出，资源刷新走 `asset-db.refresh`，主场景直接写入 Creator 默认场景模板并经资源库索引后打开） |

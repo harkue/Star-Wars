@@ -803,6 +803,28 @@ export class GameSession {
   }
 
   /**
+   * V4.0 收尾：领取分享奖励（PRD §11.5 每日首次分享给少量材料）
+   * 每日首次分享（Web 下载卡片 / Cocos 微信分享回调）调用；
+   * 同一自然日只发一次，不与排行榜分数挂钩。
+   */
+  claimShareReward(): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const shifted = new Date(Date.now() + 8 * 3600 * 1000);
+    const today =
+      `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+    if (this.save.snapshot.share.lastRewardDate === today) {
+      return { success: false, error: '今日已领取分享奖励' };
+    }
+    const rewards = { starCoin: 100, alloy: 30 };
+    this.save.addCurrency(rewards);
+    this.save.mutate((d) => {
+      d.share.lastRewardDate = today;
+    });
+    this.save.flush();
+    track(EVENTS.RESULT_SHARE, { rewarded: true });
+    return { success: true, rewards };
+  }
+
+  /**
    * 当前出战编队
    * 从存档读取（舰船等级、改装件、僚舰），无记录时用默认
    */
@@ -1053,6 +1075,7 @@ export class GameSession {
         failMessage: '主舰损毁，无尽模式结束',
         stageId: 'endless',
         stageName: '无尽生存',
+        shipName: loadConfig().ships.get(this.shipId)?.name ?? this.shipId,
         stars: { value: 0, max: 3, details: [] },
         score: {
           killScore: 0,

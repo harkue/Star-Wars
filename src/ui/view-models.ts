@@ -535,6 +535,8 @@ export interface ResultViewModel {
   failMessage?: string;
   stageId: string;
   stageName: string;
+  /** V4.0 收尾：出战舰型名（分享卡展示） */
+  shipName: string;
   stars: {
     value: number;
     max: number;
@@ -633,6 +635,7 @@ export function buildResult(
       : failMessages[outcome.failReason ?? 'player_dead'],
     stageId,
     stageName: stage?.name ?? stageId,
+    shipName: config.ships.get(save.selectedShip)?.name ?? save.selectedShip,
     stars: {
       value: stars.stars,
       max: 3,

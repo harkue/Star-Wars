@@ -111,7 +111,7 @@ describe('会话层接线', () => {
     const legacy = createDefaultSave();
     legacy.schema_version = 5;
     const migrated = migrate(legacy as never);
-    expect(migrated.schema_version).toBe(11);
+    expect(migrated.schema_version).toBe(12);
     expect(migrated.stamina.current).toBe(getStaminaConfig().max);
   });
 });

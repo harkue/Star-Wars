@@ -1197,6 +1197,7 @@ const shareCanvas = document.getElementById('share-canvas') as HTMLCanvasElement
 let lastShareVm: {
   victory: boolean;
   stageName: string;
+  shipName: string;
   stars: { value: number; max: number };
   score: { total: number };
   stats: { elapsed: number; kills: number };
@@ -1231,6 +1232,10 @@ function drawShareCard(vm: NonNullable<typeof lastShareVm>): void {
   g.fillStyle = vm.victory ? '#4ade80' : '#f87171';
   g.font = 'bold 26px sans-serif';
   g.fillText(vm.victory ? `${vm.stageName} · 通关` : `${vm.stageName} · 失败`, W / 2, 150);
+  // 舰型
+  g.fillStyle = '#7fa8d8';
+  g.font = '18px sans-serif';
+  g.fillText(vm.shipName, W / 2, 182);
   // 星级
   const starY = 210;
   g.font = '40px sans-serif';
@@ -2966,6 +2971,7 @@ async function boot(): Promise<void> {
     lastShareVm = {
       victory: vm.victory,
       stageName: vm.stageName,
+      shipName: vm.shipName,
       stars: vm.stars,
       score: vm.score,
       stats: vm.stats,
@@ -2979,6 +2985,12 @@ async function boot(): Promise<void> {
     a.href = url;
     a.download = `starwars-${lastShareVm?.stageName ?? 'result'}.png`;
     a.click();
+    // V4.0 收尾：PRD §11.5 每日首次分享奖励
+    const r = session.claimShareReward();
+    if (r.success && r.rewards) {
+      menuMessage.textContent = `分享奖励已领取：+${r.rewards.starCoin} 星币 +${r.rewards.alloy} 合金`;
+      menuMessage.classList.remove('hidden');
+    }
   });
   document.getElementById('btn-share-close')!.addEventListener('click', () => {
     shareOverlay.classList.add('hidden');
