@@ -120,7 +120,7 @@ describe('存档迁移与视图模型', () => {
       level: 5,
     } as never; // 模拟旧存档无 breakthrough 字段
     const migrated = migrate(legacy);
-    expect(migrated.schema_version).toBe(9);
+    expect(migrated.schema_version).toBe(10);
     expect(migrated.ships.falcon!.breakthrough).toBe(0);
     expect(migrated.ships.falcon!.level).toBe(5);
   });
@@ -128,7 +128,7 @@ describe('存档迁移与视图模型', () => {
   it('新存档突破字段默认 0', () => {
     const storage = new MemoryStorage();
     const manager = new SaveManager(storage);
-    expect(manager.snapshot.schema_version).toBe(9);
+    expect(manager.snapshot.schema_version).toBe(10);
     manager.unlockShip('falcon');
     expect(manager.snapshot.ships.falcon!.breakthrough).toBe(0);
   });

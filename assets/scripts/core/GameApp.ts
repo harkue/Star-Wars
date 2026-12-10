@@ -35,6 +35,7 @@ import { SignInView } from '../ui/SignInView.ts';
 import { EventsView } from '../ui/EventsView.ts';
 import { AchievementView } from '../ui/AchievementView.ts';
 import { AchievementItem } from '../ui/AchievementItem.ts';
+import { BattlePassView } from '../ui/BattlePassView.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
@@ -66,6 +67,8 @@ export class GameApp extends Component {
   @property(EventsView) eventsView: EventsView | null = null;
   /** V4.0 F1：成就界面（可选绑定） */
   @property(AchievementView) achievementView: AchievementView | null = null;
+  /** V4.0 F2：赛季通行证界面（可选绑定） */
+  @property(BattlePassView) battlePassView: BattlePassView | null = null;
   /** 退出确认浮层（#90，可选；战斗中点「返回」时弹出） */
   @property(Node) quitConfirmView: Node | null = null;
   /** 各界面层节点（用于显隐切换） */
@@ -334,6 +337,12 @@ export class GameApp extends Component {
         break;
       }
 
+      case 'battle_pass': {
+        this.refreshBattlePass();
+        this.audio.playBgm('menu');
+        break;
+      }
+
       default:
         break;
     }
@@ -423,6 +432,34 @@ export class GameApp extends Component {
     const result = this.session.claimAchievement(id);
     if (result.success) {
       this.refreshAchievements();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V4.0 F2：刷新通行证界面（购买回调注入） */
+  private refreshBattlePass(): void {
+    if (this.battlePassView) {
+      this.battlePassView.onPurchase = () => {
+        this.purchaseBattlePass();
+      };
+      this.battlePassView.render(this.session.battlePassState());
+    }
+  }
+
+  /** V4.0 F2：购买通行证（编辑器连线调用） */
+  purchaseBattlePass(): void {
+    const result = this.session.purchaseBattlePass();
+    if (result.success) {
+      this.refreshBattlePass();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V4.0 F2：领取通行证等级奖励（编辑器连线调用，level + track） */
+  claimBattlePassLevel(level: number, track: 'free' | 'paid'): void {
+    const result = this.session.claimBattlePass(level, track);
+    if (result.success) {
+      this.refreshBattlePass();
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }

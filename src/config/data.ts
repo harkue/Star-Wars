@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T23:56:05.691Z
+ * 生成时间：2026-12-10T00:01:27.995Z
  */
 
 /** 来自 config/ships.json */
@@ -5633,6 +5633,45 @@ export const achievementsData = {
   ]
 } as const;
 
+/** 来自 config/battle-pass.json */
+export const battlePassData = {
+  "passPrice": 3000,
+  "expPerBattle": 100,
+  "expPerDailyPerfect": 150,
+  "expPerEventExchange": 80,
+  "maxLevel": 30,
+  "baseExpPerLevel": 500,
+  "expGrowthPerLevel": 60,
+  "freeTrack": [
+    { "level": 1, "rewards": { "starCoin": 300 } },
+    { "level": 2, "rewards": { "alloy": 100 } },
+    { "level": 3, "rewards": { "sweepTicket": 1 } },
+    { "level": 5, "rewards": { "starCoin": 500, "crystal": 1 } },
+    { "level": 8, "rewards": { "skinShard": 5 } },
+    { "level": 12, "rewards": { "starCoin": 800, "crystal": 2 } },
+    { "level": 16, "rewards": { "sweepTicket": 2 } },
+    { "level": 20, "rewards": { "starCoin": 1200, "skinShard": 8 } },
+    { "level": 24, "rewards": { "crystal": 4 } },
+    { "level": 28, "rewards": { "starCoin": 2000 } },
+    { "level": 30, "rewards": { "starCoin": 3000, "crystal": 5, "skinShard": 15 } }
+  ],
+  "paidTrack": [
+    { "level": 1, "rewards": { "starCoin": 600 } },
+    { "level": 2, "rewards": { "skinShard": 3 } },
+    { "level": 3, "rewards": { "sweepTicket": 2 } },
+    { "level": 5, "rewards": { "starCoin": 1000, "crystal": 2 } },
+    { "level": 8, "rewards": { "skinShard": 8 } },
+    { "level": 12, "rewards": { "starCoin": 1500, "crystal": 3 } },
+    { "level": 16, "rewards": { "sweepTicket": 3 } },
+    { "level": 20, "rewards": { "starCoin": 2500, "skinShard": 12 } },
+    { "level": 24, "rewards": { "crystal": 6 } },
+    { "level": 28, "rewards": { "starCoin": 4000 } },
+    { "level": 30, "rewards": { "starCoin": 6000, "crystal": 10, "skinShard": 25 } }
+  ],
+  "seasonLengthDays": 42,
+  "seasonName": "第 {seasonId} 赛季"
+} as const;
+
 /** 全部配置表（用于一致性校验） */
 export const ALL_CONFIG_DATA = {
   'ships.json': shipsData,
@@ -5650,4 +5689,5 @@ export const ALL_CONFIG_DATA = {
   'weapons.json': weaponsData,
   'events.json': eventsData,
   'achievements.json': achievementsData,
+  'battle-pass.json': battlePassData,
 } as const;

@@ -57,6 +57,15 @@ import {
   recordBattleResult,
   unclaimedAchievementCount,
 } from '../core/achievement/index.ts';
+import {
+  addBattleExp,
+  addDailyPerfectExp,
+  buildBattlePassView,
+  claimPassLevel,
+  ensureBattlePassSeason,
+  purchasePass,
+} from '../core/battlepass/index.ts';
+import type { BattlePassView } from '../core/battlepass/index.ts';
 import { claimSignIn, querySignIn } from '../core/stage/signin.ts';
 import type { SignInClaimResult, SignInStatus } from '../core/stage/signin.ts';
 import {
@@ -513,8 +522,37 @@ export class GameSession {
       c.skinShard += result.rewards.skinShard ?? 0;
       this.save.flush();
       track(EVENTS.DAILY_TASK_CLAIM, { taskId });
+      // V4.0 F2：全部任务达成（当日全达成）时推进赛季经验
+      const state = ensureDailyTasks(this.save.snapshot.daily, new Date(), 'default');
+      if (state.tasks.length > 0 && state.tasks.every((t) => t.claimed)) {
+        addDailyPerfectExp(this.save.snapshot);
+      }
     }
     return result;
+  }
+
+  /** V4.0 F2：通行证状态（界面渲染用，跨赛季自动结算重启） */
+  battlePassState(): BattlePassView {
+    ensureBattlePassSeason(this.save.snapshot);
+    return buildBattlePassView(this.save.snapshot);
+  }
+
+  /** V4.0 F2：购买通行证（星币扣减并写盘） */
+  purchaseBattlePass(): { success: boolean; error?: string } {
+    const r = purchasePass(this.save.snapshot);
+    if (r.success) this.save.flush();
+    return r;
+  }
+
+  /** V4.0 F2：领取通行证等级奖励并立即写盘 */
+  claimBattlePass(level: number, trackId: 'free' | 'paid'): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const r = claimPassLevel(this.save.snapshot, level, trackId);
+    if (r.success && r.rewards) {
+      this.save.addCurrency(r.rewards);
+      this.save.flush();
+      track(EVENTS.BATTLE_PASS_CLAIM, { level, track: trackId });
+    }
+    return r;
   }
 
   // ── 商店 / 兑换码 / 设置操作 ──────────────────────────
@@ -953,6 +991,9 @@ export class GameSession {
       kills: outcome.kills,
       shipId: this.currentLoadout().shipId,
     });
+
+    // V4.0 F2：胜利通关推进赛季经验
+    if (result.victory) addBattleExp(this.save.snapshot);
 
     // 首通奖励入账
     let granted: Record<string, number> | null = null;

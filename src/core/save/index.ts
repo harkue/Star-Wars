@@ -15,7 +15,7 @@ import type { EventState } from '../event/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 9;
+export const SAVE_SCHEMA_VERSION = 10;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -106,6 +106,21 @@ export interface SaveData {
     /** 已领取奖励的成就 ID */
     claimed: string[];
   };
+  /** 赛季通行证状态（V4.0 F2） */
+  battlePass: {
+    /** 当前赛季 ID（赛季起始日期 YYYY-MM-DD） */
+    seasonId: string;
+    /** 当前等级 */
+    level: number;
+    /** 当前等级内累计经验 */
+    exp: number;
+    /** 是否购买付费轨 */
+    paid: boolean;
+    /** 免费轨已领取的配置条目索引（按顺序连续） */
+    claimedFree: number;
+    /** 付费轨已领取的配置条目索引（按顺序连续） */
+    claimedPaid: number;
+  };
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -174,6 +189,7 @@ export function createDefaultSave(): SaveData {
       shipsUsed: [],
     },
     achievements: { claimed: [] },
+    battlePass: { seasonId: '', level: 1, exp: 0, paid: false, claimedFree: -1, claimedPaid: -1 },
     updatedAt: Date.now(),
   };
 }
@@ -262,6 +278,19 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       shipsUsed: [],
     },
     achievements: data.achievements ?? { claimed: [] },
+  }),
+  // v9 → v10 新增赛季通行证状态（V4.0 F2）
+  9: (data) => ({
+    ...data,
+    schema_version: 10,
+    battlePass: data.battlePass ?? {
+      seasonId: '',
+      level: 1,
+      exp: 0,
+      paid: false,
+      claimedFree: -1,
+      claimedPaid: -1,
+    },
   }),
 };
 

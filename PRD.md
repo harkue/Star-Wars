@@ -953,6 +953,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | V1.0 | 上线商店框架 + 星舰涂装 + 便利道具 + 首个节日活动 |
 | V1.5 | 星云特效、UI 主题、音乐包；第二主题节日活动 |
 | V2.0 | 完整节日活动体系（4 主题轮换）+ 往期商店 |
+| V4.0 | 赛季通行证（免费轨 + 付费轨直购，不卖数值） |
 - 需符合《移动游戏未成年人防沉迷规定》《网络游戏管理暂行办法》及 App Store / Google Play / 微信小游戏的支付与审核规范。
 - 小游戏端使用微信支付虚拟商品，App 端使用 iOS IAP / Android 内购。
 - 提供消费限额提醒、未成年人消费限制、订单退款与客服入口。
@@ -1241,6 +1242,7 @@ src/
 | 签到/每日挑战界面 | Cocos `assets/scripts/ui/SignInView.ts`（双模式复用）+ web 界面 | ✅ 完成（主菜单入口 / 红点提示 / 领取奖励入账 / 每日任务进度推进；V3.0 E2 追加周挑战区块：连续周数展示 + 完成领取 + 连续 4 周额外碎片，Web/Cocos 双端接线；状态存 `SaveData` schema v2，随云存档同步） |
 | 节日活动界面 | Cocos `assets/scripts/ui/EventsView.ts` + web 界面（`config/events.json`） | ✅ 完成（当前活动列表 / 登录赠送领取 / 往期商店条目；活动状态存 `SaveData` schema v3，随云存档同步；V2.0 完整体系：4 主题轮换——星际庆典 / 新春贺岁 / 盛夏星港 / 秋分星港，`config/events.json` 驱动，周期 4–6 周，往期价格上浮 25%） |
 | 成就系统（V4.0 F1） | `config/achievements.json` + `src/core/achievement/index.ts` + Cocos `AchievementView` + web 成就页 | ✅ 完成（17 成就四组：战斗/收集/养成/日常；事件型进度由战斗结算 `recordBattleResult` 推进，推导型从存档推导；领取入账写盘，主菜单红点；存档 schema v9 新增 `stats`/`achievements`） |
+| 赛季通行证（V4.0 F2） | `config/battle-pass.json` + `src/core/battlepass/index.ts` + Cocos `BattlePassView` + web 通行证页 | ✅ 完成（42 天赛季、免费/付费双轨 30 级、玩法产出经验、星币直购、跨赛季未领付费奖励折星币；存档 schema v10 新增 `battlePass`） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；扩展清单符合 3.x；场景脚本按展开参数接收 `args`，组件按 `@ccclass` 名挂载，预制体经 `cce.Prefab.createPrefabAssetFromNode` 写出，资源刷新走 `asset-db.refresh`，主场景直接写入 Creator 默认场景模板并经资源库索引后打开） |
 | 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |

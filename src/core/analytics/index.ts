@@ -75,6 +75,11 @@ export const EVENTS = {
   ACHIEVEMENT_SHOW: 'achievement_show',
   ACHIEVEMENT_CLAIM: 'achievement_claim',
 
+  // ── 赛季通行证（V4.0 F2） ──
+  BATTLE_PASS_SHOW: 'battle_pass_show',
+  BATTLE_PASS_PURCHASE: 'battle_pass_purchase',
+  BATTLE_PASS_CLAIM: 'battle_pass_claim',
+
   // ── 节日活动 ──
   EVENTS_SHOW: 'events_show',
   EVENT_GIFT_CLAIM: 'event_gift_claim',

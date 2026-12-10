@@ -2189,6 +2189,105 @@ function renderAchievement(): void {
   if (summary) summary.textContent = `${done}/${total}`;
 }
 
+/** 打开通行证页（V4.0 F2） */
+function openBattlePass(): void {
+  router.show('battle_pass');
+  renderBattlePass();
+}
+
+/**
+ * 渲染赛季通行证（V4.0 F2）
+ * 赛季名/等级/经验进度条/购买按钮/双轨奖励列表
+ */
+function renderBattlePass(): void {
+  const view = session.battlePassState();
+
+  const name = document.getElementById('bp-season-name');
+  if (name) name.textContent = view.seasonName;
+  const level = document.getElementById('bp-level');
+  if (level) level.textContent = `Lv ${view.level}/${view.maxLevel}`;
+
+  const fill = document.getElementById('bp-progress-fill');
+  if (fill) fill.style.width = `${Math.round(view.levelProgress * 100)}%`;
+  const exp = document.getElementById('bp-exp');
+  if (exp) {
+    exp.textContent = view.expToNext > 0
+      ? `距下一级 ${view.expToNext} 经验`
+      : '已满级';
+  }
+
+  const purchaseBtn = document.getElementById('btn-bp-purchase') as HTMLButtonElement | null;
+  if (purchaseBtn) {
+    if (view.paid) {
+      purchaseBtn.textContent = '已购买付费轨';
+      purchaseBtn.disabled = true;
+    } else {
+      purchaseBtn.textContent = `购买通行证（${view.passPrice} 星币）`;
+      purchaseBtn.disabled = false;
+      purchaseBtn.onclick = () => {
+        const r = session.purchaseBattlePass();
+        if (r.success) {
+          renderBattlePass();
+          renderMainMenu();
+        }
+      };
+    }
+  }
+
+  const renderTrack = (
+    containerId: string,
+    entries: { level: number; rewards: Record<string, number>; claimed: boolean; affordable?: boolean }[],
+    paid: boolean,
+  ): void => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.textContent = '';
+    for (const entry of entries) {
+      const item = document.createElement('div');
+      item.className = 'bp-entry';
+      if (entry.claimed) item.classList.add('claimed');
+
+      const lv = document.createElement('span');
+      lv.className = 'bp-level';
+      lv.textContent = String(entry.level);
+      item.appendChild(lv);
+
+      const rw = document.createElement('span');
+      rw.className = 'bp-rewards';
+      rw.textContent = Object.entries(entry.rewards)
+        .map(([k, v]) => `${k} ×${v ?? 0}`)
+        .join('　');
+      item.appendChild(rw);
+
+      const canClaim = !entry.claimed && (entry.affordable ?? false) && entry.level <= view.level;
+      if (canClaim) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bp-claim-btn';
+        btn.textContent = '领取';
+        btn.addEventListener('click', () => {
+          const track = containerId === 'bp-free-track' ? 'free' : 'paid';
+          const r = session.claimBattlePass(entry.level, track);
+          if (r.success) {
+            renderBattlePass();
+            renderMainMenu();
+          }
+        });
+        item.appendChild(btn);
+      } else if (!entry.claimed && !paid) {
+        const lock = document.createElement('span');
+        lock.className = 'bp-lock';
+        lock.textContent = '🔒';
+        item.appendChild(lock);
+      }
+      container.appendChild(item);
+    }
+  };
+
+  renderTrack('bp-free-track', view.freeTrack, view.paid);
+  renderTrack('bp-paid-track', view.paidTrack, view.paid);
+}
+
 /**
  * 渲染活动材料兑换面板（V3.0 C2）
  * 按持有材料聚合各活动的兑换项；活动结束后材料保留仍可兑换
@@ -2570,6 +2669,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-daily')!.addEventListener('click', openDailyChallenge);
   document.getElementById('btn-events')!.addEventListener('click', openEvents);
   document.getElementById('btn-achievement')!.addEventListener('click', openAchievement);
+  document.getElementById('btn-battlepass')!.addEventListener('click', openBattlePass);
   document.getElementById('btn-claim-signin')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-makeup')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
@@ -2584,6 +2684,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-daily-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-events-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-achievement-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-battlepass-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-leaderboard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-settings-back')!.addEventListener('click', openMainMenu);
   document.getElementById('shop-filter')!.addEventListener('change', () => renderShop());

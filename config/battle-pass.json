@@ -1,0 +1,37 @@
+{
+  "passPrice": 3000,
+  "expPerBattle": 100,
+  "expPerDailyPerfect": 150,
+  "expPerEventExchange": 80,
+  "maxLevel": 30,
+  "baseExpPerLevel": 500,
+  "expGrowthPerLevel": 60,
+  "freeTrack": [
+    { "level": 1, "rewards": { "starCoin": 300 } },
+    { "level": 2, "rewards": { "alloy": 100 } },
+    { "level": 3, "rewards": { "sweepTicket": 1 } },
+    { "level": 5, "rewards": { "starCoin": 500, "crystal": 1 } },
+    { "level": 8, "rewards": { "skinShard": 5 } },
+    { "level": 12, "rewards": { "starCoin": 800, "crystal": 2 } },
+    { "level": 16, "rewards": { "sweepTicket": 2 } },
+    { "level": 20, "rewards": { "starCoin": 1200, "skinShard": 8 } },
+    { "level": 24, "rewards": { "crystal": 4 } },
+    { "level": 28, "rewards": { "starCoin": 2000 } },
+    { "level": 30, "rewards": { "starCoin": 3000, "crystal": 5, "skinShard": 15 } }
+  ],
+  "paidTrack": [
+    { "level": 1, "rewards": { "starCoin": 600 } },
+    { "level": 2, "rewards": { "skinShard": 3 } },
+    { "level": 3, "rewards": { "sweepTicket": 2 } },
+    { "level": 5, "rewards": { "starCoin": 1000, "crystal": 2 } },
+    { "level": 8, "rewards": { "skinShard": 8 } },
+    { "level": 12, "rewards": { "starCoin": 1500, "crystal": 3 } },
+    { "level": 16, "rewards": { "sweepTicket": 3 } },
+    { "level": 20, "rewards": { "starCoin": 2500, "skinShard": 12 } },
+    { "level": 24, "rewards": { "crystal": 6 } },
+    { "level": 28, "rewards": { "starCoin": 4000 } },
+    { "level": 30, "rewards": { "starCoin": 6000, "crystal": 10, "skinShard": 25 } }
+  ],
+  "seasonLengthDays": 42,
+  "seasonName": "第 {seasonId} 赛季"
+}
