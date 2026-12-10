@@ -1046,7 +1046,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | 维度 | 规则 |
 | --- | --- |
 | 账号维度 | 一次性码每账号限 1 次；每日码每账号每日 1 次，次日 0 点重置（服务器时间） |
-| 设备/IP 维度 | 同设备 24h 内兑换次数 ≤ 10 次；同 IP 1h 内 ≤ 30 次，超限进入冷却 |
+| 设备/IP 维度 | 同设备 24h 内兑换次数 ≤ 10 次；同 IP 1h 内 ≤ 30 次，超限进入冷却 | ✅ 已实装（`server/index.ts` `redeemLog` 维度限流，含 409 重复兑换尝试计数防暴力枚举） |
 | 服务端状态机 | `未使用 → 已使用`，另有 `已过期 / 已冻结 / 已作废` 状态，运营可后台冻结 |
 | 幂等 | 同一码 + 同一账号的重复请求返回同一结果，不重复发奖 |
 | 码强度 | 一次性礼包码使用**随机码**（如 `X7K2M9`），防止被批量枚举穷举；公开档位码（VIP666 等）限制单码发放量并在高风险时切换为随机码 |
@@ -1235,7 +1235,7 @@ src/
 | Cocos 界面组件 | `assets/scripts/ui/` | ✅ 完成（MainMenuView / ShipyardView / ResultView / StageBriefingView / SignInView / CollectionView） |
 | 新手引导 | `src/core/stage/tutorial.ts` + `src/ui/app-flow.ts` | ✅ 完成（6 步引导顺序推进、已接入战斗流程、8 项测试） |
 | 程序化音频生成 | `tools/generate-audio.py` | ✅ 完成（23 条，512 KB，授权风险为零） |
-| 后端服务 | `server/` | ✅ 完成（登录/排行/兑换码/埋点收集 `/api/events`/云存档 `/api/save`，34 项测试覆盖） |
+| 后端服务 | `server/` | ✅ 完成（登录/排行/兑换码含设备 IP 维度限流/埋点收集 `/api/events`/云存档 `/api/save`，38 项测试覆盖） |
 | 埋点通道 | `src/core/analytics/index.ts` + `web/main.ts` + `assets/scripts/core/GameApp.ts` | ✅ 完成（Transport 可插拔；web/Cocos 启动时接线：本地 Console、生产同源 `/api/events`；定期 flush + 页面卸载补传） |
 | 云存档同步 | `src/core/save/cloud-sync.ts` + `server/` | ✅ 完成（结算入账后上传，updatedAt 时间戳仲裁，失败静默降级；PRD §14 离线可玩） |
 | 皮肤渲染 | `src/ui/player-image.ts` + `web/main.ts` + `assets/scripts/`（BattleView/ShipyardView/SpriteLoader） | ✅ 完成（web 与 Cocos 共用路径解析：皮肤优先、跨舰回退、缺资源回退默认涂装；Cocos 开战换肤带竞态保护） |

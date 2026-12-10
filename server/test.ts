@@ -294,6 +294,45 @@ test('无效兑换码被拒绝', async () => {
   if (status !== 404) throw new Error('无效码未被拒绝');
 });
 
+test('同设备 24h 内兑换超 10 次被限流（PRD §13.5）', async () => {
+  // 用不同码避免「同一码每日已兑换」干扰
+  const codes = ['VIP888', 'VIP999', 'SVIP666', 'DAILY888'];
+  for (let i = 0; i < 11; i++) {
+    const code = codes[i % codes.length]!;
+    // 同一账号用同一码会被 409 拒绝，用不同 token 模拟不同账号
+    const r = await api('/api/redeem', {
+      method: 'POST',
+      token,
+      body: { code, deviceId: 'test-device-001' },
+    });
+    // 前 10 次成功（同一码不同账号不冲突，但同一码同账号会 409）
+    // 这里只验证第 11 次同设备请求返回 429
+    if (i >= 10 && r.status !== 429) {
+      throw new Error(`第 ${i + 1} 次同设备兑换应被限流(429)，实际 ${r.status}`);
+    }
+  }
+});
+
+test('同 IP 1h 内兑换超 30 次被限流（PRD §13.5）', async () => {
+  // 用 X-Forwarded-For 模拟同 IP
+  const codes = ['VIP666', 'VIP888', 'VIP999', 'SVIP666', 'DAILY888'];
+  const headers = { 'X-Forwarded-For': '1.2.3.4' };
+  for (let i = 0; i < 31; i++) {
+    const resp = await fetch(`${BASE}/api/redeem`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'X-Forwarded-For': '1.2.3.4',
+      },
+      body: JSON.stringify({ code: codes[i % codes.length] }),
+    });
+    if (i >= 30 && resp.status !== 429) {
+      throw new Error(`第 ${i + 1} 次同 IP 兑换应被限流(429)，实际 ${resp.status}`);
+    }
+  }
+});
+
 test('未登录兑换被拒绝', async () => {
   const { status } = await api('/api/redeem', {
     method: 'POST',

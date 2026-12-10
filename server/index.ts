@@ -73,6 +73,8 @@ interface Store {
   redeemed: Record<string, { code: string; userId: string; at: number }>;
   /** 云存档（PRD §14）：openId → 最新存档 */
   saves: Record<string, { save: Record<string, unknown>; updatedAt: number }>;
+  /** 兑换风控日志（PRD §13.5）：设备/IP 维度限流 */
+  redeemLog: { ip: string; device: string; at: number }[];
 }
 
 function loadStore(): Store {
@@ -86,12 +88,13 @@ function loadStore(): Store {
         scores: parsed.scores ?? [],
         redeemed: parsed.redeemed ?? {},
         saves: parsed.saves ?? {},
+        redeemLog: parsed.redeemLog ?? [],
       };
     } catch {
       // 损坏则重建
     }
   }
-  return { users: {}, byOpenId: {}, scores: [], redeemed: {}, saves: {} };
+  return { users: {}, byOpenId: {}, scores: [], redeemed: {}, saves: {}, redeemLog: [] };
 }
 
 const store = loadStore();
@@ -640,7 +643,7 @@ async function handleRedeem(req: import('node:http').IncomingMessage, res: impor
     json(res, 401, { ok: false, error: '未登录' });
     return;
   }
-  const body = (await readBody(req)) as { code?: string };
+  const body = (await readBody(req)) as { code?: string; deviceId?: string };
 
   const code = (body.code ?? '').trim().toUpperCase();
   if (!code) {
@@ -653,6 +656,29 @@ async function handleRedeem(req: import('node:http').IncomingMessage, res: impor
     json(res, 404, { ok: false, error: '兑换码无效' });
     return;
   }
+
+  // PRD §13.5：设备/IP 维度限流（同设备 24h ≤ 10 次，同 IP 1h ≤ 30 次）
+  const ip = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ?? '';
+  const device = body.deviceId ?? '';
+  const now = Date.now();
+  // 清理过期日志（24h 前）
+  store.redeemLog = store.redeemLog.filter((e) => now - e.at < 24 * 3600 * 1000);
+  const deviceCount = store.redeemLog.filter(
+    (e) => e.device === device && now - e.at < 24 * 3600 * 1000,
+  ).length;
+  const ipCount = store.redeemLog.filter(
+    (e) => e.ip === ip && now - e.at < 3600 * 1000,
+  ).length;
+  if (device && deviceCount >= 10) {
+    json(res, 429, { ok: false, error: '兑换过于频繁，请 24 小时后再试' });
+    return;
+  }
+  if (ip && ipCount >= 30) {
+    json(res, 429, { ok: false, error: '兑换过于频繁，请稍后再试' });
+    return;
+  }
+  // 记录本次尝试（含 409 重复兑换，防暴力枚举）
+  store.redeemLog.push({ ip, device, at: now });
 
   // 同一码每日只能兑换 1 次（PRD §13.3 DAILY888）
   const today = new Date().toISOString().slice(0, 10);
