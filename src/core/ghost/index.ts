@@ -128,3 +128,53 @@ export function sampleGhostAt(
 export function ghostEventsUpTo(replay: GhostReplay, t: number): GhostEvent[] {
   return replay.events.filter((e) => e.t <= t);
 }
+
+/**
+ * 幽灵事件播放器（表现层辅助）
+ *
+ * 按时间轴推进回放事件游标：每次 advance(now) 返回自上次调用以来
+ * 新跨过的事件（开火/技能），供表现层播放枪口闪光、技能环等演出。
+ * 切换回放（换对手/重开）时用 setReplay 重置游标。
+ */
+export class GhostEventPlayer {
+  private replay: GhostReplay | null = null;
+  private cursor = 0;
+  private lastT = 0;
+
+  /** 设置/切换回放（null 清除并重置游标） */
+  setReplay(replay: GhostReplay | null): void {
+    this.replay = replay;
+    this.cursor = 0;
+    this.lastT = 0;
+  }
+
+  /** 当前回放 */
+  get current(): GhostReplay | null {
+    return this.replay;
+  }
+
+  /**
+   * 推进到 now 时刻，返回新跨过的事件
+   *
+   * 时间回退（重开/跳关）时重置游标，避免重复播放；
+   * 同一事件只触发一次。
+   */
+  advance(now: number): GhostEvent[] {
+    if (!this.replay) return [];
+    if (now < this.lastT) {
+      // 时间回退：重置游标从头开始
+      this.cursor = 0;
+      this.lastT = 0;
+    }
+    this.lastT = now;
+    const events = this.replay.events;
+    const fired: GhostEvent[] = [];
+    while (this.cursor < events.length) {
+      const ev = events[this.cursor]!;
+      if (ev.t > now) break;
+      fired.push(ev);
+      this.cursor += 1;
+    }
+    return fired;
+  }
+}

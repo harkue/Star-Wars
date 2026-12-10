@@ -741,6 +741,21 @@ export class GameSession {
     return endlessState(this.save.snapshot);
   }
 
+  /**
+   * V4.0 F4：分享卡排名（PRD §11.5）
+   * 拉取该关 high_score 榜中自己的名次；离线回退本地榜（本地榜仅自己 → 第 1 名）。
+   * 拉取失败或未上榜返回 null（分享卡不展示排名）。
+   */
+  async fetchStageRank(stageId: string): Promise<number | null> {
+    try {
+      const entries = await this.fetchLeaderboard('high_score', stageId);
+      const self = entries.find((e) => e.isSelf);
+      return self ? self.rank : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** V4.0 F4：本地最佳幽灵回放（自己的历史最佳轨迹） */
   ghostReplay(stageId: string): GhostReplay | null {
     return this.save.snapshot.stats.ghostReplays[stageId] ?? null;

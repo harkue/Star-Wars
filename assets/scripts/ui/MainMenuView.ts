@@ -42,6 +42,8 @@ export class MainMenuView extends Component {
   // ── V4.0 F3：无尽生存入口 ──
   @property(Node) endlessButton: Node | null = null;
   @property(Label) endlessLockedLabel: Label | null = null;
+  /** V4.0 F3：最高无尽分（解锁且有纪录时显示；可选绑定） */
+  @property(Label) endlessBestLabel: Label | null = null;
 
   /** 更新主菜单 */
   render(vm: MainMenuViewModel): void {
@@ -97,6 +99,15 @@ export class MainMenuView extends Component {
     if (this.endlessLockedLabel) {
       this.endlessLockedLabel.string = vm.endlessUnlocked ? '' : '通关深空终章后解锁无尽生存';
       this.endlessLockedLabel.node.active = !vm.endlessUnlocked;
+    }
+    // V4.0 F3：主菜单展示最高无尽分
+    if (this.endlessBestLabel) {
+      const best = vm.endlessBest;
+      this.endlessBestLabel.node.active = vm.endlessUnlocked && best !== null;
+      if (vm.endlessUnlocked && best) {
+        this.endlessBestLabel.string =
+          `最高无尽分 ${best.score}（第 ${best.waves} 波 · 存活 ${best.elapsed}s · 击杀 ${best.kills}）`;
+      }
     }
 
     // 红点

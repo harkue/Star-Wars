@@ -11,7 +11,7 @@ import { _decorator, Component, Node, Sprite, SpriteFrame, UITransform, Vec2, Ve
 import type { BattleWorld } from '../../../src/core/battle/world.ts';
 import { SCREEN } from '../../../src/core/types.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
-import { sampleGhostAt } from '../../../src/core/ghost/index.ts';
+import { sampleGhostAt, GhostEventPlayer } from '../../../src/core/ghost/index.ts';
 import type { GhostReplay } from '../../../src/core/ghost/index.ts';
 import { loadPlayerSprite } from '../core/SpriteLoader.ts';
 
@@ -49,6 +49,10 @@ export class BattleView extends Component {
   @property(Node) targetUnitNode: Node | null = null;
   /** V4.0 F4：好友幽灵节点（半透明叠加在玩家层之下；可选绑定） */
   @property(Node) ghostNode: Node | null = null;
+  /** V4.0 F4：幽灵开火闪光节点（可选绑定） */
+  @property(Node) ghostShootNode: Node | null = null;
+  /** V4.0 F4：幽灵技能环节点（可选绑定） */
+  @property(Node) ghostSkillNode: Node | null = null;
 
   // ── 视差背景 ──
   @property([Node]) parallaxLayers: Node[] = [];
@@ -72,6 +76,14 @@ export class BattleView extends Component {
   private playerSkinRequest: string | null = null;
   /** V4.0 F4：当前竞速对手幽灵（null = 无对手，不显示） */
   private rivalGhost: GhostReplay | null = null;
+  /** V4.0 F4：幽灵事件播放器（按回放时间轴同步开火/技能） */
+  private readonly ghostEvents = new GhostEventPlayer();
+  /** V4.0 F4：幽灵开火闪光剩余时间（秒） */
+  private ghostShootTimer = 0;
+  /** V4.0 F4：幽灵技能环剩余时间（秒） */
+  private ghostSkillTimer = 0;
+  /** V4.0 F4：上一帧世界时间（用于推算演出推进步长） */
+  private lastWorldElapsed = 0;
 
   override onLoad(): void {
     this.enemyPool = new NodePool(this.node, () => this.instantiate(this.enemyTemplate));
@@ -139,6 +151,9 @@ export class BattleView extends Component {
       }
     }
 
+    // V4.0 F4：幽灵开火/技能演出（按回放时间轴同步）
+    this.syncGhostEvents(world);
+
     // 目标单位
     if (this.targetUnitNode) {
       const t = world.targetUnit;
@@ -170,6 +185,11 @@ export class BattleView extends Component {
     this.activePlayerBullets = [];
     this.activeEnemyBullets = [];
     this.activePickups = [];
+    // V4.0 F4：幽灵演出节点一并隐藏
+    if (this.ghostShootNode) this.ghostShootNode.active = false;
+    if (this.ghostSkillNode) this.ghostSkillNode.active = false;
+    this.ghostShootTimer = 0;
+    this.ghostSkillTimer = 0;
   }
 
   /**
@@ -312,7 +332,69 @@ export class BattleView extends Component {
   /** V4.0 F4：设置竞速对手幽灵（null 清除；进关时由 GameApp 预取后传入） */
   setRivalGhost(replay: GhostReplay | null): void {
     this.rivalGhost = replay;
+    this.ghostEvents.setReplay(replay);
+    this.ghostShootTimer = 0;
+    this.ghostSkillTimer = 0;
+    this.lastWorldElapsed = 0;
     if (this.ghostNode) this.ghostNode.active = !!replay;
+    if (this.ghostShootNode) this.ghostShootNode.active = false;
+    if (this.ghostSkillNode) this.ghostSkillNode.active = false;
+  }
+
+  /**
+   * V4.0 F4：同步幽灵开火/技能演出
+   *
+   * 按回放时间轴推进事件游标：新跨过的开火事件触发枪口闪光，
+   * 技能事件触发技能环；两者按剩余时间淡出。
+   */
+  private syncGhostEvents(world: BattleWorld): void {
+    // 推进闪光计时（用世界时间差推算步长，兼容不同帧率）
+    const dt = Math.max(0, Math.min(0.1, world.elapsed - this.lastWorldElapsed));
+    this.lastWorldElapsed = world.elapsed;
+    if (this.ghostShootTimer > 0) this.ghostShootTimer = Math.max(0, this.ghostShootTimer - dt);
+    if (this.ghostSkillTimer > 0) this.ghostSkillTimer = Math.max(0, this.ghostSkillTimer - dt);
+
+    // 新事件触发
+    for (const ev of this.ghostEvents.advance(world.elapsed)) {
+      const p = this.rivalGhost ? sampleGhostAt(this.rivalGhost, ev.t) : null;
+      const x = (ev.x ?? p?.x ?? 0) * this.scaleFactor;
+      const y = (ev.y ?? p?.y ?? 0) * this.scaleFactor;
+      if (ev.kind === 'shoot') {
+        this.ghostShootTimer = 0.18;
+        if (this.ghostShootNode) {
+          this.ghostShootNode.active = true;
+          this.ghostShootNode.setPosition(x, y, 0);
+        }
+      } else {
+        this.ghostSkillTimer = 0.6;
+        if (this.ghostSkillNode) {
+          this.ghostSkillNode.active = true;
+          this.ghostSkillNode.setPosition(x, y, 0);
+        }
+      }
+    }
+
+    // 淡出呈现
+    if (this.ghostShootNode) {
+      this.ghostShootNode.active = this.ghostShootTimer > 0;
+      if (this.ghostShootTimer > 0) {
+        const sprite = this.ghostShootNode.getComponent(Sprite);
+        if (sprite) {
+          sprite.color = { r: 255, g: 214, b: 102, a: Math.round(200 * (this.ghostShootTimer / 0.18)) };
+        }
+      }
+    }
+    if (this.ghostSkillNode) {
+      this.ghostSkillNode.active = this.ghostSkillTimer > 0;
+      if (this.ghostSkillTimer > 0) {
+        const k = this.ghostSkillTimer / 0.6;
+        const sprite = this.ghostSkillNode.getComponent(Sprite);
+        if (sprite) {
+          sprite.color = { r: 127, g: 232, b: 255, a: Math.round(200 * k) };
+        }
+        this.ghostSkillNode.setScale(1 + (1 - k) * 1.6, 1 + (1 - k) * 1.6, 1);
+      }
+    }
   }
 
   /**

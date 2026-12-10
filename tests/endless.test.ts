@@ -13,6 +13,7 @@ import {
 import type { EndlessRecord } from '../src/core/endless/index.ts';
 import { MemoryStorage, SaveManager } from '../src/core/save/index.ts';
 import type { BattleInput } from '../src/core/battle/world.ts';
+import { buildMainMenu } from '../src/ui/view-models.ts';
 
 const IDLE: BattleInput = { moveX: 0, moveY: 0, skillPressed: false };
 const config = loadConfig();
@@ -98,6 +99,22 @@ describe('无尽模式 · 解锁与计分（V4.0 F3）', () => {
     const unlocked = endlessState(save.snapshot);
     expect(unlocked.unlocked).toBe(true);
     expect(unlocked.best?.score).toBe(1050);
+  });
+
+  it('主菜单视图模型带最高无尽分（V4.0 F3 双端展示）', () => {
+    const save = makeSave();
+    // 未解锁且无纪录
+    const fresh = buildMainMenu(save.snapshot);
+    expect(fresh.endlessUnlocked).toBe(false);
+    expect(fresh.endlessBest).toBeNull();
+
+    // 解锁并结算后主菜单带出纪录
+    clearVoid8(save);
+    settleEndless(save.snapshot, { elapsed: 100, kills: 10, waves: 8 });
+    const vm = buildMainMenu(save.snapshot);
+    expect(vm.endlessUnlocked).toBe(true);
+    expect(vm.endlessBest?.score).toBe(1050);
+    expect(vm.endlessBest?.waves).toBe(8);
   });
 });
 

@@ -30,6 +30,12 @@
       <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
     </div>
 
+    <!-- V4.0 F5：目标单位血条（护送/据点防守）：默认隐藏，有目标单位时显示 -->
+    <div id="target-bar" class="hidden">
+      <span id="target-name">目标</span>
+      <div id="target-bar-track"><div id="target-bar-fill"></div></div>
+    </div>
+
     <!-- 低血量屏幕红闪（#90）：默认透明，≤25% 血量时呼吸 -->
     <div id="low-hp-vignette"></div>
 
@@ -261,6 +267,8 @@
       </nav>
 
       <p id="menu-message" class="tip small hidden"></p>
+      <!-- V4.0 F3：最高无尽分（解锁且有纪录时显示） -->
+      <p id="menu-endless" class="tip small hidden"></p>
 
       <p class="tip">
         拖拽屏幕移动星舰（主炮垂直向上，需横向对位）· 空格释放技能

@@ -704,14 +704,18 @@ export class GameApp extends Component {
     const result = this.session.lastResult;
     if (!result || result.endless) return;
     const stars = '★'.repeat(result.stars.value) || '☆';
-    const title =
+    const base =
       `我在《星域突袭》${result.stageName}拿下 ${stars}，总分 ${result.score.total}，用时 ${result.stats.elapsed}s，来挑战我的轨迹！`;
-    void this.shareAdapter?.shareLink(title, `stage=${result.stageId}`).then((ok) => {
-      // V4.0 收尾：PRD §11.5 每日首次分享奖励（无论平台分享是否成功，本地领取）
-      const r = this.session.claimShareReward();
-      if (r.success && this.mainMenuView) {
-        this.mainMenuView.render(this.session.mainMenu());
-      }
+    // 异步补排名（PRD §11.5：分享含排名）
+    void this.session.fetchStageRank(result.stageId).then((rank) => {
+      const title = rank !== null ? `${base}（本关第 ${rank} 名）` : base;
+      return this.shareAdapter?.shareLink(title, `stage=${result.stageId}`).then(() => {
+        // V4.0 收尾：PRD §11.5 每日首次分享奖励（无论平台分享是否成功，本地领取）
+        const r = this.session.claimShareReward();
+        if (r.success && this.mainMenuView) {
+          this.mainMenuView.render(this.session.mainMenu());
+        }
+      });
     });
   }
 

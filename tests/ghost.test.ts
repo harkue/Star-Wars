@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   GhostRecorder,
+  GhostEventPlayer,
   ghostEventsUpTo,
   sampleGhostAt,
 } from '../src/core/ghost/index.ts';
@@ -147,6 +148,63 @@ describe('幽灵回放采样', () => {
   });
 });
 
+describe('幽灵事件播放器 · 时间轴推进（V4.0 F4）', () => {
+  const replay: GhostReplay = {
+    stageId: 'solar-1',
+    shipId: 'falcon',
+    elapsed: 10,
+    score: 100,
+    samples: [],
+    events: [
+      { t: 1, kind: 'shoot', x: 10, y: 20 },
+      { t: 3, kind: 'skill', skillId: 'nova' },
+      { t: 5, kind: 'shoot', x: 30, y: 40 },
+    ],
+  };
+
+  it('按时间轴逐次触发事件（不重复）', () => {
+    const p = new GhostEventPlayer();
+    p.setReplay(replay);
+    expect(p.advance(0.5)).toEqual([]);
+    expect(p.advance(1.5)).toEqual([{ t: 1, kind: 'shoot', x: 10, y: 20 }]);
+    expect(p.advance(2.5)).toEqual([]);
+    expect(p.advance(3.5)).toEqual([{ t: 3, kind: 'skill', skillId: 'nova' }]);
+    expect(p.advance(6)).toEqual([{ t: 5, kind: 'shoot', x: 30, y: 40 }]);
+    // 已触发过的事件不再重复
+    expect(p.advance(10)).toEqual([]);
+  });
+
+  it('一次跨越多个事件时全部返回', () => {
+    const p = new GhostEventPlayer();
+    p.setReplay(replay);
+    expect(p.advance(6)).toHaveLength(3);
+  });
+
+  it('时间回退时重置游标（重开战斗不丢事件）', () => {
+    const p = new GhostEventPlayer();
+    p.setReplay(replay);
+    p.advance(6);
+    expect(p.advance(6)).toEqual([]);
+    // 时间回退到 2s → 游标重置，1s 的事件应重新触发
+    expect(p.advance(2)).toEqual([{ t: 1, kind: 'shoot', x: 10, y: 20 }]);
+  });
+
+  it('切换回放时重置游标', () => {
+    const p = new GhostEventPlayer();
+    p.setReplay(replay);
+    p.advance(6);
+    p.setReplay(replay);
+    expect(p.advance(6)).toHaveLength(3);
+  });
+
+  it('无回放时不触发任何事件', () => {
+    const p = new GhostEventPlayer();
+    expect(p.advance(10)).toEqual([]);
+    p.setReplay(null);
+    expect(p.advance(10)).toEqual([]);
+  });
+});
+
 describe('幽灵竞速 · 会话接线（V4.0 F4）', () => {
   it('普通关卡战斗结束封存回放并写入存档（首破纪录）', () => {
     const save = makeSave();
@@ -231,5 +289,25 @@ describe('幽灵竞速 · 会话接线（V4.0 F4）', () => {
   it('无本地幽灵且无在线榜时返回 null', async () => {
     const session = new GameSession(makeSave());
     expect(await session.fetchGhostRival(STAGE)).toBeNull();
+  });
+
+  it('fetchStageRank 离线回退本地榜（自己即第 1 名）', async () => {
+    const save = makeSave();
+    save.mutate((d) => {
+      d.stages[STAGE] = {
+        stars: 3,
+        bestScore: 1000,
+        bestTime: 60,
+        cleared: true,
+        sweepCount: 0,
+      };
+    });
+    const session = new GameSession(save);
+    expect(await session.fetchStageRank(STAGE)).toBe(1);
+  });
+
+  it('fetchStageRank 未上榜时返回 null', async () => {
+    const session = new GameSession(makeSave());
+    expect(await session.fetchStageRank(STAGE)).toBeNull();
   });
 });

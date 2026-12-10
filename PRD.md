@@ -1562,8 +1562,8 @@ interface DailyTask {
 | 计分 | 无尽分 = 存活秒 ×10 + 击杀 ×5（`endlessScore`），独立纪录存存档 `stats.endlessBest`（波数/存活/击杀一并记录） |
 | 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽 |
 | 配置 | `stages.json` 锚点关卡 `endless`（objective type `endless`，region void，难度 void_8），不计入 `stageOrder` 线性顺序；`ObjectiveType` 扩展 `endless` |
-| 表现 | Web 主菜单入口 + 无尽结算块；Cocos MainMenuView 入口 + ResultView 无尽块；双端复用 `ResultViewModel.endless` |
-| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/会话接线 17 条） |
+| 表现 | Web 主菜单入口 + 无尽结算块；Cocos MainMenuView 入口 + ResultView 无尽块；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示） |
+| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/会话接线/主菜单视图模型 19 条） |
 
 ### F4 好友幽灵竞速
 
@@ -1578,8 +1578,9 @@ interface DailyTask {
 | 对手 | `fetchGhostRival(stageId)`：在线拉 high_score 榜取最佳非己成绩附带的轨迹；离线/无轨迹回退本地最佳幽灵 |
 | 服务端 | 提交接口接收可选 `replay` 随最佳成绩保存；仅 high_score 榜回传轨迹（其他榜单不带，防冗余） |
 | 表现 | Web：进关预取对手幽灵，战斗画面半透明叠加（globalAlpha 0.4，回放时间轴插值采样），结算对比行（胜/负配色）；Cocos：`BattleView.ghostNode` 叠加 + `ResultView` 对比行 |
-| 分享 | Web：结算「分享成绩」绘制 540×840 模板化成绩卡（关卡/星级/得分/用时/幽灵对比），可下载 PNG；Cocos：`GameApp.onShareResult` 经微信分享适配器发模板化文案链接（非小游戏环境静默） |
-| 验证 | `tests/ghost.test.ts`（降采样/上限/事件去重/插值/会话封存与更新 13 条）+ `server/test.ts`（轨迹上报与 high_score 回传 2 条） |
+| 事件回放 | 幽灵的开火/技能按时间轴同步演出：`GhostEventPlayer` 推进事件游标（`advance(now)` 返回新跨过事件，时间回退自动重置游标）；Web 画枪口闪光/技能环，Cocos `ghostShootNode`/`ghostSkillNode` 淡出呈现 |
+| 分享 | Web：结算「分享成绩」绘制 540×840 模板化成绩卡（关卡/舰型/星级/得分/用时/名次/幽灵对比），可下载 PNG；名次由 `fetchStageRank(stageId)` 异步补入（未上榜不展示）；Cocos：`GameApp.onShareResult` 经微信分享适配器发模板化文案链接（含名次，非小游戏环境静默） |
+| 验证 | `tests/ghost.test.ts`（降采样/上限/事件去重/插值/事件播放器/会话封存与更新/名次 20 条）+ `server/test.ts`（轨迹上报与 high_score 回传 2 条） |
 
 ### F5 护送/据点防守目标实装
 
@@ -1590,8 +1591,8 @@ interface DailyTask {
 | 据点防守 | 守住据点 N 秒，据点 HP 归零失败；敌人波次按难度系数缩放 |
 | 配置 | stages.json 目标类型扩展 `escort` / `defense`，波次表复用现有结构 |
 | 实装 | 护送 = objective type `escort`（4 关：1-6/near-4/galaxy-4/void-4），运输舰匀速沿直线路径前进（`escortSpeed`），抵达终点且波次清空即胜，被毁即败（`target_dead`）；据点防守 = objective type `hold`（4 关：1-9/near-6/galaxy-6/void-6），据点静止（`outpostHp`/`outpostShield`），撑过全部波次且据点存活即胜；敌人进入攻击范围后按 `targetAttackProb` 概率攻击目标单位（玩家清理越快承伤越少），目标护盾脱战回复 |
-| 表现 | 双端复用目标单位节点（Web `targetUnitNode` / Cocos `targetUnitNode`），关卡准备页 `OBJECTIVE_LABELS` 展示目标类型文案与说明 |
-| 验证 | `tests/objective-flow.test.ts`（护送抵达通关/运输舰被毁/据点存活通关/据点被毁/双端配置 6 条）+ `tests/battle.test.ts` 目标单位既有覆盖（移动/静止/攻击/护盾回复） |
+| 表现 | 双端复用目标单位节点（Web `targetUnitNode` / Cocos `targetUnitNode`），关卡准备页 `OBJECTIVE_LABELS` 展示目标类型文案与说明；HUD 目标血条双端对齐（Web `#target-bar` 显示货船/据点与百分比，≤30% 转橙；Cocos `HudView.objectiveLabel` 显示目标百分比） |
+| 验证 | `tests/objective-flow.test.ts`（护送抵达通关/运输舰被毁/据点存活通关/据点被毁/双端配置 6 条）+ `tests/web-hud.test.ts`（Web 目标血条 E2E 1 条）+ `tests/battle.test.ts` 目标单位既有覆盖（移动/静止/攻击/护盾回复） |
 
 ---
 

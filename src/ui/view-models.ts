@@ -481,6 +481,8 @@ export interface MainMenuViewModel {
   pendingShipUnlocks: number;
   /** V4.0 F3：无尽生存是否已解锁（深空终章通关） */
   endlessUnlocked: boolean;
+  /** V4.0 F3：最高无尽分纪录（null = 尚无纪录） */
+  endlessBest: EndlessRecord | null;
 }
 
 /** 组装主菜单数据 */
@@ -523,6 +525,7 @@ export function buildMainMenu(save: SaveData): MainMenuViewModel {
     nextStage,
     pendingShipUnlocks: listShips().length - unlockedShips.size,
     endlessUnlocked: isEndlessUnlocked(save),
+    endlessBest: save.stats.endlessBest ?? null,
   };
 }
 

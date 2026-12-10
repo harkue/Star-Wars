@@ -44,6 +44,7 @@
     "tools/test-web.ts",
     "tests/web-interaction.test.ts",
     "tests/render-direction.test.ts",
-    "tests/web-flow.test.ts"
+    "tests/web-flow.test.ts",
+    "tests/web-hud.test.ts"
   ]
 }

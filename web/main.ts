@@ -11,7 +11,7 @@ import { GameSession } from '../src/ui/app-flow.ts';
 import { SaveManager } from '../src/core/save/index.ts';
 import type { StorageAdapter } from '../src/core/save/index.ts';
 import type { BattleWorld } from '../src/core/battle/world.ts';
-import { sampleGhostAt } from '../src/core/ghost/index.ts';
+import { sampleGhostAt, GhostEventPlayer } from '../src/core/ghost/index.ts';
 import type { GhostReplay } from '../src/core/ghost/index.ts';
 import { SCREEN } from '../src/core/types.ts';
 import type { ShipId } from '../src/core/types.ts';
@@ -43,6 +43,10 @@ const bossBarFill = document.getElementById('boss-bar-fill') as HTMLElement;
 const bossName = document.getElementById('boss-name') as HTMLElement;
 /** 低血量屏幕红闪（#90）：血量 ≤25% 时常亮呼吸 */
 const lowHpVignette = document.getElementById('low-hp-vignette') as HTMLElement;
+/** V4.0 F5：目标单位血条（护送/据点防守），默认隐藏 */
+const targetBar = document.getElementById('target-bar') as HTMLElement;
+const targetBarFill = document.getElementById('target-bar-fill') as HTMLElement;
+const targetName = document.getElementById('target-name') as HTMLElement;
 
 // ── 存档（localStorage） ──────────────────────────────────
 class WebStorage implements StorageAdapter {
@@ -167,6 +171,12 @@ let pendingResult: Parameters<typeof showResult>[0] | null = null;
 let previousEnemyIds = new Set<number>();
 /** 上一帧玩家是否存活 */
 let previousPlayerAlive = true;
+/** V4.0 F4：幽灵事件播放器（按回放时间轴同步幽灵开火/技能） */
+const ghostEvents = new GhostEventPlayer();
+/** V4.0 F4：幽灵开火/技能演出（枪口闪光与技能环） */
+const ghostFlashes: {
+  x: number; y: number; age: number; kind: 'shoot' | 'skill';
+}[] = [];
 
 // ── 资源加载 ──────────────────────────────────────────────
 const images = new Map<string, HTMLImageElement>();
@@ -793,6 +803,45 @@ function render(world: BattleWorld | null): void {
       }
       ctx.globalAlpha = 1;
     }
+    // V4.0 F4：幽灵开火/技能演出（按回放时间轴同步）
+    for (const ev of ghostEvents.advance(world.elapsed)) {
+      const p = sampleGhostAt(rivalGhost, ev.t);
+      const x = ev.x ?? p?.x ?? 0;
+      const y = ev.y ?? p?.y ?? 0;
+      ghostFlashes.push({ x, y, age: 0, kind: ev.kind });
+    }
+  }
+
+  // 幽灵演出（枪口闪光 / 技能环），半透明淡出
+  for (let i = ghostFlashes.length - 1; i >= 0; i--) {
+    const f = ghostFlashes[i]!;
+    f.age += 1 / 60;
+    const life = f.kind === 'skill' ? 0.6 : 0.18;
+    if (f.age >= life) {
+      ghostFlashes.splice(i, 1);
+      continue;
+    }
+    const k = 1 - f.age / life;
+    ctx.globalAlpha = 0.55 * k;
+    if (f.kind === 'skill') {
+      // 技能环：由内向外扩张
+      ctx.strokeStyle = 'rgba(127,232,255,0.9)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx(f.x), cy(f.y), 12 + (1 - k) * 46, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // 枪口闪光：小十字光
+      ctx.strokeStyle = 'rgba(255,214,102,0.95)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx(f.x) - 7, cy(f.y));
+      ctx.lineTo(cx(f.x) + 7, cy(f.y));
+      ctx.moveTo(cx(f.x), cy(f.y) - 7);
+      ctx.lineTo(cx(f.x), cy(f.y) + 7);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // 玩家
@@ -880,6 +929,7 @@ function updateHud(world: BattleWorld | null): void {
     wave.textContent = '波次 —';
     score.textContent = '得分 0';
     bossBar.classList.add('hidden');
+    targetBar.classList.add('hidden');
     lowHpVignette.classList.remove('on');
     return;
   }
@@ -907,6 +957,19 @@ function updateHud(world: BattleWorld | null): void {
     bossBarFill.style.width = `${Math.max(0, (focus.hp / focus.maxHp) * 100)}%`;
   } else {
     bossBar.classList.add('hidden');
+  }
+
+  // V4.0 F5：目标单位血条（护送/据点防守）——对齐 Cocos HudView 的 objectiveLabel
+  const target = world.targetUnit;
+  if (target && target.alive) {
+    targetBar.classList.remove('hidden');
+    const tRatio = Math.max(0, target.hp / target.maxHp);
+    targetBarFill.style.width = `${tRatio * 100}%`;
+    targetBarFill.classList.toggle('low', tRatio <= 0.3);
+    targetName.textContent =
+      `${target.unitType === 'escort' ? '货船' : '据点'} ${Math.round(tRatio * 100)}%`;
+  } else {
+    targetBar.classList.add('hidden');
   }
 
   const waveProgress = world.waveProgress;
@@ -1201,6 +1264,8 @@ let lastShareVm: {
   stars: { value: number; max: number };
   score: { total: number };
   stats: { elapsed: number; kills: number };
+  /** V4.0 F4：本关名次（null = 未上榜，不展示） */
+  rank: number | null;
 } | null = null;
 
 /** 绘制分享卡片到 #share-canvas（模板化文案，无外部图片依赖） */
@@ -1254,6 +1319,12 @@ function drawShareCard(vm: NonNullable<typeof lastShareVm>): void {
   g.fillStyle = '#b8c8e8';
   g.font = '22px sans-serif';
   g.fillText(`用时 ${vm.stats.elapsed}s · 击杀 ${vm.stats.kills}`, W / 2, 430);
+  // 名次（PRD §11.5：分享卡含排名；未上榜则不展示）
+  if (vm.rank !== null) {
+    g.fillStyle = '#ffd75e';
+    g.font = 'bold 22px sans-serif';
+    g.fillText(`本关第 ${vm.rank} 名`, W / 2, 466);
+  }
   // 幽灵竞速对比（有对手幽灵时）
   if (rivalGhost && lastShareVm && rivalGhost.stageId === currentStageId) {
     const beat = vm.score.total >= rivalGhost.score;
@@ -1262,11 +1333,11 @@ function drawShareCard(vm: NonNullable<typeof lastShareVm>): void {
     g.fillText(
       beat ? '击败好友幽灵！' : '惜败好友幽灵…',
       W / 2,
-      480,
+      512,
     );
     g.fillStyle = '#8aa8cc';
     g.font = '18px sans-serif';
-    g.fillText(`幽灵得分 ${rivalGhost.score} · 用时 ${rivalGhost.elapsed}s`, W / 2, 512);
+    g.fillText(`幽灵得分 ${rivalGhost.score} · 用时 ${rivalGhost.elapsed}s`, W / 2, 544);
   }
   // 底部口号
   g.fillStyle = '#5a7aa8';
@@ -1336,6 +1407,9 @@ let rivalGhost: GhostReplay | null = null;
 /** V4.0 F4：加载竞速对手幽灵（在线榜最佳非己成绩轨迹；离线回退本地最佳） */
 async function loadRivalGhost(stageId: string): Promise<void> {
   rivalGhost = await session.fetchGhostRival(stageId);
+  // 同步幽灵事件播放器（换对手时重置游标）
+  ghostEvents.setReplay(rivalGhost);
+  ghostFlashes.length = 0;
 }
 
 // ── 各界面渲染 ────────────────────────────────────────────
@@ -1357,7 +1431,18 @@ function renderMainMenu(): void {
   set('menu-stamina', `${st.current}/${st.max}`);
   // V4.0 F3：无尽入口未解锁置灰（点击仍给出提示）
   const endlessBtn = document.getElementById('btn-endless') as HTMLButtonElement | null;
-  if (endlessBtn) endlessBtn.disabled = !session.endlessState().unlocked;
+  if (endlessBtn) endlessBtn.disabled = !vm.endlessUnlocked;
+  // V4.0 F3：主菜单展示最高无尽分（解锁且有纪录时显示）
+  const endlessTip = document.getElementById('menu-endless');
+  if (endlessTip) {
+    const best = vm.endlessBest;
+    if (vm.endlessUnlocked && best) {
+      endlessTip.textContent = `最高无尽分 ${best.score}（第 ${best.waves} 波 · 存活 ${best.elapsed}s · 击杀 ${best.kills}）`;
+      endlessTip.classList.remove('hidden');
+    } else {
+      endlessTip.classList.add('hidden');
+    }
+  }
 }
 
 /** 渲染关卡选择 */
@@ -2975,9 +3060,16 @@ async function boot(): Promise<void> {
       stars: vm.stars,
       score: vm.score,
       stats: vm.stats,
+      rank: null,
     };
     drawShareCard(lastShareVm);
     shareOverlay.classList.remove('hidden');
+    // 异步补排名（PRD §11.5 分享卡含排名）：拉到后重绘
+    void session.fetchStageRank(vm.stageId).then((rank) => {
+      if (!lastShareVm || lastShareVm.stageName !== vm.stageName) return;
+      lastShareVm.rank = rank;
+      if (!shareOverlay.classList.contains('hidden')) drawShareCard(lastShareVm);
+    });
   });
   document.getElementById('btn-share-download')!.addEventListener('click', () => {
     const url = shareCanvas.toDataURL('image/png');
