@@ -11,6 +11,8 @@ import { _decorator, Component, Node, Sprite, SpriteFrame, UITransform, Vec2, Ve
 import type { BattleWorld } from '../../../src/core/battle/world.ts';
 import { SCREEN } from '../../../src/core/types.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
+import { sampleGhostAt } from '../../../src/core/ghost/index.ts';
+import type { GhostReplay } from '../../../src/core/ghost/index.ts';
 import { loadPlayerSprite } from '../core/SpriteLoader.ts';
 
 const { ccclass, property } = _decorator;
@@ -45,6 +47,8 @@ export class BattleView extends Component {
   @property(Node) pickupTemplate: Node | null = null;
   @property(Node) playerNode: Node | null = null;
   @property(Node) targetUnitNode: Node | null = null;
+  /** V4.0 F4：好友幽灵节点（半透明叠加在玩家层之下；可选绑定） */
+  @property(Node) ghostNode: Node | null = null;
 
   // ── 视差背景 ──
   @property([Node]) parallaxLayers: Node[] = [];
@@ -66,6 +70,8 @@ export class BattleView extends Component {
 
   /** 当前请求中的玩家贴图舰型（防止异步换肤竞态，#52） */
   private playerSkinRequest: string | null = null;
+  /** V4.0 F4：当前竞速对手幽灵（null = 无对手，不显示） */
+  private rivalGhost: GhostReplay | null = null;
 
   override onLoad(): void {
     this.enemyPool = new NodePool(this.node, () => this.instantiate(this.enemyTemplate));
@@ -116,6 +122,21 @@ export class BattleView extends Component {
         world.player.y * this.scaleFactor,
         0,
       );
+    }
+
+    // V4.0 F4：好友幽灵（半透明叠加，按回放时间轴采样位置）
+    if (this.ghostNode) {
+      const ghost = this.rivalGhost ? sampleGhostAt(this.rivalGhost, world.elapsed) : null;
+      this.ghostNode.active = !!ghost;
+      if (ghost) {
+        this.ghostNode.setPosition(
+          ghost.x * this.scaleFactor,
+          ghost.y * this.scaleFactor,
+          0,
+        );
+        const ghostSprite = this.ghostNode.getComponent(Sprite);
+        if (ghostSprite) ghostSprite.color = { r: 127, g: 232, b: 255, a: 100 };
+      }
     }
 
     // 目标单位
@@ -286,6 +307,12 @@ export class BattleView extends Component {
   /** 设置逻辑坐标 → 节点坐标的缩放 */
   setScaleFactor(factor: number): void {
     this.scaleFactor = factor;
+  }
+
+  /** V4.0 F4：设置竞速对手幽灵（null 清除；进关时由 GameApp 预取后传入） */
+  setRivalGhost(replay: GhostReplay | null): void {
+    this.rivalGhost = replay;
+    if (this.ghostNode) this.ghostNode.active = !!replay;
   }
 
   /**

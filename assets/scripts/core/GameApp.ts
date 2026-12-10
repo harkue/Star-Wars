@@ -17,6 +17,8 @@ import { listActiveEventStages, themeForBattle } from '../../../src/core/event/i
 import { BattleWorld } from '../../../src/core/battle/world.ts';
 import type { BattleInput } from '../../../src/core/battle/world.ts';
 import type { LeaderboardType } from '../../../src/platform/index.ts';
+import { WechatShareAdapter } from '../../../src/platform/wechat/index.ts';
+import type { GhostReplay } from '../../../src/core/ghost/index.ts';
 import { calculateLiveScore } from '../../../src/core/score/index.ts';
 import { BattleView } from '../battle/BattleView.ts';
 import { HudView } from '../ui/HudView.ts';
@@ -98,6 +100,10 @@ export class GameApp extends Component {
 
   /** 云存档上传用的存储引用（读 token） */
   private cloudStorage: { read(key: string): string | null } | null = null;
+  /** V4.0 F4：当前竞速对手幽灵（进关时预取；结算对比用） */
+  private rivalGhost: GhostReplay | null = null;
+  /** V4.0 F4：分享适配（微信小游戏真实分享，其余环境静默失败） */
+  private shareAdapter: WechatShareAdapter | null = null;
 
   override onLoad(): void {
     const storage = this.createStorage();
@@ -122,6 +128,8 @@ export class GameApp extends Component {
     this.audio = new AudioManager(this.save.snapshot.settings);
     this.audio.attach(new CocosAudioPlayer());
     this.session = new GameSession(this.save);
+    // V4.0 F4：分享适配（微信小游戏真实分享；App/Web 环境静默失败）
+    this.shareAdapter = new WechatShareAdapter(storage);
 
     // 界面切换 → 刷新对应视图 + 切 BGM
     this.session.screens.subscribe((screen, context) => {
@@ -142,6 +150,8 @@ export class GameApp extends Component {
     // 战斗结束 → 刷新结算页
     this.session.on((e) => {
       if (e.type === 'stageFinished') {
+        // V4.0 F4：注入竞速对手幽灵（结算页对比行）
+        this.resultView?.setRivalGhost(e.result.endless ? null : this.rivalGhost);
         this.resultView?.render(e.result);
         this.audio.playBgm(bgmForResult(this.regionOf(e.result.stageId)));
         // 云存档上传（PRD §14）：失败静默降级，不影响本地游玩
@@ -264,6 +274,16 @@ export class GameApp extends Component {
           this.save.snapshot.ships,
           this.save.snapshot.selectedShip,
         );
+        // V4.0 F4：预取竞速对手幽灵（在线榜最佳非己成绩轨迹；离线回退本地最佳）
+        if (stageId === 'endless') {
+          this.rivalGhost = null;
+          this.battleView?.setRivalGhost(null);
+        } else if (stageId) {
+          void this.session.fetchGhostRival(stageId).then((replay) => {
+            this.rivalGhost = replay;
+            this.battleView?.setRivalGhost(replay);
+          });
+        }
         if (stageId) {
           if (stageId === 'endless') {
             // V4.0 F3：无尽模式使用深空星域战斗 BGM
@@ -280,7 +300,11 @@ export class GameApp extends Component {
 
       case 'result': {
         const result = this.session.lastResult;
-        if (result) this.resultView?.render(result);
+        if (result) {
+          // V4.0 F4：结算页注入竞速对手幽灵（对比行）
+          this.resultView?.setRivalGhost(result.endless ? null : this.rivalGhost);
+          this.resultView?.render(result);
+        }
         break;
       }
 
@@ -673,6 +697,16 @@ export class GameApp extends Component {
   /** 再来一局 */
   onRetry(): void {
     this.session.retry();
+  }
+
+  /** V4.0 F4：分享成绩（PRD §11.5；编辑器按钮连线调用；文案模板化） */
+  onShareResult(): void {
+    const result = this.session.lastResult;
+    if (!result || result.endless) return;
+    const stars = '★'.repeat(result.stars.value) || '☆';
+    const title =
+      `我在《星域突袭》${result.stageName}拿下 ${stars}，总分 ${result.score.total}，用时 ${result.stats.elapsed}s，来挑战我的轨迹！`;
+    void this.shareAdapter?.shareLink(title, `stage=${result.stageId}`);
   }
 
   /** 云存档上传用的会话 token（与 GameSession.getSessionToken 同键） */

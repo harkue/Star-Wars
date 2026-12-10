@@ -23,6 +23,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EVENTS } from '../src/core/analytics/index.ts';
+import type { GhostReplay } from '../src/core/ghost/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -60,6 +61,8 @@ interface ScoreRecord {
   kills: number;
   graze: number;
   shipId: string;
+  /** V4.0 F4：幽灵轨迹（随最佳成绩保存，供好友竞速回放） */
+  replay?: GhostReplay;
   updatedAt: number;
 }
 
@@ -499,6 +502,8 @@ async function handleSubmit(req: import('node:http').IncomingMessage, res: impor
     kills?: number;
     graze?: number;
     shipId?: string;
+    /** V4.0 F4：幽灵轨迹（可选） */
+    replay?: GhostReplay;
   };
 
   if (!body.stageId || typeof body.score !== 'number') {
@@ -531,6 +536,7 @@ async function handleSubmit(req: import('node:http').IncomingMessage, res: impor
     kills: body.kills ?? 0,
     graze: body.graze ?? 0,
     shipId: body.shipId ?? 'falcon',
+    replay: body.replay,
     updatedAt: Date.now(),
   };
 
@@ -621,6 +627,8 @@ function handleFetch(req: import('node:http').IncomingMessage, res: import('node
       score: s.score,
       stars: s.stars,
       isSelf: user ? s.userId === user.openId : false,
+      // V4.0 F4：high_score 榜单附带回放轨迹（好友幽灵竞速数据源）
+      ...(type === 'high_score' ? { replay: s.replay } : {}),
     }));
 
   json(res, 200, { ok: true, entries });

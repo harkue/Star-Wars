@@ -108,6 +108,9 @@
           <span>承伤 <b id="stat-damage">0</b></span>
         </div>
 
+        <!-- V4.0 F4：幽灵竞速对比 -->
+        <p id="result-ghost" class="ghost-compare hidden"></p>
+
         <div id="result-reward" class="reward hidden">
           <span class="reward-title">首通奖励</span>
           <span>星币 <b id="reward-coin">0</b></span>
@@ -117,7 +120,20 @@
 
         <div class="result-buttons">
           <button id="btn-retry" type="button" class="primary">再来一局</button>
+          <button id="btn-share" type="button">分享成绩</button>
           <button id="btn-home" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- V4.0 F4：分享成绩卡片（PRD §11.5） -->
+    <div id="share-overlay" class="hidden">
+      <div class="share-panel">
+        <h3>分享成绩</h3>
+        <canvas id="share-canvas" width="540" height="840"></canvas>
+        <div class="share-buttons">
+          <button id="btn-share-download" type="button" class="primary">下载卡片</button>
+          <button id="btn-share-close" type="button">关闭</button>
         </div>
       </div>
     </div>

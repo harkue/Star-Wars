@@ -64,6 +64,8 @@ import {
   settleEndless,
 } from '../core/endless/index.ts';
 import type { EndlessRecord } from '../core/endless/index.ts';
+import { GhostRecorder } from '../core/ghost/index.ts';
+import type { GhostReplay } from '../core/ghost/index.ts';
 import {
   addBattleExp,
   addDailyPerfectExp,
@@ -140,6 +142,8 @@ export class GameSession {
   private eventStageId: string | null = null;
   /** V4.0 F3：无尽模式标记（结算分流用） */
   private endlessMode = false;
+  /** V4.0 F4：当前战斗的幽灵轨迹录制器（普通关卡；无尽模式不录制） */
+  private ghostRecorder: GhostRecorder | null = null;
   private pendingResult: ResultViewModel | null = null;
   private readonly listeners = new Set<(e: SessionEvent) => void>();
 
@@ -708,6 +712,9 @@ export class GameSession {
     this.runner.onPickup = (item, amount) => {
       this.save.addCurrency({ [item]: amount } as Record<string, number>);
     };
+    // V4.0 F4：幽灵轨迹录制（普通关卡；无尽模式不录制）
+    this.ghostRecorder = stageId === 'endless' ? null : new GhostRecorder();
+
     this.screens.navigate('battle', { stageId, shipId: ship });
     trackBattleStart(stageId, ship);
     return true;
@@ -732,6 +739,30 @@ export class GameSession {
   /** V4.0 F3：无尽模式状态（解锁与最高纪录） */
   endlessState(): { unlocked: boolean; best: EndlessRecord | null } {
     return endlessState(this.save.snapshot);
+  }
+
+  /** V4.0 F4：本地最佳幽灵回放（自己的历史最佳轨迹） */
+  ghostReplay(stageId: string): GhostReplay | null {
+    return this.save.snapshot.stats.ghostReplays[stageId] ?? null;
+  }
+
+  /**
+   * V4.0 F4：竞速对手幽灵
+   * 在线：拉取该关榜单（high_score）取最佳非己成绩附带的轨迹回放；
+   * 离线/无轨迹：回退本地最佳（与自己上一副最佳竞速）。
+   */
+  async fetchGhostRival(stageId: string): Promise<GhostReplay | null> {
+    const token = this.getSessionToken();
+    if (this.leaderboardApi && token) {
+      try {
+        const entries = await this.leaderboardApi.fetch(token, 'high_score', { stageId });
+        const rival = entries.find((e) => !e.isSelf);
+        if (rival?.replay) return rival.replay;
+      } catch {
+        // 网络异常回退本地
+      }
+    }
+    return this.ghostReplay(stageId);
   }
 
   /** 领取周挑战奖励 */
@@ -920,6 +951,12 @@ export class GameSession {
     }
     this.updateTutorial(runner, input);
 
+    // V4.0 F4：幽灵轨迹录制（旁路读取事件，不消费表现层的事件队列）
+    if (this.ghostRecorder && runner.currentPhase === 'combat') {
+      const world = runner.battleWorld;
+      if (world) this.ghostRecorder.record(world);
+    }
+
     // 战斗结束 → 结算
     if (
       (runner.currentPhase === 'cleared' || runner.currentPhase === 'failed') &&
@@ -1075,6 +1112,22 @@ export class GameSession {
       time: Math.round(outcome.elapsed),
     });
 
+    // V4.0 F4：幽灵回放封存（破个人最佳时更新存档）
+    const replay = this.ghostRecorder?.finish(
+      result.stageId,
+      this.shipId,
+      { elapsed: Math.round(outcome.elapsed), score: result.score.total },
+    );
+    this.ghostRecorder = null;
+    if (replay) {
+      const prevReplay = this.save.snapshot.stats.ghostReplays[result.stageId];
+      if (!prevReplay || replay.score >= prevReplay.score) {
+        this.save.mutate((d) => {
+          d.stats.ghostReplays[result.stageId] = replay;
+        });
+      }
+    }
+
     // V4.0 F1：战斗结算推进成就累计统计（擦弹/击杀/无伤/使用舰船）
     recordBattleResult(this.save.snapshot, {
       stageId: result.stageId,
@@ -1218,6 +1271,8 @@ export class GameSession {
       kills: result.outcome.kills,
       graze: result.outcome.graze,
       shipId: this.shipId,
+      // V4.0 F4：附带幽灵轨迹（服务端存最佳成绩轨迹，供好友竞速回放）
+      replay: replay ?? undefined,
     });
 
     this.emit({ type: 'stageFinished', result: viewModel });
@@ -1239,6 +1294,8 @@ export class GameSession {
       kills: number;
       graze: number;
       shipId: string;
+      /** V4.0 F4：幽灵轨迹（可选，随成绩上报） */
+      replay?: GhostReplay;
     },
   ): Promise<void> {
     const api = this.leaderboardApi;
@@ -1257,6 +1314,7 @@ export class GameSession {
         kills: report.kills,
         graze: report.graze,
         shipId: report.shipId,
+        replay: report.replay,
       });
     } catch {
       // 上报失败：缓存待补传（PRD §11.3）
@@ -1274,6 +1332,7 @@ export class GameSession {
       kills: number;
       graze: number;
       shipId: string;
+      replay?: GhostReplay;
     },
   ): void {
     const key = 'pending_reports';

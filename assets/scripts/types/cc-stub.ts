@@ -224,6 +224,7 @@ export class ProgressBar extends Component {
 /** 文本 */
 export class Label extends Component {
   string = '';
+  color: Color = { r: 255, g: 255, b: 255, a: 255 };
 }
 
 /** 音频片段 */

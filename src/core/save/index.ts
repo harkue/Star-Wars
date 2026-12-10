@@ -12,10 +12,11 @@ import { createEventState } from '../event/index.ts';
 import type { SignInState } from '../stage/signin.ts';
 import type { DailyChallengeState } from '../stage/daily-challenge.ts';
 import type { EventState } from '../event/index.ts';
+import type { GhostReplay } from '../ghost/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 10;
+export const SAVE_SCHEMA_VERSION = 11;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -102,6 +103,8 @@ export interface SaveData {
     shipsUsed: string[];
     /** 无尽模式最高纪录（V4.0 F3） */
     endlessBest: { score: number; elapsed: number; kills: number; waves: number } | null;
+    /** 幽灵回放存档（stageId → 最佳成绩轨迹，V4.0 F4） */
+    ghostReplays: Record<string, GhostReplay>;
   };
   /** 成就领取记录（V4.0 F1） */
   achievements: {
@@ -190,6 +193,7 @@ export function createDefaultSave(): SaveData {
       noDamageStages: [],
       shipsUsed: [],
       endlessBest: null,
+      ghostReplays: {},
     },
     achievements: { claimed: [] },
     battlePass: { seasonId: '', level: 1, exp: 0, paid: false, claimedFree: -1, claimedPaid: -1 },
@@ -280,6 +284,7 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       noDamageStages: [],
       shipsUsed: [],
       endlessBest: null,
+      ghostReplays: {},
     },
     achievements: data.achievements ?? { claimed: [] },
   }),
@@ -294,6 +299,15 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       paid: false,
       claimedFree: -1,
       claimedPaid: -1,
+    },
+  }),
+  // v10 → v11 新增幽灵回放存档（V4.0 F4）
+  10: (data) => ({
+    ...data,
+    schema_version: 11,
+    stats: {
+      ...(data.stats ?? {}),
+      ghostReplays: data.stats?.ghostReplays ?? {},
     },
   }),
 };

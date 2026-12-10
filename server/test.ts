@@ -218,6 +218,38 @@ test('关卡筛选生效', async () => {
   }
 });
 
+test('上报成绩可附带幽灵轨迹（high_score 榜回传）', async () => {
+  const replay = {
+    stageId: '1-9',
+    shipId: 'falcon',
+    elapsed: 100,
+    score: 3100,
+    samples: [{ t: 0, x: 0, y: 0 }, { t: 100, x: 50, y: 60 }],
+    events: [{ t: 5, kind: 'shoot', x: 10, y: 20 }],
+  };
+  const { status, data } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: {
+      stageId: '1-9', score: 3100, stars: 2, elapsed: 100,
+      kills: 10, graze: 5, shipId: 'falcon', replay,
+    },
+  });
+  if (status !== 200 || data.kept !== true) throw new Error('带轨迹上报失败');
+
+  const { data: fetched } = await api('/api/leaderboard/fetch?type=high_score&stageId=1-9', {
+    token,
+  });
+  const entries = fetched.entries as { replay?: { samples: unknown[] } }[];
+  if (!entries[0]?.replay?.samples) throw new Error('high_score 榜未回传幽灵轨迹');
+});
+
+test('非 high_score 榜单不返回幽灵轨迹', async () => {
+  const { data } = await api('/api/leaderboard/fetch?type=total_score', { token });
+  const entries = data.entries as { replay?: unknown }[];
+  if (entries.some((e) => 'replay' in e)) throw new Error('total_score 榜不应携带轨迹');
+});
+
 test('近域星域榜只返回 near 关卡成绩', async () => {
   await api('/api/leaderboard/submit', {
     method: 'POST',

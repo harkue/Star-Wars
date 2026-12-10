@@ -6,6 +6,7 @@
  */
 import { _decorator, Component, Node, Label } from 'cc';
 import type { ResultViewModel } from '../../../src/ui/view-models.ts';
+import type { GhostReplay } from '../../../src/core/ghost/index.ts';
 import { StarItem } from './StarItem.ts';
 
 const { ccclass, property } = _decorator;
@@ -58,9 +59,23 @@ export class ResultView extends Component {
   @property(Label) endlessKillsLabel: Label | null = null;
   @property(Label) endlessRecordLabel: Label | null = null;
 
+  // ── V4.0 F4：幽灵竞速对比 + 分享 ──
+  /** 幽灵对比行（无对手/无尽时隐藏；可选绑定） */
+  @property(Label) ghostCompareLabel: Label | null = null;
+  /** 分享成绩按钮（编辑器绑到 GameApp.onShareResult；可选绑定） */
+  @property(Node) shareButton: Node | null = null;
+
   // ── 按钮 ──
   @property(Node) retryButton: Node | null = null;
   @property(Node) homeButton: Node | null = null;
+
+  /** V4.0 F4：结算时的竞速对手幽灵（GameApp 渲染前注入） */
+  private rivalGhost: GhostReplay | null = null;
+
+  /** V4.0 F4：注入竞速对手幽灵（结算渲染前调用；null 清除） */
+  setRivalGhost(replay: GhostReplay | null): void {
+    this.rivalGhost = replay;
+  }
 
   /** 更新结算界面 */
   render(vm: ResultViewModel): void {
@@ -96,6 +111,9 @@ export class ResultView extends Component {
           ? `新纪录！最高无尽分 ${vm.endless.best.score}`
           : `最高无尽分 ${vm.endless.best.score}`;
       }
+      // V4.0 F4：无尽模式无幽灵对比/分享
+      if (this.ghostCompareLabel) this.ghostCompareLabel.node.active = false;
+      if (this.shareButton) this.shareButton.active = false;
       if (this.retryButton) this.retryButton.active = true;
       return;
     }
@@ -142,6 +160,23 @@ export class ResultView extends Component {
     if (this.statGrazeLabel) this.statGrazeLabel.string = String(vm.stats.graze);
     if (this.statComboLabel) this.statComboLabel.string = String(vm.stats.maxCombo);
     if (this.statDamageLabel) this.statDamageLabel.string = String(vm.stats.damageTaken);
+
+    // V4.0 F4：幽灵竞速对比（有对手幽灵且同关卡时显示胜负）
+    const ghost = this.rivalGhost;
+    if (ghost && ghost.stageId === vm.stageId && this.ghostCompareLabel) {
+      const beat = vm.score.total >= ghost.score;
+      this.ghostCompareLabel.node.active = true;
+      this.ghostCompareLabel.string = beat
+        ? `击败幽灵！得分 ${vm.score.total}（幽灵 ${ghost.score}）· 用时 ${vm.stats.elapsed}s（幽灵 ${ghost.elapsed}s）`
+        : `惜败幽灵：得分 ${vm.score.total}（幽灵 ${ghost.score}）· 用时 ${vm.stats.elapsed}s（幽灵 ${ghost.elapsed}s）`;
+      this.ghostCompareLabel.color = beat
+        ? { r: 74, g: 222, b: 128, a: 255 }
+        : { r: 248, g: 113, b: 113, a: 255 };
+    } else if (this.ghostCompareLabel) {
+      this.ghostCompareLabel.node.active = false;
+    }
+    // V4.0 F4：分享按钮（无尽模式已隐藏）
+    if (this.shareButton) this.shareButton.active = true;
 
     // 奖励
     if (this.rewardRoot) this.rewardRoot.active = vm.rewards !== null;

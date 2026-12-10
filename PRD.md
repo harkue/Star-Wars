@@ -1243,6 +1243,8 @@ src/
 | 节日活动界面 | Cocos `assets/scripts/ui/EventsView.ts` + web 界面（`config/events.json`） | ✅ 完成（当前活动列表 / 登录赠送领取 / 往期商店条目；活动状态存 `SaveData` schema v3，随云存档同步；V2.0 完整体系：4 主题轮换——星际庆典 / 新春贺岁 / 盛夏星港 / 秋分星港，`config/events.json` 驱动，周期 4–6 周，往期价格上浮 25%） |
 | 成就系统（V4.0 F1） | `config/achievements.json` + `src/core/achievement/index.ts` + Cocos `AchievementView` + web 成就页 | ✅ 完成（17 成就四组：战斗/收集/养成/日常；事件型进度由战斗结算 `recordBattleResult` 推进，推导型从存档推导；领取入账写盘，主菜单红点；存档 schema v9 新增 `stats`/`achievements`） |
 | 赛季通行证（V4.0 F2） | `config/battle-pass.json` + `src/core/battlepass/index.ts` + Cocos `BattlePassView` + web 通行证页 | ✅ 完成（42 天赛季、免费/付费双轨 30 级、玩法产出经验、星币直购、跨赛季未领付费奖励折星币；存档 schema v10 新增 `battlePass`） |
+| 无尽生存模式（V4.0 F3） | `config/stages.json` 锚点关卡 + `src/core/endless/index.ts` + Web/Cocos 主菜单入口与结算块 | ✅ 完成（void-8 通关解锁；波次递增 +2/波封顶 40、间隔递减、每 5 波 striker；无尽分 = 存活×10+击杀×5，独立纪录 `stats.endlessBest`（stats 结构随 v9 建）；死亡结算不发货币不推进进度） |
+| 好友幽灵竞速（V4.0 F4） | `src/core/ghost/index.ts` + `src/ui/app-flow.ts` 录制/封存/对手拉取 + Web 幽灵叠加/结算对比/分享卡 + Cocos BattleView.ghostNode/ResultView 对比行/分享接线 + 服务端轨迹存取 | ✅ 完成（0.1s 降采样 1200 点上限、事件身份去重；破个人最佳才写 `stats.ghostReplays`；在线 high_score 榜取最佳非己轨迹，离线回退本地最佳；服务端仅 high_score 榜回传；Web 分享卡可下载 PNG，Cocos 微信分享文案模板化；存档 schema v11 新增 `ghostReplays`） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
 | Creator 3.8.8 导入兼容 | `assets/scripts/ui/` + `extensions/star-wars-builder/` | ✅ 完成（列表条目组件拆为独立文件，每个脚本仅一个 `@ccclass` Component；扩展清单符合 3.x；场景脚本按展开参数接收 `args`，组件按 `@ccclass` 名挂载，预制体经 `cce.Prefab.createPrefabAssetFromNode` 写出，资源刷新走 `asset-db.refresh`，主场景直接写入 Creator 默认场景模板并经资源库索引后打开） |
 | 浏览器试玩版 | `web/` + `tools/build-web.ts` | ✅ 完成（Canvas 2D 复用同一逻辑层，可实际游玩；商店/兑换码/设置/排行榜界面 + 拾取物/弹幕贴图渲染：弹体旋转对准弹道 + 预渲染辉光拖尾） |
@@ -1569,6 +1571,13 @@ interface DailyTask {
 | 竞速 | 玩家闯关时同屏显示好友幽灵（半透明），结束对比用时/得分 |
 | 分享 | 成绩可生成分享卡片（§11.5 分享通道复用） |
 | 边界 | 仅回放好友公开成绩；无实时联机（决策记录 #1 不变） |
+| 录制 | `src/core/ghost/index.ts` 的 `GhostRecorder` 挂在 `GameSession.update`（非表现层）：位置按 0.1s 降采样、单场上限 1200 点（防存档膨胀），开火/技能事件按对象身份去重记录（不消费表现层事件队列）；无尽模式不录制 |
+| 存档 | 破个人最佳（score ≥ 历史最佳）才写 `stats.ghostReplays[stageId]`（存档 schema v11）；`ghostReplay(stageId)` 读本地最佳 |
+| 对手 | `fetchGhostRival(stageId)`：在线拉 high_score 榜取最佳非己成绩附带的轨迹；离线/无轨迹回退本地最佳幽灵 |
+| 服务端 | 提交接口接收可选 `replay` 随最佳成绩保存；仅 high_score 榜回传轨迹（其他榜单不带，防冗余） |
+| 表现 | Web：进关预取对手幽灵，战斗画面半透明叠加（globalAlpha 0.4，回放时间轴插值采样），结算对比行（胜/负配色）；Cocos：`BattleView.ghostNode` 叠加 + `ResultView` 对比行 |
+| 分享 | Web：结算「分享成绩」绘制 540×840 模板化成绩卡（关卡/星级/得分/用时/幽灵对比），可下载 PNG；Cocos：`GameApp.onShareResult` 经微信分享适配器发模板化文案链接（非小游戏环境静默） |
+| 验证 | `tests/ghost.test.ts`（降采样/上限/事件去重/插值/会话封存与更新 13 条）+ `server/test.ts`（轨迹上报与 high_score 回传 2 条） |
 
 ### F5 护送/据点防守目标实装
 

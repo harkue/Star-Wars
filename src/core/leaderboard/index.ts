@@ -17,6 +17,7 @@
  * - 隐私：仅上传游戏 ID 与战绩
  */
 import type { LeaderboardEntry, LeaderboardType } from '../../platform/index.ts';
+import type { GhostReplay } from '../ghost/index.ts';
 
 /** 榜单类型 */
 export type BoardType = LeaderboardType;
@@ -30,6 +31,8 @@ export interface ScoreReport {
   kills: number;
   graze: number;
   shipId: string;
+  /** V4.0 F4：幽灵轨迹（可选，随成绩上报；服务端存最佳成绩轨迹） */
+  replay?: GhostReplay;
 }
 
 /** 理论分上限（用于防刷分，PRD §11.4） */

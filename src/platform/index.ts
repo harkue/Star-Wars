@@ -9,6 +9,7 @@
  * - 分享（系统分享 / 微信分享）
  * - 支付（IAP / 微信支付）
  */
+import type { GhostReplay } from '../core/ghost/index.ts';
 
 // ── 登录 ──────────────────────────────────────────────────
 
@@ -59,6 +60,8 @@ export interface ScoreReport {
   kills: number;
   graze: number;
   shipId: string;
+  /** V4.0 F4：幽灵轨迹（可选，随成绩上报） */
+  replay?: GhostReplay;
 }
 
 /** 榜单条目 */
@@ -77,6 +80,11 @@ export interface LeaderboardEntry {
    * 用于「仅看好友」筛选（PRD §11.4）
    */
   friendId?: string;
+  /**
+   * 幽灵轨迹回放（V4.0 F4）
+   * 服务端随 high_score 榜单返回最佳成绩的轨迹，供好友幽灵竞速
+   */
+  replay?: GhostReplay;
 }
 
 /** 榜单类型 */

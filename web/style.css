@@ -783,6 +783,65 @@ button.big {
   font-weight: 600;
 }
 
+/* V4.0 F4：幽灵竞速对比行 */
+.ghost-compare {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  background: rgba(76, 224, 255, 0.08);
+  border: 1px solid rgba(76, 224, 255, 0.25);
+  border-radius: var(--radius-md);
+}
+.ghost-compare.hidden {
+  display: none;
+}
+.ghost-compare.win {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.4);
+}
+.ghost-compare.lose {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+/* V4.0 F4：分享卡片浮层 */
+#share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 18, 0.8);
+}
+#share-overlay.hidden {
+  display: none;
+}
+.share-panel {
+  padding: 18px;
+  text-align: center;
+  background: var(--panel, #0a1428);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+}
+.share-panel h3 {
+  margin: 0 0 12px;
+  letter-spacing: 2px;
+}
+#share-canvas {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+}
+.share-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
 .reward {
   display: flex;
   align-items: center;

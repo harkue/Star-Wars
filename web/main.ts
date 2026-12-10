@@ -11,6 +11,8 @@ import { GameSession } from '../src/ui/app-flow.ts';
 import { SaveManager } from '../src/core/save/index.ts';
 import type { StorageAdapter } from '../src/core/save/index.ts';
 import type { BattleWorld } from '../src/core/battle/world.ts';
+import { sampleGhostAt } from '../src/core/ghost/index.ts';
+import type { GhostReplay } from '../src/core/ghost/index.ts';
 import { SCREEN } from '../src/core/types.ts';
 import type { ShipId } from '../src/core/types.ts';
 import { loadConfig } from '../src/config/index.ts';
@@ -775,6 +777,24 @@ function render(world: BattleWorld | null): void {
     ctx.fillRect(cx(e.x) - 22, cy(e.y) - size / 2 - 8, 44 * ratio, 4);
   });
 
+  // V4.0 F4：好友幽灵（半透明叠加，按回放时间轴采样位置）
+  if (rivalGhost) {
+    const pos = sampleGhostAt(rivalGhost, world.elapsed);
+    if (pos) {
+      const ghostImg = images.get(RES.playerShip(rivalGhost.shipId, 'battle'));
+      ctx.globalAlpha = 0.4;
+      if (ghostImg) {
+        drawSprite(ghostImg, pos.x, pos.y, 34);
+      } else {
+        drawCircle(pos.x, pos.y, 16, 'rgba(127,232,255,0.35)');
+        ctx.strokeStyle = 'rgba(127,232,255,0.8)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx(pos.x) - 14, cy(pos.y) - 14, 28, 28);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // 玩家
   const p = world.player;
   if (p.alive) {
@@ -1031,6 +1051,8 @@ const resultReason = document.getElementById('result-reason') as HTMLElement;
 const resultConditions = document.getElementById('result-conditions') as HTMLElement;
 const resultReward = document.getElementById('result-reward') as HTMLElement;
 const resultEndless = document.getElementById('result-endless') as HTMLElement;
+/** V4.0 F4：幽灵竞速对比行 */
+const resultGhost = document.getElementById('result-ghost') as HTMLElement;
 const endlessScoreEl = document.getElementById('endless-score') as HTMLElement;
 const endlessWavesEl = document.getElementById('endless-waves') as HTMLElement;
 const endlessElapsedEl = document.getElementById('endless-elapsed') as HTMLElement;
@@ -1083,6 +1105,8 @@ function showResult(vm: {
     if (resultScoreBox) resultScoreBox.classList.add('hidden');
     if (resultStats) resultStats.classList.add('hidden');
     if (resultReward) resultReward.classList.add('hidden');
+    // V4.0 F4：无尽模式无幽灵对比
+    resultGhost.classList.add('hidden');
     resultEndless.classList.remove('hidden');
     if (endlessScoreEl) endlessScoreEl.textContent = String(vm.endless.score);
     if (endlessWavesEl) endlessWavesEl.textContent = String(vm.endless.waves);
@@ -1135,6 +1159,19 @@ function showResult(vm: {
   setText('stat-graze', String(vm.stats.graze));
   setText('stat-damage', String(vm.stats.damageTaken));
 
+  // V4.0 F4：幽灵竞速对比（有对手幽灵且同关卡时显示用时/得分胜负）
+  if (rivalGhost && rivalGhost.stageId === vm.stageId) {
+    resultGhost.classList.remove('hidden');
+    const beat = vm.score.total >= rivalGhost.score;
+    resultGhost.classList.toggle('win', beat);
+    resultGhost.classList.toggle('lose', !beat);
+    resultGhost.textContent = beat
+      ? `击败幽灵！得分 ${vm.score.total}（幽灵 ${rivalGhost.score}）· 用时 ${vm.stats.elapsed}s（幽灵 ${rivalGhost.elapsed}s）`
+      : `惜败幽灵：得分 ${vm.score.total}（幽灵 ${rivalGhost.score}）· 用时 ${vm.stats.elapsed}s（幽灵 ${rivalGhost.elapsed}s）`;
+  } else {
+    resultGhost.classList.add('hidden');
+  }
+
   // 奖励
   if (vm.rewards) {
     resultReward.classList.remove('hidden');
@@ -1151,6 +1188,85 @@ function showResult(vm: {
 
 function hideResult(): void {
   resultOverlay.classList.add('hidden');
+}
+
+// ── V4.0 F4：分享成绩卡片（PRD §11.5） ──────────────────
+const shareOverlay = document.getElementById('share-overlay') as HTMLElement;
+const shareCanvas = document.getElementById('share-canvas') as HTMLCanvasElement;
+/** 最近一次结算（分享卡内容来源） */
+let lastShareVm: {
+  victory: boolean;
+  stageName: string;
+  stars: { value: number; max: number };
+  score: { total: number };
+  stats: { elapsed: number; kills: number };
+} | null = null;
+
+/** 绘制分享卡片到 #share-canvas（模板化文案，无外部图片依赖） */
+function drawShareCard(vm: NonNullable<typeof lastShareVm>): void {
+  const c = shareCanvas;
+  const g = c.getContext('2d');
+  if (!g) return;
+  const W = c.width;
+  const H = c.height;
+  // 背景
+  const grad = g.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0a1428');
+  grad.addColorStop(1, '#050a18');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+  // 星点
+  g.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let i = 0; i < 60; i++) {
+    const x = (i * 97) % W;
+    const y = (i * 211) % H;
+    g.fillRect(x, y, 2, 2);
+  }
+  // 标题
+  g.textAlign = 'center';
+  g.fillStyle = '#4ee0ff';
+  g.font = 'bold 34px sans-serif';
+  g.fillText('STAR WARS · 战绩卡', W / 2, 90);
+  // 关卡名
+  g.fillStyle = vm.victory ? '#4ade80' : '#f87171';
+  g.font = 'bold 26px sans-serif';
+  g.fillText(vm.victory ? `${vm.stageName} · 通关` : `${vm.stageName} · 失败`, W / 2, 150);
+  // 星级
+  const starY = 210;
+  g.font = '40px sans-serif';
+  for (let i = 0; i < vm.stars.max; i++) {
+    g.fillStyle = i < vm.stars.value ? '#ffd75e' : 'rgba(255,255,255,0.18)';
+    g.fillText('★', W / 2 + (i - (vm.stars.max - 1) / 2) * 52, starY);
+  }
+  // 总分
+  g.fillStyle = '#e8f0ff';
+  g.font = 'bold 72px sans-serif';
+  g.fillText(String(vm.score.total), W / 2, 330);
+  g.fillStyle = '#7fa8d8';
+  g.font = '20px sans-serif';
+  g.fillText('总得分', W / 2, 365);
+  // 明细
+  g.fillStyle = '#b8c8e8';
+  g.font = '22px sans-serif';
+  g.fillText(`用时 ${vm.stats.elapsed}s · 击杀 ${vm.stats.kills}`, W / 2, 430);
+  // 幽灵竞速对比（有对手幽灵时）
+  if (rivalGhost && lastShareVm && rivalGhost.stageId === currentStageId) {
+    const beat = vm.score.total >= rivalGhost.score;
+    g.fillStyle = beat ? '#4ade80' : '#f87171';
+    g.font = '20px sans-serif';
+    g.fillText(
+      beat ? '击败好友幽灵！' : '惜败好友幽灵…',
+      W / 2,
+      480,
+    );
+    g.fillStyle = '#8aa8cc';
+    g.font = '18px sans-serif';
+    g.fillText(`幽灵得分 ${rivalGhost.score} · 用时 ${rivalGhost.elapsed}s`, W / 2, 512);
+  }
+  // 底部口号
+  g.fillStyle = '#5a7aa8';
+  g.font = '18px sans-serif';
+  g.fillText('来深空，证明你的轨迹', W / 2, H - 60);
 }
 
 /** 轻量成功反馈：按钮绿色闪烁 + 奖励块弹出（视觉确认） */
@@ -1209,6 +1325,13 @@ const router = new WebRouter();
 let currentStageId = '';
 /** V4.0 F3：刚结束的是否为无尽模式（「再来一局」据此重开无尽） */
 let endlessRun = false;
+/** V4.0 F4：当前竞速对手幽灵（关卡准备时加载；null = 无对手） */
+let rivalGhost: GhostReplay | null = null;
+
+/** V4.0 F4：加载竞速对手幽灵（在线榜最佳非己成绩轨迹；离线回退本地最佳） */
+async function loadRivalGhost(stageId: string): Promise<void> {
+  rivalGhost = await session.fetchGhostRival(stageId);
+}
 
 // ── 各界面渲染 ────────────────────────────────────────────
 
@@ -2077,6 +2200,8 @@ function openBriefing(stageId: string): void {
   currentStageId = stageId;
   router.show('stage_briefing');
   renderBriefing(stageId);
+  // V4.0 F4：预取竞速对手幽灵（战斗画面叠加半透明幽灵）
+  void loadRivalGhost(stageId);
 }
 
 /** V4.0 F3：开启无尽生存（深空终章通关后解锁；未解锁在主菜单提示） */
@@ -2832,6 +2957,31 @@ async function boot(): Promise<void> {
     effects.clear();
     session.backToMenu();
     openMainMenu();
+  });
+
+  // V4.0 F4：分享成绩卡片（PRD §11.5）
+  document.getElementById('btn-share')!.addEventListener('click', () => {
+    const vm = pendingResult;
+    if (!vm || vm.endless) return; // 无尽模式无星级/得分卡
+    lastShareVm = {
+      victory: vm.victory,
+      stageName: vm.stageName,
+      stars: vm.stars,
+      score: vm.score,
+      stats: vm.stats,
+    };
+    drawShareCard(lastShareVm);
+    shareOverlay.classList.remove('hidden');
+  });
+  document.getElementById('btn-share-download')!.addEventListener('click', () => {
+    const url = shareCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `starwars-${lastShareVm?.stageName ?? 'result'}.png`;
+    a.click();
+  });
+  document.getElementById('btn-share-close')!.addEventListener('click', () => {
+    shareOverlay.classList.add('hidden');
   });
 
   // 初始进入主菜单
