@@ -3359,6 +3359,34 @@
           "value": 90
         }
       ]
+    },
+    {
+      "id": "endless",
+      "name": "无尽生存",
+      "region": "void",
+      "objective": {
+        "type": "endless",
+        "params": {}
+      },
+      "difficultyKey": "void_8",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.5,
+              "count": 8,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": []
     }
   ]
 }

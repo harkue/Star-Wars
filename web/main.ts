@@ -1030,6 +1030,14 @@ const resultTitle = document.getElementById('result-title') as HTMLElement;
 const resultReason = document.getElementById('result-reason') as HTMLElement;
 const resultConditions = document.getElementById('result-conditions') as HTMLElement;
 const resultReward = document.getElementById('result-reward') as HTMLElement;
+const resultEndless = document.getElementById('result-endless') as HTMLElement;
+const endlessScoreEl = document.getElementById('endless-score') as HTMLElement;
+const endlessWavesEl = document.getElementById('endless-waves') as HTMLElement;
+const endlessElapsedEl = document.getElementById('endless-elapsed') as HTMLElement;
+const endlessKillsEl = document.getElementById('endless-kills') as HTMLElement;
+const endlessRecordEl = document.getElementById('endless-record') as HTMLElement;
+/** 主菜单提示（无尽未解锁等） */
+const menuMessage = document.getElementById('menu-message') as HTMLElement;
 const starNodes = Array.from(
   document.querySelectorAll('#result-stars .star'),
 ) as HTMLElement[];
@@ -1055,7 +1063,41 @@ function showResult(vm: {
   rewards: {
     starCoin: number; alloy: number; crystal: number; skinShard: number;
   } | null;
+  /** V4.0 F3：无尽模式专用数据（存在时隐藏星级/得分明细/奖励） */
+  endless?: {
+    score: number; waves: number; elapsed: number; kills: number;
+    best: { score: number }; isRecord: boolean;
+  };
 }): void {
+  // V4.0 F3：无尽模式——无星级/首通/奖励，改渲染无尽分与波数
+  const isEndless = vm.endless !== undefined;
+  const resultStars = document.getElementById('result-stars') as HTMLElement;
+  const resultScoreBox = document.getElementById('result-score-box') as HTMLElement;
+  const resultStats = document.querySelector('#result-panel .stat-row') as HTMLElement | null;
+  if (isEndless) {
+    resultTitle.textContent = '无尽结束';
+    resultTitle.className = 'endless';
+    resultReason.textContent = vm.failMessage ?? '';
+    if (resultStars) resultStars.classList.add('hidden');
+    if (resultConditions) resultConditions.classList.add('hidden');
+    if (resultScoreBox) resultScoreBox.classList.add('hidden');
+    if (resultStats) resultStats.classList.add('hidden');
+    if (resultReward) resultReward.classList.add('hidden');
+    resultEndless.classList.remove('hidden');
+    if (endlessScoreEl) endlessScoreEl.textContent = String(vm.endless.score);
+    if (endlessWavesEl) endlessWavesEl.textContent = String(vm.endless.waves);
+    if (endlessElapsedEl) endlessElapsedEl.textContent = `${vm.endless.elapsed}s`;
+    if (endlessKillsEl) endlessKillsEl.textContent = String(vm.endless.kills);
+    if (endlessRecordEl) {
+      endlessRecordEl.classList.toggle('record', vm.endless.isRecord);
+      endlessRecordEl.textContent = vm.endless.isRecord
+        ? `新纪录！最高无尽分 ${vm.endless.best.score}`
+        : `最高无尽分 ${vm.endless.best.score}`;
+    }
+    resultOverlay.classList.remove('hidden');
+    return;
+  }
+  resultEndless.classList.add('hidden');
   resultTitle.textContent = vm.victory ? '任务完成' : '任务失败';
   resultTitle.className = vm.victory ? 'win' : 'fail';
   resultReason.textContent = vm.failMessage ?? '';
@@ -1165,6 +1207,8 @@ const router = new WebRouter();
 
 /** 当前选中的关卡（准备阶段） */
 let currentStageId = '';
+/** V4.0 F3：刚结束的是否为无尽模式（「再来一局」据此重开无尽） */
+let endlessRun = false;
 
 // ── 各界面渲染 ────────────────────────────────────────────
 
@@ -1183,6 +1227,9 @@ function renderMainMenu(): void {
   set('menu-shard', String(vm.currencies.skinShard));
   const st = vm.stamina;
   set('menu-stamina', `${st.current}/${st.max}`);
+  // V4.0 F3：无尽入口未解锁置灰（点击仍给出提示）
+  const endlessBtn = document.getElementById('btn-endless') as HTMLButtonElement | null;
+  if (endlessBtn) endlessBtn.disabled = !session.endlessState().unlocked;
 }
 
 /** 渲染关卡选择 */
@@ -2032,6 +2079,35 @@ function openBriefing(stageId: string): void {
   renderBriefing(stageId);
 }
 
+/** V4.0 F3：开启无尽生存（深空终章通关后解锁；未解锁在主菜单提示） */
+function openEndless(): void {
+  const state = session.endlessState();
+  if (!state.unlocked) {
+    if (menuMessage) {
+      menuMessage.textContent = '无尽生存未解锁：通关深空终章后开放';
+      menuMessage.classList.remove('hidden');
+    }
+    return;
+  }
+  if (menuMessage) menuMessage.classList.add('hidden');
+  dismissQuit();
+  const started = session.startEndless();
+  if (!started) {
+    if (menuMessage) {
+      menuMessage.textContent = session.flowError ?? '无法开始无尽模式';
+      menuMessage.classList.remove('hidden');
+    }
+    return;
+  }
+  endlessRun = true;
+  router.show('battle');
+  // 战斗画面此前隐藏，显示后需重算画布尺寸
+  requestAnimationFrame(resize);
+  session.skipBriefing();
+  playBgm('bgm_void_battle.ogg');
+  applyShipIcons();
+}
+
 /** 打开主菜单 */
 function openMainMenu(): void {
   router.show('main_menu');
@@ -2670,6 +2746,8 @@ async function boot(): Promise<void> {
   document.getElementById('btn-events')!.addEventListener('click', openEvents);
   document.getElementById('btn-achievement')!.addEventListener('click', openAchievement);
   document.getElementById('btn-battlepass')!.addEventListener('click', openBattlePass);
+  // V4.0 F3：无尽生存入口（未解锁时按钮置灰 + 提示）
+  document.getElementById('btn-endless')!.addEventListener('click', openEndless);
   document.getElementById('btn-claim-signin')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-makeup')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
@@ -2722,6 +2800,7 @@ async function boot(): Promise<void> {
   session.on((e) => {
     if (e.type !== 'stageFinished') return;
     const vm = e.result;
+    endlessRun = vm.stageId === 'endless';
     const delay = vm.victory ? 500 : 1200;
     pendingResult = vm;
     // 云存档上传（PRD §14）：结算入账后同步，失败静默降级
@@ -2740,6 +2819,12 @@ async function boot(): Promise<void> {
     flashSuccess(btnRetry, null);
     hideResult();
     effects.clear();
+    if (endlessRun) {
+      // V4.0 F3：无尽模式结算后重开无尽
+      endlessRun = false;
+      openEndless();
+      return;
+    }
     startBattle();
   });
   document.getElementById('btn-home')!.addEventListener('click', () => {

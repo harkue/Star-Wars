@@ -72,7 +72,8 @@ export type ObjectiveType =
   | 'escort'
   | 'hold'
   | 'extract'
-  | 'traverse';
+  | 'traverse'
+  | 'endless'; // V4.0 F3：无尽生存（波次无限生成，死亡结算）
 
 /** 敌舰职能类型（PRD §4.2） */
 export type EnemyKind =

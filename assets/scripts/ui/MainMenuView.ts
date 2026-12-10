@@ -39,6 +39,10 @@ export class MainMenuView extends Component {
   @property(Node) shipRedDot: Node | null = null;
   @property(Node) signInRedDot: Node | null = null;
 
+  // ── V4.0 F3：无尽生存入口 ──
+  @property(Node) endlessButton: Node | null = null;
+  @property(Label) endlessLockedLabel: Label | null = null;
+
   /** 更新主菜单 */
   render(vm: MainMenuViewModel): void {
     if (this.playerNameLabel) this.playerNameLabel.string = vm.playerName;
@@ -84,6 +88,15 @@ export class MainMenuView extends Component {
     }
     if (vm.nextStage && this.continueStageNameLabel) {
       this.continueStageNameLabel.string = vm.nextStage.name;
+    }
+
+    // V4.0 F3：无尽入口（未解锁隐藏按钮并显示解锁提示）
+    if (this.endlessButton) {
+      this.endlessButton.active = vm.endlessUnlocked;
+    }
+    if (this.endlessLockedLabel) {
+      this.endlessLockedLabel.string = vm.endlessUnlocked ? '' : '通关深空终章后解锁无尽生存';
+      this.endlessLockedLabel.node.active = !vm.endlessUnlocked;
     }
 
     // 红点

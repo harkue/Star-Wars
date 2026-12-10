@@ -265,11 +265,16 @@ export class GameApp extends Component {
           this.save.snapshot.selectedShip,
         );
         if (stageId) {
-          // V3.0 D1：活动期战斗使用活动主题 BGM（配置带 bgm_ 前缀，映射时去除）
-          const theme = themeForBattle(stageId);
-          this.audio.playBgm(
-            theme ? (theme.bgmId.replace(/^bgm_/, '') as BgmId) : bgmForStage(stageId),
-          );
+          if (stageId === 'endless') {
+            // V4.0 F3：无尽模式使用深空星域战斗 BGM
+            this.audio.playBgm('void_battle');
+          } else {
+            // V3.0 D1：活动期战斗使用活动主题 BGM（配置带 bgm_ 前缀，映射时去除）
+            const theme = themeForBattle(stageId);
+            this.audio.playBgm(
+              theme ? (theme.bgmId.replace(/^bgm_/, '') as BgmId) : bgmForStage(stageId),
+            );
+          }
         }
         break;
 
@@ -658,6 +663,11 @@ export class GameApp extends Component {
     }
     this.session.skipBriefing();
     return true;
+  }
+
+  /** V4.0 F3：开启无尽生存（编辑器连线调用；未解锁时主菜单入口已隐藏） */
+  onOpenEndless(): boolean {
+    return this.session.startEndless();
   }
 
   /** 再来一局 */

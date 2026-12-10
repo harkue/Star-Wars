@@ -47,12 +47,60 @@ export class ResultView extends Component {
   @property(Node) firstClearBadge: Node | null = null;
   @property(Node) newRecordBadge: Node | null = null;
 
+  // ── V4.0 F3：无尽模式（无星级/得分明细/奖励，仅无尽分与波数） ──
+  /** 标准结算块根节点（无尽时隐藏；可选绑定） */
+  @property(Node) standardRoot: Node | null = null;
+  /** 无尽块根节点（可选绑定） */
+  @property(Node) endlessRoot: Node | null = null;
+  @property(Label) endlessScoreLabel: Label | null = null;
+  @property(Label) endlessWavesLabel: Label | null = null;
+  @property(Label) endlessElapsedLabel: Label | null = null;
+  @property(Label) endlessKillsLabel: Label | null = null;
+  @property(Label) endlessRecordLabel: Label | null = null;
+
   // ── 按钮 ──
   @property(Node) retryButton: Node | null = null;
   @property(Node) homeButton: Node | null = null;
 
   /** 更新结算界面 */
   render(vm: ResultViewModel): void {
+    // V4.0 F3：无尽模式——无星级/得分明细/奖励，仅无尽分与波数
+    if (vm.endless) {
+      if (this.titleLabel) this.titleLabel.string = '无尽结束';
+      if (this.successRoot) this.successRoot.active = false;
+      if (this.failRoot) this.failRoot.active = false;
+      if (this.failReasonLabel) this.failReasonLabel.string = vm.failMessage ?? '';
+      this.starNodes.forEach((node) => {
+        node.active = false;
+      });
+      if (this.starConditionLabel) this.starConditionLabel.string = '';
+      if (this.standardRoot) this.standardRoot.active = false;
+      if (this.rewardRoot) this.rewardRoot.active = false;
+      if (this.firstClearBadge) this.firstClearBadge.active = false;
+      if (this.newRecordBadge) this.newRecordBadge.active = false;
+      if (this.endlessRoot) this.endlessRoot.active = true;
+      if (this.endlessScoreLabel) {
+        this.endlessScoreLabel.string = String(vm.endless.score);
+      }
+      if (this.endlessWavesLabel) {
+        this.endlessWavesLabel.string = `波数 ${vm.endless.waves}`;
+      }
+      if (this.endlessElapsedLabel) {
+        this.endlessElapsedLabel.string = `存活 ${vm.endless.elapsed}s`;
+      }
+      if (this.endlessKillsLabel) {
+        this.endlessKillsLabel.string = `击杀 ${vm.endless.kills}`;
+      }
+      if (this.endlessRecordLabel) {
+        this.endlessRecordLabel.string = vm.endless.isRecord
+          ? `新纪录！最高无尽分 ${vm.endless.best.score}`
+          : `最高无尽分 ${vm.endless.best.score}`;
+      }
+      if (this.retryButton) this.retryButton.active = true;
+      return;
+    }
+    if (this.endlessRoot) this.endlessRoot.active = false;
+
     // 标题
     if (this.titleLabel) {
       this.titleLabel.string = vm.victory ? '任务完成' : '任务失败';

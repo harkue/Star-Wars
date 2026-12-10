@@ -13,7 +13,9 @@ describe('配置表加载', () => {
     expect(config.ships.size).toBe(6);
     expect(config.enemies.size).toBe(12);
     expect(config.bosses.size).toBe(5);
-    expect(config.stages.size).toBe(36);
+    // 36 个线性关卡 + 1 个无尽模式锚点（不计入 stageOrder）
+    expect(config.stages.size).toBe(37);
+    expect(config.stageOrder).toHaveLength(36);
     expect(config.difficulty.size).toBeGreaterThan(0);
   });
 
@@ -248,11 +250,16 @@ describe('经济数值与附录 A.6 对标一致', () => {
 describe('关卡目标类型覆盖 PRD §5.3', () => {
   const config = loadConfig();
 
-  it('5 种目标类型均有实现', () => {
+  it('5 种关卡目标类型 + 无尽模式均有实现', () => {
     const types = new Set([...config.stages.values()].map((s) => s.objective.type));
     expect(types).toEqual(
-      new Set(['exterminate', 'escort', 'hold', 'extract', 'traverse']),
+      new Set(['exterminate', 'escort', 'hold', 'extract', 'traverse', 'endless']),
     );
+  });
+
+  it('无尽锚点关卡不计入线性关卡顺序（stageOrder）', () => {
+    expect(config.stageOrder).not.toContain('endless');
+    expect(config.stages.has('endless')).toBe(true);
   });
 
   it('MVP 范围（1-1 ~ 1-5）只含歼灭/穿越/Boss', () => {

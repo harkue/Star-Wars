@@ -19,7 +19,7 @@ import {
   PLAYER_START_RATIO,
   SCREEN,
 } from '../types.ts';
-import type { BossConfig, EnemyConfig, ShipConfig, StageConfig } from '../types.ts';
+import type { BossConfig, EnemyConfig, ShipConfig, StageConfig, Wave, WaveEntry } from '../types.ts';
 import {
   ActiveList,
 } from './pool.ts';
@@ -54,6 +54,7 @@ export type BattleEvent =
   | { type: 'enemyKilled'; x: number; y: number; kind: 'enemy' | 'elite' | 'elite_boss' | 'boss' }
   | { type: 'playerHit'; x: number; y: number; damage: number }
   | { type: 'playerDead' }
+  | { type: 'waveAnnounce'; wave: number } // V4.0 F3：无尽模式新一波播报
   | { type: 'graze'; x: number; y: number }
   | { type: 'skillActivated'; skillId: string }
   | { type: 'pickup'; item: string; amount: number }
@@ -184,6 +185,10 @@ export class BattleWorld {
   /** 波次状态 */
   private waveIndex = 0;
   private waveTimer = 0;
+  /** 无尽模式：本地可变波次副本（清空即追加下一波，V4.0 F3） */
+  private endlessWaves: Wave[] | null = null;
+  /** 无尽模式：已生成的波次数（难度递增口径） */
+  private endlessWaveNumber = 0;
   private entryTimers: {
     time: number;
     spawned: number;
@@ -263,7 +268,8 @@ export class BattleWorld {
 
   /** 波次进度（供 HUD 实时显示） */
   get waveProgress(): { current: number; total: number; remaining: number } {
-    const total = this.stage.waves.length;
+    const waves = this.endlessWaves ?? this.stage.waves;
+    const total = waves.length;
     return {
       current: total > 0 ? Math.min(this.waveIndex + 1, total) : 0,
       total,
@@ -284,6 +290,9 @@ export class BattleWorld {
     nextEntityId = 1;
     this.opts = opts;
     this.stage = opts.stage;
+    // V4.0 F3：无尽模式波次本地副本（动态追加，难度递增）
+    this.endlessWaves = opts.stage.objective.type === 'endless' ? [...opts.stage.waves] : null;
+    this.endlessWaveNumber = 0;
     this.region = opts.region ?? opts.stage.region ?? 'solar';
     this.dropPity = opts.dropPity ?? {};
     this.rng = new Rng(opts.rngSeed ?? 12345);
@@ -725,7 +734,7 @@ export class BattleWorld {
   // ── 波次与生成 ────────────────────────────────────────
 
   private updateWaves(dt: number): void {
-    const waves = this.stage.waves;
+    const waves = this.endlessWaves ?? this.stage.waves;
     if (this.waveIndex >= waves.length) return;
 
     this.waveTimer += dt;
@@ -806,6 +815,40 @@ export class BattleWorld {
     this.entryTimers = [];
     this.waveIndex += 1;
     this.waveTimer = 0;
+  }
+
+  /**
+   * 无尽模式：追加下一波（V4.0 F3）
+   * 难度递增：基础数量 +2/波，每 5 波追加 striker 混合波；波次无上限。
+   */
+  private spawnNextEndlessWave(): void {
+    if (!this.endlessWaves) return;
+    const n = ++this.endlessWaveNumber;
+    const base = this.endlessWaves[0];
+    if (!base) return;
+    const count = Math.min(40, 8 + (n - 1) * 2);
+    const entries: WaveEntry[] = [{
+      delay: 0.5,
+      count,
+      interval: Math.max(0.5, 1.2 - n * 0.02),
+      path: 'straight_dive',
+      enemyType: 'swarmling',
+    }];
+    if (n % 5 === 0) {
+      // 每 5 波：striker 混合波（威胁递进）
+      entries.push({
+        delay: 2,
+        count: Math.min(20, 4 + Math.floor(n / 5) * 2),
+        interval: 1.1,
+        path: 'hover' as const,
+        enemyType: 'striker' as const,
+      });
+    }
+    this.endlessWaves.push({ kind: 'trash', entries } as Wave);
+    this.waveIndex = this.endlessWaves.length - 1;
+    this.waveTimer = 0;
+    this.entryTimers = [];
+    this.events.push({ type: 'waveAnnounce', wave: n });
   }
 
   /**
@@ -2288,9 +2331,18 @@ export class BattleWorld {
 
   private checkOutcome(): void {
     if (this.finished) return;
-    const allWavesDone = this.waveIndex >= this.stage.waves.length;
+    const waves = this.endlessWaves ?? this.stage.waves;
+    const allWavesDone = this.waveIndex >= waves.length;
     const noEnemies = this.enemies.countAlive() === 0;
     const type = this.stage.objective.type;
+
+    // V4.0 F3：无尽模式——波次清空即追加下一波（难度递增），无通关概念
+    if (type === 'endless') {
+      if (allWavesDone && noEnemies && this.entryTimers.length === 0) {
+        this.spawnNextEndlessWave();
+      }
+      return;
+    }
 
     // 穿越关与撤离关为纵向推进类：达成推进目标即通关，不要求清空波次
     if (type === 'traverse') {

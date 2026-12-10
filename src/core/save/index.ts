@@ -100,6 +100,8 @@ export interface SaveData {
     noDamageStages: string[];
     /** 使用过的舰船（通关记录） */
     shipsUsed: string[];
+    /** 无尽模式最高纪录（V4.0 F3） */
+    endlessBest: { score: number; elapsed: number; kills: number; waves: number } | null;
   };
   /** 成就领取记录（V4.0 F1） */
   achievements: {
@@ -187,6 +189,7 @@ export function createDefaultSave(): SaveData {
       totalKills: 0,
       noDamageStages: [],
       shipsUsed: [],
+      endlessBest: null,
     },
     achievements: { claimed: [] },
     battlePass: { seasonId: '', level: 1, exp: 0, paid: false, claimedFree: -1, claimedPaid: -1 },
@@ -276,6 +279,7 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
       totalKills: 0,
       noDamageStages: [],
       shipsUsed: [],
+      endlessBest: null,
     },
     achievements: data.achievements ?? { claimed: [] },
   }),

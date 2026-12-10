@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-10T00:01:27.995Z
+ * 生成时间：2026-12-10T00:25:01.425Z
  */
 
 /** 来自 config/ships.json */
@@ -3913,6 +3913,34 @@ export const stagesData = {
           "value": 90
         }
       ]
+    },
+    {
+      "id": "endless",
+      "name": "无尽生存",
+      "region": "void",
+      "objective": {
+        "type": "endless",
+        "params": {}
+      },
+      "difficultyKey": "void_8",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.5,
+              "count": 8,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        }
+      ],
+      "starConditions": []
     }
   ]
 } as const;

@@ -78,7 +78,19 @@
         </div>
         <p id="result-conditions" class="conditions"></p>
 
-        <div class="score-box">
+        <!-- V4.0 F3：无尽模式结算（无星级/奖励，展示无尽分与波数、纪录对比） -->
+        <div id="result-endless" class="endless-box hidden">
+          <p class="endless-label">无尽分</p>
+          <p class="endless-value"><b id="endless-score">0</b></p>
+          <div class="stat-row">
+            <span>波数 <b id="endless-waves">0</b></span>
+            <span>存活 <b id="endless-elapsed">0s</b></span>
+            <span>击杀 <b id="endless-kills">0</b></span>
+          </div>
+          <p id="endless-record" class="endless-record"></p>
+        </div>
+
+        <div class="score-box" id="result-score-box">
           <div class="score-grid">
             <div class="row"><span>击杀得分</span><b id="score-kill">0</b></div>
             <div class="row"><span>擦弹得分</span><b id="score-graze">0</b></div>
@@ -210,6 +222,13 @@
           </svg>
           <span>通行证</span>
         </button>
+        <button id="btn-endless" type="button" class="menu-icon" data-accent="pink" title="通关深空终章后解锁">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8.5" cy="12" r="3.6"/>
+            <circle cx="15.5" cy="12" r="3.6"/>
+          </svg>
+          <span>无尽生存</span>
+        </button>
         <button id="btn-leaderboard" type="button" class="menu-icon" data-accent="amber">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3.5 14 9l5.5.4-4.2 3.6 1.3 5.5-4.6-3-4.6 3 1.3-5.5L4.5 9.4 10 9Z"/>
@@ -224,6 +243,8 @@
           <span>设　置</span>
         </button>
       </nav>
+
+      <p id="menu-message" class="tip small hidden"></p>
 
       <p class="tip">
         拖拽屏幕移动星舰（主炮垂直向上，需横向对位）· 空格释放技能

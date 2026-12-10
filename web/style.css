@@ -630,6 +630,11 @@ button.big {
   color: #4ade80;
 }
 
+/* V4.0 F3：无尽模式结算标题 */
+#result-title.endless {
+  color: #f472b6;
+}
+
 .reason {
   text-align: center;
   font-size: 12px;
@@ -743,6 +748,39 @@ button.big {
 .stat-row b {
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+/* V4.0 F3：无尽模式结算块 */
+.endless-box {
+  padding: 14px;
+  background: rgba(4, 10, 24, 0.75);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  text-align: center;
+}
+.endless-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 4px;
+}
+.endless-value {
+  margin: 0 0 10px;
+}
+.endless-value b {
+  color: #f472b6;
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.endless-record {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.endless-record.record {
+  color: var(--amber);
+  font-weight: 600;
 }
 
 .reward {

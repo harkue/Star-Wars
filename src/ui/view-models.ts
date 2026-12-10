@@ -25,6 +25,8 @@ import { getActiveEventStage, listEventExchanges } from '../core/event/index.ts'
 import type { EventState } from '../core/event/index.ts';
 import type { ScoreBreakdown, StarResult } from '../core/score/index.ts';
 import { computeUnlockedShips, computeUnlockedStages, listShips } from './screens.ts';
+import { isEndlessUnlocked } from '../core/endless/index.ts';
+import type { EndlessRecord } from '../core/endless/index.ts';
 
 // ── 通用 ──────────────────────────────────────────────────
 
@@ -56,6 +58,11 @@ export const OBJECTIVE_LABELS: Record<
   traverse: {
     label: '穿越',
     description: '穿越高密度弹幕走廊。偏闪避，评星看擦弹。',
+    icon: 'icon_objective_common_01',
+  },
+  endless: {
+    label: '无尽生存',
+    description: '波次无限生成、难度递增，无通关概念，死亡即结算。',
     icon: 'icon_objective_common_01',
   },
 };
@@ -366,6 +373,7 @@ export function buildStageBriefing(
     escort: ['anvil', 'falcon'],
     hold: ['anvil', 'falcon'],
     extract: ['swift', 'falcon'],
+    endless: ['anvil', 'falcon'], // V4.0 F3：无尽生存推荐高耐久舰船
   };
   const recommended = (recommendation[summary.objective.type] ?? ['falcon']).filter(
     (id) => unlockedShips.has(id),
@@ -471,6 +479,8 @@ export interface MainMenuViewModel {
   nextStage: StageSummary | null;
   /** 未解锁舰船数（用于红点提示） */
   pendingShipUnlocks: number;
+  /** V4.0 F3：无尽生存是否已解锁（深空终章通关） */
+  endlessUnlocked: boolean;
 }
 
 /** 组装主菜单数据 */
@@ -512,6 +522,7 @@ export function buildMainMenu(save: SaveData): MainMenuViewModel {
     currentShip,
     nextStage,
     pendingShipUnlocks: listShips().length - unlockedShips.size,
+    endlessUnlocked: isEndlessUnlocked(save),
   };
 }
 
@@ -559,6 +570,24 @@ export interface ResultViewModel {
   newRecords: {
     score: boolean;
     time: boolean;
+  };
+  /**
+   * V4.0 F3：无尽模式专用结算（无星级/首通/奖励，仅无尽分与波数）
+   * 存在时表现层应隐藏星级/得分明细/奖励，改渲染无尽数据
+   */
+  endless?: {
+    /** 本次无尽分（存活×10 + 击杀×5） */
+    score: number;
+    /** 本次达成波数 */
+    waves: number;
+    /** 本次存活秒数 */
+    elapsed: number;
+    /** 本次击杀数 */
+    kills: number;
+    /** 更新后的最高纪录 */
+    best: EndlessRecord;
+    /** 是否刷新纪录 */
+    isRecord: boolean;
   };
 }
 

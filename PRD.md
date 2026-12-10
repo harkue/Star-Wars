@@ -1553,10 +1553,13 @@ interface DailyTask {
 
 | 项 | 规则 |
 | --- | --- |
-| 入口 | 主菜单「无尽」入口，通关深空终章后解锁 |
-| 规则 | 波次无限生成、难度随时间递增（难度系数 §A.7 外推），无通关概念 |
-| 计分 | 存活时长 + 击杀数合成无尽分，独立纪录（存档 + 排行榜 `endless` 榜） |
-| 结算 | 死亡结算入账，可扫荡性重复挑战（无券消耗，鼓励反复尝试） |
+| 入口 | 主菜单「无尽生存」入口（Web `btn-endless` / Cocos `endlessButton`），通关深空终章（void-8）后解锁；未解锁时入口置灰/隐藏并提示 |
+| 规则 | 波次无限生成、难度递增（基础数量 +2/波、封顶 40，生成间隔随波数缩短；每 5 波追加 striker 混合波），无通关概念，死亡即结算 |
+| 计分 | 无尽分 = 存活秒 ×10 + 击杀 ×5（`endlessScore`），独立纪录存存档 `stats.endlessBest`（波数/存活/击杀一并记录） |
+| 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽 |
+| 配置 | `stages.json` 锚点关卡 `endless`（objective type `endless`，region void，难度 void_8），不计入 `stageOrder` 线性顺序；`ObjectiveType` 扩展 `endless` |
+| 表现 | Web 主菜单入口 + 无尽结算块；Cocos MainMenuView 入口 + ResultView 无尽块；双端复用 `ResultViewModel.endless` |
+| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/会话接线 17 条） |
 
 ### F4 好友幽灵竞速
 

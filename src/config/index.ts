@@ -138,6 +138,7 @@ const VALID_OBJECTIVE_TYPES: ObjectiveType[] = [
   'hold',
   'extract',
   'traverse',
+  'endless', // V4.0 F3：无尽生存
 ];
 
 function validate(config: GameConfig): void {
@@ -217,7 +218,10 @@ export function loadConfig(): GameConfig {
     enemies: new Map(enemiesFile.enemies.map((e) => [e.id, e])),
     bosses: new Map(enemiesFile.bosses.map((b) => [b.id, b])),
     stages: new Map(stagesFile.stages.map((s) => [s.id, s])),
-    stageOrder: stagesFile.stages.map((s) => s.id),
+    // V4.0 F3：无尽为独立模式（主菜单入口进入），不计入线性关卡顺序
+    stageOrder: stagesFile.stages
+      .filter((s) => s.id !== 'endless')
+      .map((s) => s.id),
     difficulty: new Map(difficultyFile.difficulty.map((d) => [d.key, d])),
     playerDpsGrowth: difficultyFile.playerDpsGrowth,
     drops: dropsFile.drops,

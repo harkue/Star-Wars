@@ -58,6 +58,13 @@ import {
   unclaimedAchievementCount,
 } from '../core/achievement/index.ts';
 import {
+  endlessScore,
+  endlessState,
+  isEndlessUnlocked,
+  settleEndless,
+} from '../core/endless/index.ts';
+import type { EndlessRecord } from '../core/endless/index.ts';
+import {
   addBattleExp,
   addDailyPerfectExp,
   buildBattlePassView,
@@ -131,6 +138,8 @@ export class GameSession {
   private runner: StageRunner | null = null;
   /** V3.0 C1：当前战斗是否为活动专属关卡（结算时发放 limitMaterial） */
   private eventStageId: string | null = null;
+  /** V4.0 F3：无尽模式标记（结算分流用） */
+  private endlessMode = false;
   private pendingResult: ResultViewModel | null = null;
   private readonly listeners = new Set<(e: SessionEvent) => void>();
 
@@ -709,6 +718,22 @@ export class GameSession {
     return Object.values(this.save.snapshot.stages).filter((p) => p.cleared).length;
   }
 
+  /** V4.0 F3：开启无尽模式（深空终章通关后解锁；复用 endless 锚点关卡） */
+  startEndless(): boolean {
+    if (!isEndlessUnlocked(this.save.snapshot)) {
+      this.flowError = '通关深空终章后解锁无尽模式';
+      return false;
+    }
+    if (!this.startBattle('endless')) return false;
+    this.endlessMode = true;
+    return true;
+  }
+
+  /** V4.0 F3：无尽模式状态（解锁与最高纪录） */
+  endlessState(): { unlocked: boolean; best: EndlessRecord | null } {
+    return endlessState(this.save.snapshot);
+  }
+
   /** 领取周挑战奖励 */
   claimWeekly(): { success: boolean; error?: string; rewards?: Record<string, number> } {
     const r = claimWeeklyChallenge(this.weekly);
@@ -972,6 +997,74 @@ export class GameSession {
 
     const outcome: BattleOutcome = result.outcome;
 
+    // V4.0 F3：无尽模式——死亡即结算（无通关概念），不走关卡进度/首通/图鉴
+    if (this.endlessMode) {
+      this.endlessMode = false;
+      this.eventStageId = null;
+      const prevBest = this.save.snapshot.stats.endlessBest;
+      const record = settleEndless(this.save.snapshot, {
+        elapsed: outcome.elapsed,
+        kills: outcome.kills,
+        waves: runner.battleWorld?.waveProgress.current ?? 0,
+      });
+      const score = endlessScore(outcome.elapsed, outcome.kills);
+      this.save.flush();
+
+      // 结算视图（无星级/首通/奖励，仅无尽分与波数），经 stageFinished 推给表现层
+      const endlessVm: ResultViewModel = {
+        victory: false,
+        failMessage: '主舰损毁，无尽模式结束',
+        stageId: 'endless',
+        stageName: '无尽生存',
+        stars: { value: 0, max: 3, details: [] },
+        score: {
+          killScore: 0,
+          grazeScore: 0,
+          comboScore: 0,
+          timeScore: 0,
+          starBonus: 0,
+          total: score,
+        },
+        stats: {
+          kills: outcome.kills,
+          eliteKills: outcome.eliteKills,
+          bossKills: outcome.bossKills,
+          graze: outcome.graze,
+          maxCombo: outcome.maxCombo,
+          damageTaken: Math.round(outcome.damageTaken),
+          elapsed: Math.round(outcome.elapsed),
+        },
+        rewards: null,
+        isFirstClear: false,
+        newRecords: { score: false, time: false },
+        endless: {
+          score,
+          waves: record.waves,
+          elapsed: record.elapsed,
+          kills: record.kills,
+          best: record,
+          isRecord: !prevBest || score > prevBest.score,
+        },
+      };
+      this.pendingResult = endlessVm;
+
+      // 埋点：无尽模式结束（PRD §16.3）
+      trackBattleEnd('endless', this.shipId, {
+        victory: false,
+        elapsed: outcome.elapsed,
+        kills: outcome.kills,
+        graze: outcome.graze,
+        stars: 0,
+        score,
+        failReason: outcome.failReason,
+      });
+
+      this.emit({ type: 'stageFinished', result: endlessVm });
+      this.screens.navigate('result', { stageId: 'endless' });
+      this.runner = null;
+      return;
+    }
+
     // 稀有掉落保底计数写回存档（V3.0 A2：跨关累积）
     this.save.snapshot.dropPity = runner.dropPityState;
 
@@ -1226,6 +1319,8 @@ export class GameSession {
     const stageId = this.screens.context.stageId;
     if (!stageId) return;
     this.pendingResult = null;
+    // V4.0 F3：无尽模式重开需保持 endlessMode 标志，否则结算会走普通关卡分支
+    if (stageId === 'endless') this.endlessMode = true;
     this.startBattle(stageId);
   }
 

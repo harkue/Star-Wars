@@ -1,0 +1,264 @@
+import { describe, expect, it } from 'vitest';
+import { GameSession } from '../src/ui/app-flow.ts';
+import type { SessionEvent } from '../src/ui/app-flow.ts';
+import { StageRunner } from '../src/core/stage/runner.ts';
+import type { BattleWorld } from '../src/core/battle/world.ts';
+import { loadConfig } from '../src/config/index.ts';
+import {
+  endlessScore,
+  endlessState,
+  isEndlessUnlocked,
+  settleEndless,
+} from '../src/core/endless/index.ts';
+import type { EndlessRecord } from '../src/core/endless/index.ts';
+import { MemoryStorage, SaveManager } from '../src/core/save/index.ts';
+import type { BattleInput } from '../src/core/battle/world.ts';
+
+const IDLE: BattleInput = { moveX: 0, moveY: 0, skillPressed: false };
+const config = loadConfig();
+
+function makeSave(): SaveManager {
+  return new SaveManager(new MemoryStorage());
+}
+
+/** 通关深空终章（void-8）→ 解锁无尽 */
+function clearVoid8(save: SaveManager): void {
+  save.mutate((d) => {
+    d.stages['void-8'] = {
+      stars: 3,
+      bestScore: 1,
+      bestTime: 1,
+      cleared: true,
+      sweepCount: 0,
+    };
+  });
+}
+
+/** 每帧清空敌人，强制推进无尽波次 */
+function advanceWaves(world: BattleWorld, frames: number): void {
+  for (let i = 0; i < frames; i++) {
+    world.update(1 / 60, IDLE);
+    world.enemies.forEach((e) => {
+      e.alive = false;
+    });
+  }
+}
+
+/** 强制结束当前战斗（模拟玩家阵亡） */
+function killPlayer(session: GameSession): void {
+  const runner = session.currentRunner;
+  if (!runner) return;
+  session.skipBriefing();
+  const world = runner.battleWorld;
+  if (!world) return;
+  world.player.invincibleTimer = 0;
+  world.player.shield = 0;
+  world.player.hp = 1;
+  world.enemyBullets.add({
+    kind: 'enemyBullet',
+    alive: true,
+    x: world.player.x,
+    y: world.player.y,
+    vx: 0,
+    vy: 0,
+    radius: 10,
+    damage: 99,
+    gravity: 0,
+    pattern: 'direct',
+    life: 5,
+  });
+  session.update(1 / 60, IDLE);
+}
+
+describe('无尽模式 · 解锁与计分（V4.0 F3）', () => {
+  it('无尽分口径：存活×10 + 击杀×5', () => {
+    expect(endlessScore(60, 20)).toBe(700);
+    expect(endlessScore(0, 0)).toBe(0);
+    expect(endlessScore(12.4, 3)).toBe(139); // 124 + 15，四舍五入
+  });
+
+  it('默认存档未解锁无尽', () => {
+    expect(isEndlessUnlocked(makeSave().snapshot)).toBe(false);
+  });
+
+  it('通关深空终章（void-8）后解锁', () => {
+    const save = makeSave();
+    expect(isEndlessUnlocked(save.snapshot)).toBe(false);
+    clearVoid8(save);
+    expect(isEndlessUnlocked(save.snapshot)).toBe(true);
+  });
+
+  it('endlessState 返回解锁状态与最高纪录', () => {
+    const save = makeSave();
+    const locked = endlessState(save.snapshot);
+    expect(locked).toEqual({ unlocked: false, best: null });
+
+    clearVoid8(save);
+    settleEndless(save.snapshot, { elapsed: 100, kills: 10, waves: 8 });
+    const unlocked = endlessState(save.snapshot);
+    expect(unlocked.unlocked).toBe(true);
+    expect(unlocked.best?.score).toBe(1050);
+  });
+});
+
+describe('无尽模式 · 纪录结算', () => {
+  it('首次结算写入纪录', () => {
+    const save = makeSave();
+    const record = settleEndless(save.snapshot, { elapsed: 100, kills: 10, waves: 8 });
+    expect(record).toEqual({ score: 1050, elapsed: 100, kills: 10, waves: 8 });
+    expect(save.snapshot.stats.endlessBest).toEqual(record);
+  });
+
+  it('低分不覆盖最高纪录', () => {
+    const save = makeSave();
+    settleEndless(save.snapshot, { elapsed: 100, kills: 10, waves: 8 });
+    const record = settleEndless(save.snapshot, { elapsed: 50, kills: 2, waves: 4 });
+    expect(record.score).toBe(1050);
+    expect(record.elapsed).toBe(100);
+    expect(record.waves).toBe(8);
+  });
+
+  it('高分更新纪录', () => {
+    const save = makeSave();
+    settleEndless(save.snapshot, { elapsed: 100, kills: 10, waves: 8 });
+    const record = settleEndless(save.snapshot, { elapsed: 200, kills: 30, waves: 15 });
+    expect(record).toEqual({ score: 2150, elapsed: 200, kills: 30, waves: 15 });
+  });
+});
+
+describe('无尽模式 · 世界波次递增', () => {
+  it('锚点关卡存在（objective type endless）', () => {
+    const stage = config.stages.get('endless');
+    expect(stage).toBeDefined();
+    expect(stage!.objective.type).toBe('endless');
+  });
+
+  it('清波后追加下一波且波数递增', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    expect(world.waveProgress.current).toBe(1);
+
+    // 生成间隔决定波次推进速度：15s 足够推进到第 2 波
+    advanceWaves(world, 1500);
+    expect(world.waveProgress.current).toBeGreaterThanOrEqual(2);
+  });
+
+  it('每 5 波追加 striker 混合波（威胁递进）', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    const seenTypes = new Set<string>();
+    // 累计约 80s 模拟，足够推进过第 5 波
+    for (let i = 0; i < 5000; i++) {
+      world.update(1 / 60, IDLE);
+      world.enemies.forEach((e) => {
+        seenTypes.add(e.typeId);
+        e.alive = false;
+      });
+    }
+    expect(world.waveProgress.current).toBeGreaterThanOrEqual(5);
+    expect(seenTypes.has('swarmling')).toBe(true);
+    expect(seenTypes.has('striker')).toBe(true);
+  });
+
+  it('无尽模式无通关概念：长时间清波后仍在战斗中', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    advanceWaves(world, 1500);
+    expect(runner.currentPhase).toBe('combat');
+    expect(runner.stageResult).toBeNull();
+    expect(world.waveProgress.current).toBeGreaterThan(1);
+  });
+
+  it('玩家阵亡后产生失败结算（无尽分支）', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    world.player.invincibleTimer = 0;
+    world.player.shield = 0;
+    world.player.hp = 1;
+    world.enemyBullets.add({
+      kind: 'enemyBullet',
+      alive: true,
+      x: world.player.x,
+      y: world.player.y,
+      vx: 0,
+      vy: 0,
+      radius: 10,
+      damage: 99,
+      gravity: 0,
+      pattern: 'direct',
+      life: 5,
+    });
+    world.update(1 / 60, IDLE);
+    runner.update(1 / 60, IDLE);
+    expect(runner.currentPhase).toBe('failed');
+    expect(runner.stageResult!.victory).toBe(false);
+  });
+});
+
+describe('无尽模式 · 会话接线', () => {
+  function makeSession(): { session: GameSession; save: SaveManager } {
+    const save = new SaveManager(new MemoryStorage());
+    return { session: new GameSession(save), save };
+  }
+
+  it('未解锁时 startEndless 拒绝并提示', async () => {
+    const { session } = makeSession();
+    await session.initialize();
+    expect(session.startEndless()).toBe(false);
+    expect(session.flowError).toBe('通关深空终章后解锁无尽模式');
+    expect(session.screens.screen).toBe('main_menu');
+  });
+
+  it('解锁后 startEndless 进入战斗', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    expect(session.startEndless()).toBe(true);
+    expect(session.screens.screen).toBe('battle');
+    expect(session.currentRunner?.stage.id).toBe('endless');
+  });
+
+  it('死亡结算派发 stageFinished 且携带无尽数据', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    const events: SessionEvent[] = [];
+    session.on((e) => events.push(e));
+    session.startEndless();
+    session.skipBriefing();
+    // 预置存活时长，保证无尽分 > 0
+    session.currentRunner!.battleWorld!.elapsed = 120;
+    killPlayer(session);
+
+    const finished = events.find((e) => e.type === 'stageFinished');
+    expect(finished).toBeDefined();
+    expect(finished!.result.stageId).toBe('endless');
+    expect(finished!.result.endless).toBeDefined();
+    expect(finished!.result.endless!.score).toBeGreaterThan(0);
+    expect(session.screens.screen).toBe('result');
+    // 纪录已写盘
+    expect(save.snapshot.stats.endlessBest).not.toBeNull();
+  });
+
+  it('无尽结算不推进关卡进度（无 stages.endless 记录）', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    session.startEndless();
+    killPlayer(session);
+    expect(save.snapshot.stages['endless']).toBeUndefined();
+    expect(session.snapshot.stages['void-8']?.cleared).toBe(true);
+  });
+
+  it('再来一局重开无尽（endlessMode 保持）', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    session.startEndless();
+    killPlayer(session);
+    expect(session.screens.screen).toBe('result');
+    session.retry();
+    expect(session.screens.screen).toBe('battle');
+    expect(session.currentRunner?.stage.id).toBe('endless');
+  });
+});
