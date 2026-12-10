@@ -120,6 +120,15 @@ describe('Web HUD 表现（V4.0 F3 主菜单无尽分 / F5 目标血条）', () 
       });
       expect(fillWidth).toBe('100%');
 
+      // 目标单位造型按类型区分（护送=货船梯形，据点=六边形）
+      const targetUnitType = await page.evaluate(() => {
+        const g = globalThis as unknown as {
+          __starWarsDebug?: () => { targetUnit?: { unitType: string } | null };
+        };
+        return g.__starWarsDebug?.().targetUnit?.unitType ?? null;
+      });
+      expect(targetUnitType).toBe('escort');
+
       // 无 JS 错误
       expect(errors, errors.join('; ')).toEqual([]);
     } finally {

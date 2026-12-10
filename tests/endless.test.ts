@@ -161,6 +161,24 @@ describe('无尽模式 · 世界波次递增', () => {
     expect(world.waveProgress.current).toBeGreaterThanOrEqual(2);
   });
 
+  it('无尽模式 total=0 标记「无尽」（HUD 只显示已达波数）', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    // 波数无限 → total 无意义，用 0 标记；表现层据此只展示 current
+    expect(world.waveProgress.total).toBe(0);
+    expect(world.waveProgress.remaining).toBe(0);
+    expect(world.waveProgress.current).toBeGreaterThanOrEqual(1);
+  });
+
+  it('普通关卡波次进度语义不变（total 为波次总数）', () => {
+    const runner = new StageRunner('1-1', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    expect(world.waveProgress.total).toBeGreaterThan(0);
+    expect(world.waveProgress.remaining).toBeGreaterThan(0);
+  });
+
   it('每 5 波追加 striker 混合波（威胁递进）', () => {
     const runner = new StageRunner('endless', 'falcon');
     runner.skipBriefing();

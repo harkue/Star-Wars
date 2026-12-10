@@ -266,9 +266,22 @@ export class BattleWorld {
   finished = false;
   outcome: BattleOutcome | null = null;
 
-  /** 波次进度（供 HUD 实时显示） */
+  /**
+   * 波次进度（供 HUD 实时显示）
+   *
+   * V4.0 F3 无尽模式：波次无限生成，`total` 无意义，
+   * 因此返回 `total = 0` 标记「无尽」，表现层应只展示 `current`（已达波数）。
+   */
   get waveProgress(): { current: number; total: number; remaining: number } {
-    const waves = this.endlessWaves ?? this.stage.waves;
+    // 无尽模式：波数无限，total 记 0 表示无尽
+    if (this.endlessWaves) {
+      return {
+        current: this.endlessWaves.length,
+        total: 0,
+        remaining: 0,
+      };
+    }
+    const waves = this.stage.waves;
     const total = waves.length;
     return {
       current: total > 0 ? Math.min(this.waveIndex + 1, total) : 0,

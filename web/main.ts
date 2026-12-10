@@ -664,13 +664,53 @@ function render(world: BattleWorld | null): void {
 
   if (!world) return;
 
-  // 目标单位
+  // V4.0 F5：目标单位（护送货船 / 据点）——造型按类型区分，血量比例染色
   const t = world.targetUnit;
   if (t && t.alive) {
-    drawCircle(t.x, t.y, t.radius * 0.8, 'rgba(80,220,255,0.55)');
-    ctx.strokeStyle = '#4ce0ff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(cx(t.x) - 24, cy(t.y) - 24, 48, 48);
+    const tRatio = Math.max(0, t.hp / t.maxHp);
+    // 血量越低越偏红（100% 青蓝 → 30% 以下橙红）
+    const glow = tRatio <= 0.3 ? 'rgba(248,113,113,' : 'rgba(80,220,255,';
+    const stroke = tRatio <= 0.3 ? '#f87171' : '#4ce0ff';
+    if (t.unitType === 'escort') {
+      // 货船：梯形船体 + 推进器尾焰（向下移动时向上喷焰）
+      ctx.fillStyle = `${glow}0.5)`;
+      ctx.beginPath();
+      ctx.moveTo(cx(t.x), cy(t.y) - 26);
+      ctx.lineTo(cx(t.x) + 22, cy(t.y) + 20);
+      ctx.lineTo(cx(t.x) - 22, cy(t.y) + 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // 尾焰
+      ctx.fillStyle = `${glow}0.35)`;
+      ctx.beginPath();
+      ctx.moveTo(cx(t.x) - 8, cy(t.y) + 20);
+      ctx.lineTo(cx(t.x) + 8, cy(t.y) + 20);
+      ctx.lineTo(cx(t.x), cy(t.y) + 38);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // 据点：六边形堡垒 + 底座
+      ctx.fillStyle = `${glow}0.5)`;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        const px = cx(t.x) + Math.cos(ang) * 28;
+        const py = cy(t.y) + Math.sin(ang) * 28;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // 底座阴影
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(cx(t.x) - 24, cy(t.y) + 26, 48, 6);
+    }
   }
 
   // 敌方弹幕（V3.0 C3：按弹幕型配色区分直射/散射/环射/螺旋/落石/炮塔）
@@ -973,7 +1013,11 @@ function updateHud(world: BattleWorld | null): void {
   }
 
   const waveProgress = world.waveProgress;
-  wave.textContent = `波次 ${waveProgress.remaining}/${waveProgress.total}`;
+  // V4.0 F3：无尽模式 total=0 → 只显示已达波数
+  wave.textContent =
+    waveProgress.total > 0
+      ? `波次 ${waveProgress.remaining}/${waveProgress.total}`
+      : `波次 ${waveProgress.current}`;
   score.textContent = `得分 ${calculateLiveScore(p.stats, world.elapsed).toLocaleString()}`;
 
   const parts = [
@@ -2891,6 +2935,8 @@ declare global {
       player: { x: number; y: number; canvasY: number };
       enemies: { x: number; y: number; canvasY: number }[];
       canvas: { cssW: number; cssH: number; w: number; h: number; dpr: number };
+      /** V4.0 F5：当前目标单位（护送货船 / 据点），无则 null */
+      targetUnit: { unitType: string; hp: number; maxHp: number } | null;
     };
     __starWarsKill?: () => void;
     __starWarsSetTime?: (seconds: number) => void;
@@ -2921,6 +2967,14 @@ window.__starWarsDebug = () => {
       h: canvas.height,
       dpr: Math.min(window.devicePixelRatio || 1, 2),
     },
+    // V4.0 F5：目标单位（供 E2E 断言造型/血量表现）
+    targetUnit: world?.targetUnit
+      ? {
+          unitType: world.targetUnit.unitType,
+          hp: world.targetUnit.hp,
+          maxHp: world.targetUnit.maxHp,
+        }
+      : null,
   };
 };
 

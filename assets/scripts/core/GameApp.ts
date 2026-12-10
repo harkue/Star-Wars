@@ -553,7 +553,8 @@ export class GameApp extends Component {
       maxEnergy: p.maxEnergy,
       ammo: p.ammo,
       skillCooldown: p.skillCooldown,
-      wavesRemaining: wave.remaining,
+      // V4.0 F3：无尽模式 total=0 → wavesRemaining 传已达波数
+      wavesRemaining: wave.total > 0 ? wave.remaining : wave.current,
       wavesTotal: wave.total,
       timeRemaining: world.timeRemaining,
       objectiveProgress: world.traverseProgress,

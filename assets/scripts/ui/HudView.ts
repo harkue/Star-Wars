@@ -130,10 +130,13 @@ export class HudView extends Component {
       }
     }
 
-    // 波次进度
+    // 波次进度（V4.0 F3：无尽模式 total=0 → 只显示已达波数）
     if (this.waveLabel) {
-      this.waveLabel.node.active = data.wavesTotal > 0;
-      if (data.wavesTotal > 0) {
+      const endless = data.wavesTotal === 0;
+      this.waveLabel.node.active = endless || data.wavesTotal > 0;
+      if (endless) {
+        this.waveLabel.string = `${data.wavesRemaining}`;
+      } else if (data.wavesTotal > 0) {
         this.waveLabel.string = `${data.wavesRemaining}/${data.wavesTotal}`;
       }
     }

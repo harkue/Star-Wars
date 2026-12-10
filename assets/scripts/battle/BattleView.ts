@@ -154,15 +154,23 @@ export class BattleView extends Component {
     // V4.0 F4：幽灵开火/技能演出（按回放时间轴同步）
     this.syncGhostEvents(world);
 
-    // 目标单位
+    // V4.0 F5：目标单位（护送货船 / 据点）——按类型配色，血量越低越偏红
     if (this.targetUnitNode) {
       const t = world.targetUnit;
       this.targetUnitNode.active = !!t;
       if (t) {
         this.targetUnitNode.setPosition(t.x * this.scaleFactor, t.y * this.scaleFactor, 0);
-        // 用透明度表现血量
         const sprite = this.targetUnitNode.getComponent(Sprite);
-        if (sprite) sprite.color = { r: 255, g: 255, b: 255, a: 255 };
+        if (sprite) {
+          const ratio = t.maxHp > 0 ? Math.max(0, t.hp / t.maxHp) : 1;
+          // 货船青色、据点蓝色；血量 ≤30% 转红
+          const base =
+            t.unitType === 'escort'
+              ? { r: 80, g: 220, b: 255 }
+              : { r: 120, g: 170, b: 255 };
+          const color = ratio <= 0.3 ? { r: 248, g: 113, b: 113 } : base;
+          sprite.color = { ...color, a: 255 };
+        }
       }
     }
 
