@@ -1253,6 +1253,7 @@ src/
 | Headless 演示器 | `tools/demo.ts` + `tools/ascii-render.ts` | ✅ 完成（终端 ASCII 画面，端到端流程演示） |
 | 资源路径校验 | `tools/validate-paths.ts` | ✅ 完成（ASSET_PATHS 与真实文件一一核对） |
 | 配置编译 | `tools/sync-config.ts` | ✅ 完成（JSON → TS 数据模块，跨平台零 IO） |
+| 界面优化批次（V4.1） | `web/index.html` + `web/style.css` + `web/main.ts` + `assets/scripts/ui/design-tokens.ts` + `assets/scripts/ui/HudView.ts` | ✅ 完成（结算面板视觉分区标签：战绩/得分明细/统计/奖励，无尽模式自动隐藏不相关分区；主菜单 12 个功能图标按养成/活动与留存/工具分 3 组并加小标题；窄屏 max-width:600px Boss/目标血条上移 + 技能按钮缩小下移；修复 `:root` 未定义 `--accent`/`--accent-dim` 导致节日礼物按钮样式回退异常；修复 `web/main.ts render()` 中 `ctx.save()/restore()` 不配对；新建 Cocos 设计 token 文件 `design-tokens.ts` 与 Web 端 `:root` 对齐，`HudView.ts` 示范接入） |
 
 **验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（725 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
