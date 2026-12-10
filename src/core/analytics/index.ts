@@ -71,6 +71,10 @@ export const EVENTS = {
   DAILY_TASK_COMPLETE: 'daily_task_complete',
   DAILY_TASK_CLAIM: 'daily_task_claim',
 
+  // ── 成就（V4.0 F1） ──
+  ACHIEVEMENT_SHOW: 'achievement_show',
+  ACHIEVEMENT_CLAIM: 'achievement_claim',
+
   // ── 节日活动 ──
   EVENTS_SHOW: 'events_show',
   EVENT_GIFT_CLAIM: 'event_gift_claim',

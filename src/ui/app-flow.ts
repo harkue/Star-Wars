@@ -51,6 +51,12 @@ import {
   ensureWeeklyChallenge,
 } from '../core/stage/daily-challenge.ts';
 import type { DailyChallengeState, WeeklyChallengeState } from '../core/stage/daily-challenge.ts';
+import {
+  buildAchievementViews,
+  claimAchievement,
+  recordBattleResult,
+  unclaimedAchievementCount,
+} from '../core/achievement/index.ts';
 import { claimSignIn, querySignIn } from '../core/stage/signin.ts';
 import type { SignInClaimResult, SignInStatus } from '../core/stage/signin.ts';
 import {
@@ -675,6 +681,33 @@ export class GameSession {
     return r;
   }
 
+  /** V4.0 F1：成就状态（界面渲染用，周挑战连续周数来自会话内存态） */
+  achievementState() {
+    return buildAchievementViews(this.save.snapshot, {
+      weeklyStreak: this.weekly.streak,
+    });
+  }
+
+  /** V4.0 F1：主菜单成就红点（存在可领取奖励） */
+  unclaimedAchievements(): number {
+    return unclaimedAchievementCount(this.save.snapshot, {
+      weeklyStreak: this.weekly.streak,
+    });
+  }
+
+  /** V4.0 F1：领取成就奖励并立即写盘 */
+  claimAchievement(id: string): { success: boolean; error?: string; rewards?: Record<string, number> } {
+    const r = claimAchievement(this.save.snapshot, id, {
+      weeklyStreak: this.weekly.streak,
+    });
+    if (r.success && r.rewards) {
+      this.save.addCurrency(r.rewards);
+      this.save.flush();
+      track(EVENTS.ACHIEVEMENT_CLAIM, { achievementId: id });
+    }
+    return r;
+  }
+
   /**
    * 当前出战编队
    * 从存档读取（舰船等级、改装件、僚舰），无记录时用默认
@@ -909,6 +942,16 @@ export class GameSession {
       stars: result.stars.stars,
       score: result.score.total,
       time: Math.round(outcome.elapsed),
+    });
+
+    // V4.0 F1：战斗结算推进成就累计统计（擦弹/击杀/无伤/使用舰船）
+    recordBattleResult(this.save.snapshot, {
+      stageId: result.stageId,
+      victory: result.victory,
+      damageTaken: outcome.damageTaken,
+      graze: outcome.graze,
+      kills: outcome.kills,
+      shipId: this.currentLoadout().shipId,
     });
 
     // 首通奖励入账

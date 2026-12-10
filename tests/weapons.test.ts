@@ -98,7 +98,7 @@ describe('会话层主炮模式', () => {
     const legacy = createDefaultSave();
     legacy.schema_version = 7;
     const migrated = migrate(legacy as never);
-    expect(migrated.schema_version).toBe(8);
+    expect(migrated.schema_version).toBe(9);
     expect(migrated.ships.falcon?.weaponMode ?? 'standard').toBe('standard');
   });
 });

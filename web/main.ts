@@ -17,6 +17,10 @@ import { loadConfig } from '../src/config/index.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
 import { buildStageSummary } from '../src/ui/view-models.ts';
 import type { StageSummary } from '../src/ui/view-models.ts';
+import {
+  ACHIEVEMENT_GROUPS,
+} from '../src/core/achievement/index.ts';
+import type { AchievementView } from '../src/core/achievement/index.ts';
 import { listActiveEventStages, getEventConfig, themeForBattle } from '../src/core/event/index.ts';
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
@@ -2099,6 +2103,92 @@ function openEvents(): void {
   renderEvents();
 }
 
+/** 打开成就页（V4.0 F1） */
+function openAchievement(): void {
+  router.show('achievement');
+  renderAchievement();
+}
+
+/**
+ * 渲染成就列表（V4.0 F1）
+ * 按分组展示：进度环 + 标题 + 描述 + 进度 + 领取按钮
+ */
+function renderAchievement(): void {
+  const container = document.getElementById('achievement-list');
+  if (!container) return;
+
+  const groups = new Map<string, { label: string; items: AchievementView[] }>();
+  for (const g of ACHIEVEMENT_GROUPS) {
+    groups.set(g.id, { label: g.label, items: [] });
+  }
+  for (const a of session.achievementState()) {
+    groups.get(a.group)?.items.push(a);
+  }
+
+  container.textContent = '';
+  let done = 0;
+  let total = 0;
+  for (const [groupId, group] of groups) {
+    if (group.items.length === 0) continue;
+    const section = document.createElement('div');
+    section.className = 'ach-group';
+    const title = document.createElement('div');
+    title.className = 'ach-group-title';
+    title.textContent = group.label;
+    section.appendChild(title);
+    for (const a of group.items) {
+      total += 1;
+      if (a.completed) done += 1;
+      const item = document.createElement('div');
+      item.className = 'ach-item';
+      if (a.completed) item.classList.add('done');
+      if (a.claimed) item.classList.add('claimed');
+
+      const ring = document.createElement('div');
+      ring.className = 'ach-ring';
+      ring.textContent = a.claimed ? '✓' : (a.completed ? '!' : `${Math.round((a.progress / a.target) * 100)}`);
+      item.appendChild(ring);
+
+      const info = document.createElement('div');
+      info.className = 'ach-info';
+      const t = document.createElement('div');
+      t.className = 'ach-title';
+      t.textContent = a.title;
+      const d = document.createElement('div');
+      d.className = 'ach-desc';
+      d.textContent = a.description;
+      const p = document.createElement('div');
+      p.className = 'ach-progress';
+      p.textContent = a.progressText;
+      const rw = document.createElement('div');
+      rw.className = 'ach-rewards';
+      rw.textContent = `奖励：${a.rewardsText}`;
+      info.append(t, d, p, rw);
+      item.appendChild(info);
+
+      if (a.completed && !a.claimed) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ach-claim-btn';
+        btn.textContent = '领取';
+        btn.addEventListener('click', () => {
+          const r = session.claimAchievement(a.id);
+          if (r.success) {
+            renderAchievement();
+            renderMainMenu();
+          }
+        });
+        item.appendChild(btn);
+      }
+      section.appendChild(item);
+    }
+    container.appendChild(section);
+  }
+
+  const summary = document.getElementById('achievement-summary');
+  if (summary) summary.textContent = `${done}/${total}`;
+}
+
 /**
  * 渲染活动材料兑换面板（V3.0 C2）
  * 按持有材料聚合各活动的兑换项；活动结束后材料保留仍可兑换
@@ -2479,6 +2569,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-signin')!.addEventListener('click', openSignIn);
   document.getElementById('btn-daily')!.addEventListener('click', openDailyChallenge);
   document.getElementById('btn-events')!.addEventListener('click', openEvents);
+  document.getElementById('btn-achievement')!.addEventListener('click', openAchievement);
   document.getElementById('btn-claim-signin')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-makeup')!.addEventListener('click', claimSigninReward);
   document.getElementById('btn-leaderboard')!.addEventListener('click', openLeaderboard);
@@ -2492,6 +2583,7 @@ async function boot(): Promise<void> {
   document.getElementById('btn-signin-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-daily-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-events-back')!.addEventListener('click', openMainMenu);
+  document.getElementById('btn-achievement-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-leaderboard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-settings-back')!.addEventListener('click', openMainMenu);
   document.getElementById('shop-filter')!.addEventListener('change', () => renderShop());

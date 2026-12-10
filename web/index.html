@@ -196,6 +196,13 @@
           </svg>
           <span>节日活动</span>
         </button>
+        <button id="btn-achievement" type="button" class="menu-icon" data-accent="violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/>
+            <path d="M7 6H4.5a2.5 2.5 0 0 0 0 5H7m10-5H17.5a2.5 2.5 0 0 1 0 5H17"/>
+          </svg>
+          <span>成　就</span>
+        </button>
         <button id="btn-leaderboard" type="button" class="menu-icon" data-accent="amber">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3.5 14 9l5.5.4-4.2 3.6 1.3 5.5-4.6-3-4.6 3 1.3-5.5L4.5 9.4 10 9Z"/>
@@ -430,6 +437,19 @@
       </div>
       <p id="leaderboard-note" class="tip small"></p>
       <div id="leaderboard-list" class="coll-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════ 成就（V4.0 F1） ══════════ -->
+  <div id="achievement" class="screen panel-screen hidden">
+    <div class="menu-inner wide">
+      <div class="screen-head">
+        <button id="btn-achievement-back" type="button" class="icon-btn">‹</button>
+        <h2>成就</h2>
+        <span id="achievement-summary" class="muted"></span>
+      </div>
+      <div id="achievement-list" class="achievement-list"></div>
+      <p class="tip small">一次性长期收集（PRD §19 F1）· 完成即点亮，奖励随时可领</p>
     </div>
   </div>
 

@@ -41,6 +41,7 @@ const FILES = [
   'escorts.json',
   'weapons.json',
   'events.json',
+  'achievements.json',
 ];
 
 const parts: string[] = [];

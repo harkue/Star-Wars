@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-09T15:04:34.594Z
+ * 生成时间：2026-12-09T23:56:05.691Z
  */
 
 /** 来自 config/ships.json */
@@ -5491,6 +5491,148 @@ export const eventsData = {
   ]
 } as const;
 
+/** 来自 config/achievements.json */
+export const achievementsData = {
+  "achievements": [
+    {
+      "id": "at_first_clear",
+      "group": "battle",
+      "title": "初露锋芒",
+      "description": "首次通关「木星引力井」（1-1）",
+      "condition": { "type": "first_clear", "stageId": "1-1" },
+      "rewards": { "starCoin": 1000, "alloy": 100 }
+    },
+    {
+      "id": "at_clear_near",
+      "group": "battle",
+      "title": "近域先锋",
+      "description": "首次通关近域星区",
+      "condition": { "type": "zone_clear", "zone": "near" },
+      "rewards": { "starCoin": 2000, "crystal": 2 }
+    },
+    {
+      "id": "at_clear_galaxy",
+      "group": "battle",
+      "title": "银河旅人",
+      "description": "首次通关银河系星区",
+      "condition": { "type": "zone_clear", "zone": "galaxy" },
+      "rewards": { "starCoin": 4000, "crystal": 4 }
+    },
+    {
+      "id": "at_clear_void",
+      "group": "battle",
+      "title": "深空征服者",
+      "description": "首次通关深空终章",
+      "condition": { "type": "zone_clear", "zone": "void" },
+      "rewards": { "starCoin": 8000, "crystal": 8, "skinShard": 10 }
+    },
+    {
+      "id": "at_no_damage",
+      "group": "battle",
+      "title": "无瑕之刃",
+      "description": "无伤通关「小行星带突围」（1-10）",
+      "condition": { "type": "no_damage", "stageId": "1-10" },
+      "rewards": { "starCoin": 3000, "crystal": 3, "skinShard": 5 }
+    },
+    {
+      "id": "at_boss_kill",
+      "group": "battle",
+      "title": "弑神者",
+      "description": "击败任意 Boss",
+      "condition": { "type": "boss_kill" },
+      "rewards": { "starCoin": 2000, "crystal": 3 }
+    },
+    {
+      "id": "at_graze_1000",
+      "group": "battle",
+      "title": "擦弹艺术家",
+      "description": "累计擦弹 1000 次",
+      "condition": { "type": "graze_total", "count": 1000 },
+      "rewards": { "starCoin": 1500, "skinShard": 5 }
+    },
+    {
+      "id": "at_kill_1000",
+      "group": "battle",
+      "title": "百战之师",
+      "description": "累计击杀 1000 个敌人",
+      "condition": { "type": "kill_total", "count": 1000 },
+      "rewards": { "starCoin": 1500, "alloy": 300 }
+    },
+    {
+      "id": "at_ship_all",
+      "group": "collect",
+      "title": "舰队成军",
+      "description": "收集全部 6 种星舰",
+      "condition": { "type": "ship_all" },
+      "rewards": { "starCoin": 3000, "crystal": 5 }
+    },
+    {
+      "id": "at_enemy_all",
+      "group": "collect",
+      "title": "敌舰图鉴 · 全卷",
+      "description": "图鉴敌舰全部收集",
+      "condition": { "type": "enemy_all" },
+      "rewards": { "starCoin": 2500, "skinShard": 8 }
+    },
+    {
+      "id": "at_boss_all",
+      "group": "collect",
+      "title": "Boss 图鉴 · 全卷",
+      "description": "图鉴 Boss 全部收集",
+      "condition": { "type": "boss_all" },
+      "rewards": { "starCoin": 2500, "crystal": 5 }
+    },
+    {
+      "id": "at_breakthrough_1",
+      "group": "growth",
+      "title": "初次突破",
+      "description": "任意星舰突破至 I 阶",
+      "condition": { "type": "breakthrough_tier", "tier": 1 },
+      "rewards": { "starCoin": 2000, "crystal": 2 }
+    },
+    {
+      "id": "at_breakthrough_3",
+      "group": "growth",
+      "title": "极限突破",
+      "description": "任意星舰突破至 III 阶",
+      "condition": { "type": "breakthrough_tier", "tier": 3 },
+      "rewards": { "starCoin": 6000, "crystal": 6, "skinShard": 15 }
+    },
+    {
+      "id": "at_ship_use_3",
+      "group": "growth",
+      "title": "多面手",
+      "description": "使用 3 种不同星舰通关",
+      "condition": { "type": "ship_use_count", "count": 3 },
+      "rewards": { "starCoin": 1500, "alloy": 200 }
+    },
+    {
+      "id": "at_signin_7",
+      "group": "daily",
+      "title": "一周之约",
+      "description": "签到连续 7 天",
+      "condition": { "type": "signin_streak", "days": 7 },
+      "rewards": { "starCoin": 2000, "sweepTicket": 3 }
+    },
+    {
+      "id": "at_daily_perfect_7",
+      "group": "daily",
+      "title": "完美一周",
+      "description": "每日挑战连续全达成 7 天",
+      "condition": { "type": "daily_perfect_streak", "days": 7 },
+      "rewards": { "starCoin": 3000, "crystal": 3 }
+    },
+    {
+      "id": "at_weekly_4",
+      "group": "daily",
+      "title": "月度坚持",
+      "description": "周挑战连续完成 4 周",
+      "condition": { "type": "weekly_streak", "weeks": 4 },
+      "rewards": { "starCoin": 4000, "crystal": 4, "skinShard": 10 }
+    }
+  ]
+} as const;
+
 /** 全部配置表（用于一致性校验） */
 export const ALL_CONFIG_DATA = {
   'ships.json': shipsData,
@@ -5507,4 +5649,5 @@ export const ALL_CONFIG_DATA = {
   'escorts.json': escortsData,
   'weapons.json': weaponsData,
   'events.json': eventsData,
+  'achievements.json': achievementsData,
 } as const;

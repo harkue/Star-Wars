@@ -26,6 +26,7 @@ export type WebScreen =
   | 'signin'
   | 'daily'
   | 'events'
+  | 'achievement'
   | 'leaderboard'
   | 'settings'
   | 'battle';
@@ -52,6 +53,7 @@ export class WebRouter {
     this.register('signin', 'signin');
     this.register('daily', 'daily');
     this.register('events', 'events');
+    this.register('achievement', 'achievement');
     this.register('leaderboard', 'leaderboard');
     this.register('settings', 'settings');
     this.register('battle', 'game-stage');

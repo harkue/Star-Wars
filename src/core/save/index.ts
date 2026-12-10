@@ -15,7 +15,7 @@ import type { EventState } from '../event/index.ts';
 import { createStaminaState, type StaminaState } from '../stage/stamina.ts';
 
 /** 当前存档结构版本 */
-export const SAVE_SCHEMA_VERSION = 8;
+export const SAVE_SCHEMA_VERSION = 9;
 
 /** 关卡进度记录 */
 export interface StageProgress {
@@ -90,6 +90,22 @@ export interface SaveData {
   escortRoles: Record<string, string>;
   /** 已购买的额外僚舰位数量（V3.0 B1） */
   extraEscortSlots: number;
+  /** 累计统计（V4.0 F1 成就进度来源） */
+  stats: {
+    /** 累计擦弹数 */
+    totalGraze: number;
+    /** 累计击杀数 */
+    totalKills: number;
+    /** 无伤通关过的关卡 */
+    noDamageStages: string[];
+    /** 使用过的舰船（通关记录） */
+    shipsUsed: string[];
+  };
+  /** 成就领取记录（V4.0 F1） */
+  achievements: {
+    /** 已领取奖励的成就 ID */
+    claimed: string[];
+  };
   /** 最后更新时间戳 */
   updatedAt: number;
 }
@@ -151,6 +167,13 @@ export function createDefaultSave(): SaveData {
     stamina: createStaminaState(),
     escortRoles: {},
     extraEscortSlots: 0,
+    stats: {
+      totalGraze: 0,
+      totalKills: 0,
+      noDamageStages: [],
+      shipsUsed: [],
+    },
+    achievements: { claimed: [] },
     updatedAt: Date.now(),
   };
 }
@@ -227,6 +250,18 @@ const MIGRATIONS: Record<number, (data: SaveData) => SaveData> = {
         { ...rec, weaponMode: rec.weaponMode ?? 'standard' },
       ]),
     ),
+  }),
+  // v8 → v9 新增累计统计与成就领取记录（V4.0 F1）
+  8: (data) => ({
+    ...data,
+    schema_version: 9,
+    stats: data.stats ?? {
+      totalGraze: 0,
+      totalKills: 0,
+      noDamageStages: [],
+      shipsUsed: [],
+    },
+    achievements: data.achievements ?? { claimed: [] },
   }),
 };
 

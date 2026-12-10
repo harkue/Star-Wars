@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   addStamina,
   canSpendStamina,
@@ -77,6 +77,8 @@ describe('体力消耗与补给', () => {
   });
 
   it('商店晶体补给道具补充体力并扣晶体', () => {
+    // 固定系统时间到 T0 当天：lastDailyRefill 与「今天」一致，避免跨日补满干扰
+    vi.setSystemTime(T0);
     const save = createDefaultSave();
     save.currencies.crystal = 24;
     save.stamina.current = 5;
@@ -85,6 +87,7 @@ describe('体力消耗与补给', () => {
     expect(result.success, result.error).toBe(true);
     expect(result.spent?.crystal).toBe(12);
     expect(save.stamina.current).toBe(35);
+    vi.useRealTimers();
   });
 });
 
@@ -108,7 +111,7 @@ describe('会话层接线', () => {
     const legacy = createDefaultSave();
     legacy.schema_version = 5;
     const migrated = migrate(legacy as never);
-    expect(migrated.schema_version).toBe(8);
+    expect(migrated.schema_version).toBe(9);
     expect(migrated.stamina.current).toBe(getStaminaConfig().max);
   });
 });

@@ -126,7 +126,7 @@ describe('会话层僚舰编队', () => {
     const legacy = createDefaultSave();
     legacy.schema_version = 6;
     const migrated = migrate(legacy as never);
-    expect(migrated.schema_version).toBe(8);
+    expect(migrated.schema_version).toBe(9);
     expect(migrated.escortRoles).toEqual({});
     expect(migrated.extraEscortSlots).toBe(0);
   });

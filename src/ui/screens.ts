@@ -24,6 +24,7 @@ export type ScreenId =
   | 'signin' // 每日签到
   | 'daily' // 每日挑战
   | 'events' // 节日活动
+  | 'achievement' // 成就（V4.0 F1）
   | 'settings'; // 设置
 
 /** 界面上下文 */

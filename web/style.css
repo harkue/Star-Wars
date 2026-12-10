@@ -1877,6 +1877,103 @@ button.success-flash {
   cursor: default;
 }
 
+/* 成就页（V4.0 F1） */
+.achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ach-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ach-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c9b6ff;
+  letter-spacing: 2px;
+}
+
+.ach-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(10, 22, 44, 0.6);
+  border: 1px solid rgba(90, 180, 255, 0.12);
+  border-radius: 8px;
+}
+
+.ach-item.done {
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.ach-item.claimed {
+  opacity: 0.65;
+}
+
+.ach-ring {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(143, 109, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #c9b6ff;
+  background: rgba(60, 40, 120, 0.35);
+}
+
+.ach-item.done .ach-ring {
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #4ade80;
+}
+
+.ach-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.ach-desc {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.ach-progress {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-rewards {
+  font-size: 10px;
+  color: #8f6dff;
+  margin-top: 2px;
+}
+
+.ach-claim-btn {
+  flex-shrink: 0;
+  padding: 5px 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 7px;
+  background: rgba(20, 60, 110, 0.7);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* ── 节日活动 ── */
 /* ── 活动材料兑换面板（V3.0 C2） ── */
 .event-exchange {

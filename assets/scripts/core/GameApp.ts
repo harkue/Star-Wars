@@ -33,6 +33,8 @@ import { SettingsView } from '../ui/SettingsView.ts';
 import { LeaderboardView } from '../ui/LeaderboardView.ts';
 import { SignInView } from '../ui/SignInView.ts';
 import { EventsView } from '../ui/EventsView.ts';
+import { AchievementView } from '../ui/AchievementView.ts';
+import { AchievementItem } from '../ui/AchievementItem.ts';
 import { CocosAudioPlayer } from '../audio/CocosAudioPlayer.ts';
 import { AudioManager } from '../../../src/audio/manager.ts';
 import { bgmForResult, bgmForStage } from '../../../src/audio/manager.ts';
@@ -62,6 +64,8 @@ export class GameApp extends Component {
   @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
   @property(SignInView) signInView: SignInView | null = null;
   @property(EventsView) eventsView: EventsView | null = null;
+  /** V4.0 F1：成就界面（可选绑定） */
+  @property(AchievementView) achievementView: AchievementView | null = null;
   /** 退出确认浮层（#90，可选；战斗中点「返回」时弹出） */
   @property(Node) quitConfirmView: Node | null = null;
   /** 各界面层节点（用于显隐切换） */
@@ -324,6 +328,12 @@ export class GameApp extends Component {
         break;
       }
 
+      case 'achievement': {
+        this.refreshAchievements();
+        this.audio.playBgm('menu');
+        break;
+      }
+
       default:
         break;
     }
@@ -390,6 +400,29 @@ export class GameApp extends Component {
     const result = this.session.claimEventGift(eventId);
     if (result.success) {
       this.refreshEvents();
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
+  }
+
+  /** V4.0 F1：刷新成就界面（领取回调注入条目） */
+  private refreshAchievements(): void {
+    if (this.achievementView) {
+      this.achievementView.onClaim = (item) => {
+        const r = this.session.claimAchievement(item.node.getComponent(AchievementItem)?.id ?? '');
+        if (r.success) {
+          this.refreshAchievements();
+          this.mainMenuView?.render(this.session.mainMenu());
+        }
+      };
+      this.achievementView.render(this.session.achievementState());
+    }
+  }
+
+  /** V4.0 F1：领取成就奖励（编辑器连线调用，id 对应成就 ID） */
+  claimAchievementById(id: string): void {
+    const result = this.session.claimAchievement(id);
+    if (result.success) {
+      this.refreshAchievements();
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }
