@@ -43,6 +43,9 @@ MAPPING: dict[str, tuple[str, int, str]] = {
     'anvil_victory':     ('player_anvil_victory_01', 256, 'sprite'),
     'bomber':            ('enemy_bomber_common_01', 192, 'sprite'),
     'elite':             ('enemy_elite_core_01', 192, 'sprite'),
+    # elite_boss 源自 elite 船体的衍生贴图（tools 内一次性生成，无 generated 源图）：
+    # 船体放大 1.08 + 暖橙警示光环 + 金色中枢核心，Boss 层级与 elite 区分
+    'elite_boss':        ('enemy_elite_boss_core_01', 192, 'sprite'),
     'phantom':           ('enemy_phantom_core_01', 192, 'sprite'),
     'carrier':           ('enemy_carrier_core_01', 192, 'sprite'),
     'devourer':          ('enemy_devourer_void_01', 192, 'sprite'),

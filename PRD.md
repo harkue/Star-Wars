@@ -691,6 +691,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | 玩家舰 | 引擎焰 ×2 帧循环 | 6 | 256×256 | PNG 序列 | 推进器特效 |
 | 玩家舰 | 涂装变体（每型 3 套） | 18 | 512×512 | PNG | 外观切换 |
 | 敌方 | 11 种普通敌舰 | 11 | 256×256 | PNG | 波次敌人 |
+| 敌方 | 精英中枢 elite_boss（elite 船体衍生专属贴图：放大 + 警示光环 + 金色中枢） | 1 | 192×192 | PNG | 精英敌人（曾缺失致双端 404，已补） |
 | 敌方 | 5 个 Boss（含多阶段形态） | 12 | 1024×1024 | PNG | 关卡 Boss |
 | 敌方 | 弱点高亮态覆盖图 | 17 | 与本体一致 | PNG | 弱点提示 |
 | 弹幕 | 敌方弹型（直/追踪/散射/环射） | 12 | 128×128 | PNG | 敌方弹幕 |
@@ -709,7 +710,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | UI | 舰船缩略图与图鉴立绘 | 24 | 512×512 | PNG | 列表与图鉴 |
 | 图标 | 应用图标（iOS/Android/小程序三尺寸） | 6 | 1024×1024 | PNG | 商店与桌面 |
 
-**合计约 366 张**，含动画序列约 446 个文件。
+**合计约 367 张**，含动画序列约 447 个文件。
 
 **背景覆盖策略**：4 个星域共 12 个地点，每个地点 3 层视差 = 36 张背景，恰好覆盖 36 关（每个地点对应 2–3 关，同地点复用背景，靠前景装饰与敌人生成点区分关卡差异）。MVP 阶段只产出太阳系 4 地点共 12 张，其余星域在对应版本前按同一模板补齐。
 
@@ -1216,9 +1217,10 @@ src/
 | 数值模拟工具 | `tools/simulate.ts` | ✅ 完成（5 舰 × 36 关 = 180 组合 × 20 局，总体胜率 98.4%） |
 | 配置校验工具 | `tools/validate-config.ts` | ✅ 完成（0 错误 0 警告） |
 | 资源校验工具 | `tools/validate-assets.ts` | ✅ 完成（命名/尺寸/透明通道/台账登记） |
+| 资源一致性回归 | `tests/assets-coverage.test.ts` | ✅ 完成（配置敌舰/玩家舰/Boss 贴图存在性 + elite_boss 专属贴图区分断言，4 项；防止配置↔资源脱节 404） |
 | 美术资源清单 | `assets/ART_ASSETS.md` | ✅ 完成（首批清单 + 提示词模板） |
 | 美术资源生成记录 | `assets/ART_GENERATED.md` | ✅ 完成（首批 49 张已生成并校验通过） |
-| 美术后处理脚本 | `tools/process-assets.py` | ✅ 完成（抠底/裁剪/命名/尺寸规范化） |
+| 美术后处理脚本 | `tools/process-assets.py` | ✅ 完成（抠底/裁剪/命名/尺寸规范化；含 elite_boss 衍生贴图映射登记） |
 | 音频资源 | `assets/resources/audio/` | ✅ 完成（23 条程序化合成，19/19 音效 + 2/2 BGM） |
 | 资源盘点工具 | `tools/audit.ts` | ✅ 完成（美术/音频/功能覆盖度一键盘点） |
 | 音频授权台账 | `assets/audio/LEDGER.md` | ✅ 完成（44 条待填充，分 A–G 批次） |
@@ -1254,7 +1256,8 @@ src/
 | 资源路径校验 | `tools/validate-paths.ts` | ✅ 完成（ASSET_PATHS 与真实文件一一核对） |
 | 配置编译 | `tools/sync-config.ts` | ✅ 完成（JSON → TS 数据模块，跨平台零 IO） |
 | 界面优化批次（V4.1） | `web/index.html` + `web/style.css` + `web/main.ts` + `assets/scripts/ui/design-tokens.ts` + `assets/scripts/ui/HudView.ts` + `tests/web-controls.test.ts` | ✅ 完成（结算面板视觉分区标签：战绩/得分明细/统计/奖励，无尽模式自动隐藏不相关分区；主菜单 12 个功能图标按养成/活动与留存/工具分 3 组并加小标题；窄屏 max-width:600px Boss/目标血条上移 + 技能按钮缩小下移；修复 `:root` 未定义 `--accent`/`--accent-dim` 导致节日礼物按钮样式回退异常；修复 `web/main.ts render()` 中 `ctx.save()/restore()` 不配对；新建 Cocos 设计 token 文件 `design-tokens.ts` 与 Web 端 `:root` 对齐，`HudView.ts` 示范接入） |
-| Web 交互修复批次（V4.1.1） | `web/style.css` + `web/main.ts` + `tests/web-controls.test.ts` | ✅ 完成（修复三处交互缺陷：① 战机移动——移除 `pointerleave` 结束拖拽的监听，指针滑出画布边界仍可持续操控，战机可飞到上半屏；② 闯关退出按钮——`#btn-quit` 补绝对定位到左上角并抬高 z-index，不再被 canvas 挤出可视区，确认浮层可用；③ 新手引导跳过——补全局 `.hidden { display:none !important }` 规则，点击跳过后引导层真正隐藏；新增浏览器回归测试覆盖三项） |
+| Web 交互修复批次（V4.1.1） | `web/style.css` + `web/main.ts` + `tests/web-controls.test.ts` | ✅ 完成（修复三处交互缺陷：① 战机移动——移除 `pointerleave` 结束拖拽的监听，指针滑出画布边界仍可持续操控，战机可飞到上半屏；② 闯关退出按钮——`#btn-quit` 补绝对定位到左上角并抬高 z-index，不再被 canvas 挤出可视区，确认浮层可用；③ 新手引导跳过——补全局 `.hidden { display:none !important }` 规则，点击跳过后引导层真正隐藏；新增浏览器回归测试覆盖三项；分享战绩浮层开关经浏览器实测确认正常） |
+| 精英中枢贴图补全（V4.1.2） | `assets/images/` + `assets/resources/ships/` + `tools/process-assets.py` + `tests/assets-coverage.test.ts` | ✅ 完成（`elite_boss` 配置单位缺专属贴图，按 `enemy_{id}_{variant}_01` 约定拼出的 `enemy_elite_boss_core_01.png` 从未创建，双端 404；已生成 elite 船体衍生贴图（放大 1.08 + 暖橙警示光环 + 金色中枢核心）入库 resources/images 双份 + Cocos meta + MANIFEST 登记；organize-resources 复跑后 audio/prefabs 等非图片目录恢复；新增配置↔资源一致性回归测试防复发） |
 
 **验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（725 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
