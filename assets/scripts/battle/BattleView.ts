@@ -7,7 +7,7 @@
  * - 视差背景按层滚动
  * - 弹幕使用图集合批渲染
  */
-import { _decorator, Component, Node, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import type { BattleWorld } from '../../../src/core/battle/world.ts';
 import { SCREEN } from '../../../src/core/types.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
@@ -84,6 +84,10 @@ export class BattleView extends Component {
   private ghostSkillTimer = 0;
   /** V4.0 F4：上一帧世界时间（用于推算演出推进步长） */
   private lastWorldElapsed = 0;
+  /** V4.0 F3：无尽模式波次播报（程序化创建，无需场景绑定） */
+  private waveAnnounceLabel: Label | null = null;
+  /** 波次播报剩余展示时间（秒） */
+  private waveAnnounceTimer = 0;
 
   override onLoad(): void {
     this.enemyPool = new NodePool(this.node, () => this.instantiate(this.enemyTemplate));
@@ -97,6 +101,35 @@ export class BattleView extends Component {
 
     // 视差层隐藏
     for (const layer of this.parallaxLayers) layer.active = false;
+
+    // V4.0 F3：波次播报标签（程序化创建，居中大字；无需场景绑定）
+    const bannerNode = new Node('wave-announce');
+    bannerNode.addComponent(UITransform).setContentSize(SCREEN.width, 120);
+    bannerNode.setPosition(SCREEN.width / 2, SCREEN.height * 0.68, 0);
+    const banner = bannerNode.addComponent(Label);
+    banner.string = '';
+    banner.color = { r: 76, g: 224, b: 255, a: 255 };
+    bannerNode.active = false;
+    this.node.addChild(bannerNode);
+    this.waveAnnounceLabel = banner;
+  }
+
+  /** V4.0 F3：显示波次播报（「波次 N」，约 1.4s 后自动隐藏） */
+  showWaveAnnounce(wave: number): void {
+    if (!this.waveAnnounceLabel) return;
+    this.waveAnnounceLabel.string = `波次 ${wave}`;
+    this.waveAnnounceLabel.node.active = true;
+    this.waveAnnounceTimer = 1.4;
+  }
+
+  /** V4.0 F3：波次播报倒计时（每帧调用，syncBattle 内） */
+  private tickWaveAnnounce(dt: number): void {
+    if (this.waveAnnounceTimer <= 0) return;
+    this.waveAnnounceTimer -= dt;
+    if (this.waveAnnounceTimer <= 0) {
+      this.waveAnnounceTimer = 0;
+      if (this.waveAnnounceLabel) this.waveAnnounceLabel.node.active = false;
+    }
   }
 
   /** 实例化模板节点 */
@@ -120,8 +153,8 @@ export class BattleView extends Component {
     return node;
   }
 
-  /** 同步战场实体到显示节点 */
-  syncBattle(world: BattleWorld | null): void {
+  /** 同步战场实体到显示节点（dt = 帧时长，用于演出倒计时） */
+  syncBattle(world: BattleWorld | null, dt = 1 / 60): void {
     if (!world) {
       this.hideAll();
       return;
@@ -182,6 +215,9 @@ export class BattleView extends Component {
 
     // 视差滚动
     this.updateParallax(world.elapsed);
+
+    // V4.0 F3：波次播报倒计时
+    this.tickWaveAnnounce(dt);
   }
 
   private hideAll(): void {

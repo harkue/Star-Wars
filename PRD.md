@@ -1244,7 +1244,7 @@ src/
 | 节日活动界面 | Cocos `assets/scripts/ui/EventsView.ts` + web 界面（`config/events.json`） | ✅ 完成（当前活动列表 / 登录赠送领取 / 往期商店条目；活动状态存 `SaveData` schema v3，随云存档同步；V2.0 完整体系：4 主题轮换——星际庆典 / 新春贺岁 / 盛夏星港 / 秋分星港，`config/events.json` 驱动，周期 4–6 周，往期价格上浮 25%） |
 | 成就系统（V4.0 F1） | `config/achievements.json` + `src/core/achievement/index.ts` + Cocos `AchievementView` + web 成就页 | ✅ 完成（17 成就四组：战斗/收集/养成/日常；事件型进度由战斗结算 `recordBattleResult` 推进，推导型从存档推导；领取入账写盘，主菜单红点；存档 schema v9 新增 `stats`/`achievements`） |
 | 赛季通行证（V4.0 F2） | `config/battle-pass.json` + `src/core/battlepass/index.ts` + Cocos `BattlePassView` + web 通行证页 | ✅ 完成（42 天赛季、免费/付费双轨 30 级、玩法产出经验、星币直购、跨赛季未领付费奖励折星币；存档 schema v10 新增 `battlePass`） |
-| 无尽生存模式（V4.0 F3） | `config/stages.json` 锚点关卡 + `src/core/endless/index.ts` + Web/Cocos 主菜单入口与结算块 | ✅ 完成（void-8 通关解锁；波次递增 +2/波封顶 40、间隔递减、每 5 波 striker；无尽分 = 存活×10+击杀×5，独立纪录 `stats.endlessBest`（stats 结构随 v9 建）；死亡结算不发货币不推进进度；**V4.0 补完**：无尽 `waveProgress.total=0` 标记无尽，Web/Cocos HUD 只显示已达波数；主菜单展示历史最高无尽分） |
+| 无尽生存模式（V4.0 F3） | `config/stages.json` 锚点关卡 + `src/core/endless/index.ts` + Web/Cocos 主菜单入口与结算块 | ✅ 完成（void-8 通关解锁；波次递增 +2/波封顶 40、间隔递减、每 5 波 striker；无尽分 = 存活×10+击杀×5，独立纪录 `stats.endlessBest`（stats 结构随 v9 建）；死亡结算不发货币不推进进度；**V4.0 补完**：无尽 `waveProgress.total=0` 标记无尽，Web/Cocos HUD 只显示已达波数；主菜单展示历史最高无尽分；**波次播报**双端渲染（`waveAnnounce` 事件：Web 居中大字渐隐+生成音效，Cocos 程序化 Label）；修复播报波数 off-by-one（`endlessWaveNumber` 从 1 起算，第 2 波起播报与 HUD 一致） |
 | 好友幽灵竞速（V4.0 F4） | `src/core/ghost/index.ts` + `src/ui/app-flow.ts` 录制/封存/对手拉取 + Web 幽灵叠加/结算对比/分享卡 + Cocos BattleView.ghostNode/ResultView 对比行/分享接线 + 服务端轨迹存取 | ✅ 完成（0.1s 降采样 1200 点上限、事件身份去重；破个人最佳才写 `stats.ghostReplays`；在线 high_score 榜取最佳非己轨迹，离线回退本地最佳；服务端仅 high_score 榜回传；Web 分享卡含舰型可下载 PNG，Cocos 微信分享文案模板化；分享奖励每日首次领取星币 100+合金 30；存档 schema v12 新增 `share.lastRewardDate`；**V4.0 补完**：`GhostEventPlayer` 双端事件回放（开火闪光/技能环按回放时间轴同步）；分享卡含名次（`fetchStageRank` 拉 high_score 榜）） |
 | 护送/据点防守目标（V4.0 F5） | `config/stages.json` escort/hold 目标关（各 4 关）+ `src/core/battle/world.ts` 目标单位行为（护送行进/据点静止/敌人概率攻击目标/护盾回复）+ 双端目标节点与准备页文案 | ✅ 完成（核心玩法此前批次已实装，本批补端到端验证：护送抵达通关/目标被毁失败/据点存活通关/据点被毁失败 6 条 `tests/objective-flow.test.ts`；敌人按 `targetAttackProb` 承伤与玩家操作挂钩；**V4.0 补完**：Web 目标血量条 + 目标单位造型区分（escort=梯形货船+尾焰，outpost=六边形堡垒+底座），血量 ≤30% 双端描边转红；`waveProgress` 无尽语义修复） |
 | 编辑器一键搭建扩展 | `extensions/star-wars-builder/` | ✅ 完成（场景 + 预制体 + 属性绑定；Creator 3.x 清单：`messages` 位于 `contributions` 内，需在扩展管理器启用/重新载入） |
@@ -1563,8 +1563,8 @@ interface DailyTask {
 | 计分 | 无尽分 = 存活秒 ×10 + 击杀 ×5（`endlessScore`），独立纪录存存档 `stats.endlessBest`（波数/存活/击杀一并记录） |
 | 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽 |
 | 配置 | `stages.json` 锚点关卡 `endless`（objective type `endless`，region void，难度 void_8），不计入 `stageOrder` 线性顺序；`ObjectiveType` 扩展 `endless` |
-| 表现 | Web 主菜单入口 + 无尽结算块；Cocos MainMenuView 入口 + ResultView 无尽块；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示） |
-| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/会话接线/主菜单视图模型 19 条） |
+| 表现 | Web 主菜单入口 + 无尽结算块 + 波次播报（「波次 N」居中大字渐隐 + 生成音效，`waveAnnounce` 事件双端消费）；Cocos MainMenuView 入口 + ResultView 无尽块 + 波次播报（程序化 Label 节点，无需场景绑定）；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示） |
+| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/波次播报事件/会话接线/主菜单视图模型 21 条） |
 
 ### F4 好友幽灵竞速
 

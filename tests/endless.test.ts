@@ -197,6 +197,29 @@ describe('无尽模式 · 世界波次递增', () => {
     expect(seenTypes.has('striker')).toBe(true);
   });
 
+  it('每推进一波发出 waveAnnounce 播报事件（波数递增）', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    const announced: number[] = [];
+    // 收集事件并清波推进（波间隔按真实生成节奏，需 60s+ 模拟 3 波）
+    for (let i = 0; i < 4200 && announced.length < 3; i++) {
+      world.update(1 / 60, IDLE);
+      for (const ev of world.drainEvents()) {
+        if (ev.type === 'waveAnnounce') announced.push(ev.wave);
+      }
+      world.enemies.forEach((e) => {
+        e.alive = false;
+      });
+    }
+    expect(announced.length).toBeGreaterThanOrEqual(2);
+    // 播报波数严格递增（2、3…）
+    for (let i = 1; i < announced.length; i++) {
+      expect(announced[i]!).toBeGreaterThan(announced[i - 1]!);
+    }
+    expect(announced[0]).toBeGreaterThanOrEqual(2);
+  });
+
   it('无尽模式无通关概念：长时间清波后仍在战斗中', () => {
     const runner = new StageRunner('endless', 'falcon');
     runner.skipBriefing();

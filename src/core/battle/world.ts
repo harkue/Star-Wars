@@ -305,7 +305,9 @@ export class BattleWorld {
     this.stage = opts.stage;
     // V4.0 F3：无尽模式波次本地副本（动态追加，难度递增）
     this.endlessWaves = opts.stage.objective.type === 'endless' ? [...opts.stage.waves] : null;
-    this.endlessWaveNumber = 0;
+    // 已生成波数：锚点波（第 1 波）已在 endlessWaves 中，故从 1 起算；
+    // spawnNextEndlessWave 的 ++n 从 2 开始，与 waveProgress.current（HUD 波数）一致
+    this.endlessWaveNumber = 1;
     this.region = opts.region ?? opts.stage.region ?? 'solar';
     this.dropPity = opts.dropPity ?? {};
     this.rng = new Rng(opts.rngSeed ?? 12345);

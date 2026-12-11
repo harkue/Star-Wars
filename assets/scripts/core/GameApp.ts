@@ -104,6 +104,8 @@ export class GameApp extends Component {
   private rivalGhost: GhostReplay | null = null;
   /** V4.0 F4：分享适配（微信小游戏真实分享，其余环境静默失败） */
   private shareAdapter: WechatShareAdapter | null = null;
+  /** V4.0 F3：上一帧无尽波数（波数推进时触发播报；进战斗时重置） */
+  private lastEndlessWave = 0;
 
   override onLoad(): void {
     const storage = this.createStorage();
@@ -180,7 +182,7 @@ export class GameApp extends Component {
       this.accumulator = 0;
     }
 
-    this.syncRender();
+    this.syncRender(dt);
   }
 
   /** 推进逻辑层 */
@@ -190,10 +192,18 @@ export class GameApp extends Component {
   }
 
   /** 同步到表现层 */
-  private syncRender(): void {
+  private syncRender(dt: number): void {
     const world = this.session.currentRunner?.battleWorld ?? null;
-    this.battleView?.syncBattle(world);
+    this.battleView?.syncBattle(world, dt);
     if (world) {
+      // V4.0 F3：无尽模式波数推进 → 波次播报（「波次 N」居中大字）
+      if (
+        this.session.currentRunner?.stage.id === 'endless' &&
+        world.waveProgress.current > this.lastEndlessWave
+      ) {
+        this.lastEndlessWave = world.waveProgress.current;
+        this.battleView?.showWaveAnnounce(world.waveProgress.current);
+      }
       this.hudView?.updateHud(this.buildHudState(world));
       // Boss 血条（#90）：存活 Boss 时显示血量比例与名称
       // V3.0 B3：无真 Boss 时显示精英小 Boss（中文名）
@@ -288,6 +298,8 @@ export class GameApp extends Component {
           if (stageId === 'endless') {
             // V4.0 F3：无尽模式使用深空星域战斗 BGM
             this.audio.playBgm('void_battle');
+            // 波次播报跟踪重置（第 1 波进战即播报）
+            this.lastEndlessWave = 0;
           } else {
             // V3.0 D1：活动期战斗使用活动主题 BGM（配置带 bgm_ 前缀，映射时去除）
             const theme = themeForBattle(stageId);
