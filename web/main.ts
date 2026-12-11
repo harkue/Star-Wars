@@ -122,7 +122,8 @@ const endDrag = (): void => {
 };
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('pointerleave', endDrag);
+// 注意：不可用 pointerleave 结束拖拽 —— setPointerCapture 已捕获指针，
+// 手指滑出画布边界（窄屏下画布只占部分屏幕）时仍应能继续操控战机飞向上半屏。
 
 // 技能按钮
 const skillBtn = document.getElementById('skill') as HTMLButtonElement;
