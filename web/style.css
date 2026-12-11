@@ -952,6 +952,18 @@ button.big {
   font-weight: 600;
 }
 
+/* 奖励项：货币图标 + 数值（替代「星币 N」纯文本） */
+.reward-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.reward-item .cur-icon {
+  width: 16px;
+  height: 16px;
+}
+
 .reward b {
   color: var(--text);
 }
@@ -2399,6 +2411,18 @@ button.success-flash {
   color: var(--muted);
 }
 
+/* 活动皮肤：名称行 + 价格行（价格用货币图标 chip，替代「N 星币」纯文本） */
+.event-skin-name {
+  color: var(--text);
+}
+
+.event-skin-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
 .events-past-shop {
   display: flex;
   flex-direction: column;
@@ -2440,6 +2464,17 @@ button.success-flash {
 .rank-score {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+/* 兑换记录内的紧凑货币 chip（替代「starCoin ×300」文本） */
+.rank-score .cur-chip {
+  padding: 1px 6px 1px 3px;
+  gap: 3px;
+}
+
+.rank-score .cur-chip .cur-icon {
+  width: 13px;
+  height: 13px;
 }
 
 .settings-grid {

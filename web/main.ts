@@ -26,7 +26,7 @@ import type { AchievementView } from '../src/core/achievement/index.ts';
 import { listActiveEventStages, getEventConfig, themeForBattle } from '../src/core/event/index.ts';
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
-import { getShopConfig, normalizeRewardSummary } from '../src/core/shop/index.ts';
+import { getShopConfig } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
 import { pushSave } from '../src/core/save/cloud-sync.ts';
 import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
@@ -1684,11 +1684,15 @@ function renderBriefing(stageId: string): void {
       sweepBtn.classList.remove('hidden');
       const st = session.staminaState();
       const ticket = save.snapshot.currencies.sweepTicket;
-      sweepBtn.textContent =
-        `扫荡 ×1` +
-        (vm.sweep.rewards.starCoin > 0 ? `（星币 +${vm.sweep.rewards.starCoin}）` : '') +
-        (vm.sweep.rewards.alloy > 0 ? `（合金 +${vm.sweep.rewards.alloy}）` : '') +
-        ` · 券 ${ticket} · 体力 -${st.sweepCost ?? 3}`;
+      sweepBtn.textContent = '';
+      sweepBtn.append('扫荡 ×1 ');
+      if (vm.sweep.rewards.starCoin > 0) {
+        sweepBtn.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, `+${vm.sweep.rewards.starCoin}`));
+      }
+      if (vm.sweep.rewards.alloy > 0) {
+        sweepBtn.appendChild(currencyChip(CURRENCY_ICON_IDS.alloy, `+${vm.sweep.rewards.alloy}`));
+      }
+      sweepBtn.append(` · 券 ${ticket} · 体力 -${st.sweepCost ?? 3}`);
       sweepBtn.disabled = ticket < 1 || st.current < (st.sweepCost ?? 3);
     } else {
       sweepBtn.classList.add('hidden');
@@ -1886,15 +1890,6 @@ function renderCollectionScreen(): void {
 
 // ── 商店 / 兑换码 / 排行榜 / 设置 ─────────────────────────
 
-const CURRENCY_LABELS: Record<string, string> = {
-  free: '免费',
-  starCoin: '星币',
-  skinShard: '碎片',
-  alloy: '合金',
-  crystal: '晶体',
-  sweepTicket: '扫荡券',
-};
-
 const RARITY_LABELS: Record<string, string> = {
   common: '普通',
   rare: '稀有',
@@ -1902,35 +1897,8 @@ const RARITY_LABELS: Record<string, string> = {
 };
 
 /** 渲染商店 */
-/** 货币图标资源映射（星币/皮肤碎片/扫荡券） */
-const CURRENCY_ICONS: Record<string, string> = {
-  starCoin: 'coin',
-  skinShard: 'star',
-  sweepTicket: 'ammo',
-};
-
-/** 渲染单个货币图标 chip（img + 数值），用于商店货币栏与商品价格 */
-function currencyChip(
-  iconId: string,
-  value: string,
-  cls = 'cur-chip',
-): HTMLSpanElement {
-  const chip = document.createElement('span');
-  chip.className = cls;
-  const img = document.createElement('img');
-  img.className = 'cur-icon';
-  img.alt = '';
-  resolveImage(RES.icon(iconId))
-    .then((ext) => {
-      img.src = RES.icon(iconId) + ext;
-    })
-    .catch(() => img.remove());
-  img.onerror = () => img.remove();
-  const num = document.createElement('b');
-  num.textContent = value;
-  chip.append(img, num);
-  return chip;
-}
+/** 货币图标 chip（星币/合金/晶体等统一图标化，见 web/currency.ts） */
+import { currencyChip, CURRENCY_ICON_IDS, appendRewardChips } from './currency.ts';
 
 /** 非皮肤商品的语义化图标映射（扫荡券/僚舰位/修理券/主题礼包） */
 function shopFallbackIcon(itemId: string): string | null {
@@ -2012,12 +1980,12 @@ function renderShop(clearMessage = false): void {
     const meta = document.createElement('div');
     meta.className = 'shop-meta';
     meta.append(
-      currencyChip(CURRENCY_ICONS[entry.currency] ?? 'coin',
+      currencyChip(CURRENCY_ICON_IDS[entry.currency] ?? 'coin',
         entry.price.toLocaleString(), 'shop-price'),
     );
     if (skin?.altCurrency && skin.altPrice !== undefined) {
       meta.append(
-        currencyChip(CURRENCY_ICONS[skin.altCurrency] ?? 'star',
+        currencyChip(CURRENCY_ICON_IDS[skin.altCurrency] ?? 'star',
           String(skin.altPrice), 'shop-price'),
       );
     }
@@ -2072,8 +2040,8 @@ function renderRedeemHistory(): void {
     code.className = 'rank-name';
     code.textContent = h.code;
     const rewards = document.createElement('span');
-    rewards.className = 'rank-score';
-    rewards.textContent = normalizeRewardSummary(h.rewards);
+    rewards.className = 'rank-score reward-inline';
+    appendRewardChips(rewards, h.rewards);
     const time = document.createElement('span');
     time.className = 'muted';
     time.textContent = new Date(h.timestamp).toLocaleDateString();
@@ -2127,13 +2095,8 @@ function renderSignin(): void {
       dayEl.textContent = `D${day}`;
       const rewardEl = document.createElement('span');
       rewardEl.className = 'signin-reward';
-      const parts: string[] = [];
-      if (reward.starCoin) parts.push(`币${reward.starCoin}`);
-      if (reward.alloy) parts.push(`金${reward.alloy}`);
-      if (reward.crystal) parts.push(`晶${reward.crystal}`);
-      if (reward.skinShard) parts.push(`碎${reward.skinShard}`);
-      if (reward.sweepTicket) parts.push(`券${reward.sweepTicket}`);
-      rewardEl.textContent = parts.join(' ') || '—';
+      appendRewardChips(rewardEl, reward, ' ');
+      if (!rewardEl.children.length) rewardEl.textContent = '—';
       cell.append(dayEl, rewardEl);
       grid.appendChild(cell);
     });
@@ -2257,8 +2220,9 @@ function renderDailyChallenge(): void {
       wBtn.textContent = '未完成';
       wBtn.disabled = true;
     } else {
-      const rewardText = Object.entries(wt.rewards).map(([k, v]) => `${k} ×${v ?? 0}`).join('，');
-      wBtn.textContent = `领取奖励（${rewardText}）`;
+      wBtn.textContent = '领取奖励（';
+      appendRewardChips(wBtn, wt.rewards);
+      wBtn.append('）');
       wBtn.addEventListener('click', () => {
         const r = session.claimWeekly();
         if (r.success) {
@@ -2613,7 +2577,9 @@ function renderBattlePass(): void {
       purchaseBtn.textContent = '已购买付费轨';
       purchaseBtn.disabled = true;
     } else {
-      purchaseBtn.textContent = `购买通行证（${view.passPrice} 星币）`;
+      purchaseBtn.textContent = '';
+      purchaseBtn.append('购买通行证 ');
+      purchaseBtn.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, view.passPrice.toLocaleString()));
       purchaseBtn.disabled = false;
       purchaseBtn.onclick = () => {
         const r = session.purchaseBattlePass();
@@ -2645,9 +2611,7 @@ function renderBattlePass(): void {
 
       const rw = document.createElement('span');
       rw.className = 'bp-rewards';
-      rw.textContent = Object.entries(entry.rewards)
-        .map(([k, v]) => `${k} ×${v ?? 0}`)
-        .join('　');
+      appendRewardChips(rw, entry.rewards, '　');
       item.appendChild(rw);
 
       const canClaim = !entry.claimed && (entry.affordable ?? false) && entry.level <= view.level;
@@ -2692,7 +2656,7 @@ function renderEventExchanges(message: HTMLElement | null): void {
   // material → { eventId, 兑换项 }
   const byMaterial = new Map<
     string,
-    { eventId: string; eventName: string; exchanges: { id: string; label: string; cost: number; rewardText: string }[] }
+    { eventId: string; eventName: string; exchanges: { id: string; label: string; cost: number; reward: Record<string, number> }[] }
   >();
   for (const ev of events) {
     for (const ex of ev.exchange ?? []) {
@@ -2705,7 +2669,7 @@ function renderEventExchanges(message: HTMLElement | null): void {
         id: ex.id,
         label: ex.label ?? ex.material,
         cost: ex.cost,
-        rewardText: Object.entries(ex.reward).map(([k, v]) => `${k} ×${v}`).join(' + '),
+        reward: ex.reward ?? {},
       });
     }
   }
@@ -2726,7 +2690,10 @@ function renderEventExchanges(message: HTMLElement | null): void {
       const row = document.createElement('div');
       row.className = 'event-exchange-row';
       const info = document.createElement('span');
-      info.textContent = `${ex.label} → ${ex.rewardText}（消耗 ${ex.cost}）`;
+      info.className = 'event-exchange-info';
+      info.append(`${ex.label} → `);
+      appendRewardChips(info, ex.reward);
+      info.append(`（消耗 ${ex.cost}）`);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = '兑换';
@@ -2734,9 +2701,13 @@ function renderEventExchanges(message: HTMLElement | null): void {
       btn.addEventListener('click', () => {
         const r = session.exchangeEvent(group.eventId, ex.id);
         if (message) {
-          message.textContent = r.success
-            ? `兑换成功：${ex.label} → ${Object.entries(r.rewards ?? {}).map(([k, v]) => `${k} ×${v}`).join('，')}`
-            : (r.error ?? '兑换失败');
+          if (r.success) {
+            message.textContent = '';
+            message.append(`兑换成功：${ex.label} → `);
+            appendRewardChips(message, r.rewards ?? {});
+          } else {
+            message.textContent = r.error ?? '兑换失败';
+          }
         }
         if (r.success) {
           renderEvents();
@@ -2837,7 +2808,13 @@ function renderEvents(): void {
         const sEl = document.createElement('div');
         sEl.className = 'event-skin-item';
         const owned = save.snapshot.events.ownedEventSkins.includes(skin.id);
-        sEl.textContent = `${skin.name}　${RARITY_LABELS[skin.rarity] ?? skin.rarity}　${skin.price.toLocaleString()} 星币`;
+        const nameEl = document.createElement('div');
+        nameEl.className = 'event-skin-name';
+        nameEl.textContent = `${skin.name}　${RARITY_LABELS[skin.rarity] ?? skin.rarity}`;
+        const priceEl = document.createElement('div');
+        priceEl.className = 'event-skin-price';
+        priceEl.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, skin.price.toLocaleString()));
+        sEl.append(nameEl, priceEl);
         if (e.phase === 'active' && !owned) {
           const buyBtn = document.createElement('button');
           buyBtn.type = 'button';
@@ -2858,7 +2835,7 @@ function renderEvents(): void {
           });
           sEl.appendChild(buyBtn);
         } else if (owned) {
-          sEl.textContent += '　已拥有';
+          priceEl.append('　已拥有');
         }
         skinSection.appendChild(sEl);
       }
@@ -2883,7 +2860,8 @@ function renderEvents(): void {
       name.textContent = p.name;
       const meta = document.createElement('div');
       meta.className = 'shop-meta';
-      meta.textContent = `${p.price.toLocaleString()} 星币　${RARITY_LABELS[p.rarity] ?? p.rarity}`;
+      meta.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, p.price.toLocaleString()));
+      meta.append(`　${RARITY_LABELS[p.rarity] ?? p.rarity}`);
       info.append(name, meta);
       item.appendChild(info);
       const button = document.createElement('button');
@@ -3190,7 +3168,10 @@ async function boot(): Promise<void> {
     // V4.0 收尾：PRD §11.5 每日首次分享奖励
     const r = session.claimShareReward();
     if (r.success && r.rewards) {
-      menuMessage.textContent = `分享奖励已领取：+${r.rewards.starCoin} 星币 +${r.rewards.alloy} 合金`;
+      menuMessage.textContent = '';
+      menuMessage.append('分享奖励已领取：');
+      menuMessage.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, `+${r.rewards.starCoin}`));
+      menuMessage.appendChild(currencyChip(CURRENCY_ICON_IDS.alloy, `+${r.rewards.alloy}`));
       menuMessage.classList.remove('hidden');
     }
   });

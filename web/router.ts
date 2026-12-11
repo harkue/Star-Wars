@@ -13,6 +13,7 @@
 import type { ShipId } from '../src/core/types.ts';
 import type { ShipSummary, StageSummary } from '../src/ui/view-models.ts';
 import { ASSET_PATHS } from '../src/ui/cocos-contract.ts';
+import { currencyChip, CURRENCY_ICON_IDS } from './currency.ts';
 
 /** 界面 id（与 ScreenManager 的 ScreenId 对应） */
 export type WebScreen =
@@ -294,12 +295,19 @@ export function renderShipList(
       btn.className = 'ship-breakthrough-btn';
       btn.dataset.breakthroughShipId = s.id;
       if (bt.cost && bt.nextBonus) {
-        btn.textContent =
-          `${bt.name} → ${bt.tier + 1}` +
-          `（装甲 +${pct(bt.nextBonus.armorRatio)} 伤害 +${pct(bt.nextBonus.damageRatio)} 冷却 -${pct(bt.nextBonus.skillCooldownRatio)}）` +
-          ` · 晶体 ${bt.cost.crystal} + 合金 ${bt.cost.alloy.toLocaleString()}`;
+        btn.textContent = '';
+        btn.append(`${bt.name} → ${bt.tier + 1}`);
+        btn.append(`（装甲 +${pct(bt.nextBonus.armorRatio)} 伤害 +${pct(bt.nextBonus.damageRatio)} 冷却 -${pct(bt.nextBonus.skillCooldownRatio)}）`);
+        btn.append(' · ');
+        btn.appendChild(currencyChip(CURRENCY_ICON_IDS.crystal, String(bt.cost.crystal)));
+        btn.append(' + ');
+        btn.appendChild(currencyChip(CURRENCY_ICON_IDS.alloy, bt.cost.alloy.toLocaleString()));
       } else if (bt.cost) {
-        btn.textContent = `${bt.name} → ${bt.tier + 1} · 晶体 ${bt.cost.crystal} + 合金 ${bt.cost.alloy.toLocaleString()}`;
+        btn.textContent = '';
+        btn.append(`${bt.name} → ${bt.tier + 1} · `);
+        btn.appendChild(currencyChip(CURRENCY_ICON_IDS.crystal, String(bt.cost.crystal)));
+        btn.append(' + ');
+        btn.appendChild(currencyChip(CURRENCY_ICON_IDS.alloy, bt.cost.alloy.toLocaleString()));
       } else {
         btn.textContent = `${bt.name} · 已满阶`;
         btn.disabled = true;
