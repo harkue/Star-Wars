@@ -3194,13 +3194,8 @@ async function boot(): Promise<void> {
       if (!shareOverlay.classList.contains('hidden')) drawShareCard(lastShareVm);
     });
   });
-  document.getElementById('btn-share-download')!.addEventListener('click', () => {
-    const url = shareCanvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `starwars-${lastShareVm?.stageName ?? 'result'}.png`;
-    a.click();
-    // V4.0 收尾：PRD §11.5 每日首次分享奖励
+  /** V4.0 收尾：PRD §11.5 每日首次分享奖励（分享/下载任一生效，每日限一次） */
+  const claimShareRewardToast = (): void => {
     const r = session.claimShareReward();
     if (r.success && r.rewards) {
       menuMessage.textContent = '';
@@ -3208,6 +3203,43 @@ async function boot(): Promise<void> {
       menuMessage.appendChild(currencyChip(CURRENCY_ICON_IDS.starCoin, `+${r.rewards.starCoin}`));
       menuMessage.appendChild(currencyChip(CURRENCY_ICON_IDS.alloy, `+${r.rewards.alloy}`));
       menuMessage.classList.remove('hidden');
+    }
+  };
+  document.getElementById('btn-share-download')!.addEventListener('click', () => {
+    const url = shareCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `starwars-${lastShareVm?.stageName ?? 'result'}.png`;
+    a.click();
+    claimShareRewardToast();
+  });
+  // V4.1.6：系统分享按钮（navigator.share 可用时分享卡片图片，否则提示走下载）
+  const shareSendBtn = document.getElementById('btn-share-send') as HTMLButtonElement;
+  if (typeof navigator.share !== 'function') {
+    shareSendBtn.disabled = true;
+    shareSendBtn.title = '当前浏览器不支持系统分享，可使用「下载卡片」保存后手动分享';
+  }
+  document.getElementById('btn-share-send')!.addEventListener('click', async () => {
+    if (!lastShareVm) return;
+    const text = `我在《星际大战》${lastShareVm.stageName}拿下 ${lastShareVm.stars} 星，得分 ${lastShareVm.score}！`;
+    try {
+      const blob = await new Promise<Blob | null>((resolve) => shareCanvas.toBlob((b) => resolve(b), 'image/png'));
+      if (blob && typeof navigator.share === 'function' && typeof File !== 'undefined') {
+        await navigator.share({
+          title: '星际大战 · 战绩',
+          text,
+          files: [new File([blob], `starwars-${lastShareVm.stageName}.png`, { type: 'image/png' })],
+        });
+      } else if (typeof navigator.share === 'function') {
+        await navigator.share({ title: '星际大战 · 战绩', text });
+      } else {
+        menuMessage.textContent = '当前环境不支持系统分享，点击「下载卡片」保存图片后可手动分享';
+        menuMessage.classList.remove('hidden');
+        return;
+      }
+      claimShareRewardToast();
+    } catch {
+      // 用户取消分享或分享失败：静默关闭
     }
   });
   document.getElementById('btn-share-close')!.addEventListener('click', () => {
