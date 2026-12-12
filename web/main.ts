@@ -26,6 +26,7 @@ import type { AchievementView } from '../src/core/achievement/index.ts';
 import { listActiveEventStages, getEventConfig, themeForBattle } from '../src/core/event/index.ts';
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
+import { endlessScore } from '../src/core/endless/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
 import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track } from '../src/core/analytics/index.ts';
 import { pushSave } from '../src/core/save/cloud-sync.ts';
@@ -1054,7 +1055,13 @@ function updateHud(world: BattleWorld | null): void {
     waveProgress.total > 0
       ? `波次 ${waveProgress.remaining}/${waveProgress.total}`
       : `波次 ${waveProgress.current}`;
-  score.textContent = `得分 ${calculateLiveScore(p.stats, world.elapsed).toLocaleString()}`;
+  // V4.2.2：无尽模式 HUD 得分与结算口径一致（存活×10 + 击杀×5），
+  // 而非普通关卡的 calculateLiveScore 口径
+  score.textContent = `得分 ${
+    waveProgress.total > 0
+      ? calculateLiveScore(p.stats, world.elapsed).toLocaleString()
+      : endlessScore(world.elapsed, p.stats.kills).toLocaleString()
+  }`;
 
   const parts = [
     `击杀 ${p.stats.kills}`,
@@ -1279,6 +1286,9 @@ function showResult(vm: {
     setSection(true, 'battle');
     // V4.0 F4：无尽模式无幽灵对比
     resultGhost.classList.add('hidden');
+    // V4.2.1：无尽模式无星级/得分卡，隐藏「分享成绩」按钮（点击原本无效）
+    const shareBtn = document.getElementById('btn-share') as HTMLButtonElement | null;
+    if (shareBtn) shareBtn.classList.add('hidden');
     resultEndless.classList.remove('hidden');
     if (endlessScoreEl) endlessScoreEl.textContent = String(vm.endless.score);
     if (endlessWavesEl) endlessWavesEl.textContent = String(vm.endless.waves);
@@ -1294,6 +1304,9 @@ function showResult(vm: {
     return;
   }
   resultEndless.classList.add('hidden');
+  // V4.2.1：标准模式恢复「分享成绩」按钮显示
+  const shareBtn = document.getElementById('btn-share') as HTMLButtonElement | null;
+  if (shareBtn) shareBtn.classList.remove('hidden');
   resultTitle.textContent = vm.victory ? '任务完成' : '任务失败';
   resultTitle.className = vm.victory ? 'win' : 'fail';
   resultReason.textContent = vm.failMessage ?? '';

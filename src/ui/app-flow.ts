@@ -684,18 +684,22 @@ export class GameSession {
     const ship = (shipId ?? this.save.snapshot.selectedShip) as ShipId;
     if (!config.ships.has(ship)) return false;
 
-    // V3.0 A3：挑战消耗体力，不足时拒绝开局
-    const cost = getStaminaConfig().battleCost;
-    if (!spendStamina(this.save.snapshot.stamina, cost)) {
-      this.flowError = '体力不足，可使用晶体补给或等待恢复';
-      return false;
+    // V4.2.1：无尽模式不消耗体力（高频重复挑战，体力墙与「无尽」语义冲突）
+    const isEndless = stageId === 'endless';
+    if (!isEndless) {
+      // V3.0 A3：挑战消耗体力，不足时拒绝开局
+      const cost = getStaminaConfig().battleCost;
+      if (!spendStamina(this.save.snapshot.stamina, cost)) {
+        this.flowError = '体力不足，可使用晶体补给或等待恢复';
+        return false;
+      }
+      this.flowError = null;
+      // 体力扣除立即写盘：中途放弃战斗也不退还（V3.0 A3）
+      this.save.flush();
     }
-    this.flowError = null;
-    // 体力扣除立即写盘：中途放弃战斗也不退还（V3.0 A3）
-    this.save.flush();
 
-    // 关卡开始 → 引导第一步（PRD §6.9）
-    this.tutorial.trigger('stage_start');
+    // 关卡开始 → 引导第一步（PRD §6.9；V4.2.1：无尽模式跳过——解锁者必然早已完成引导）
+    if (!isEndless) this.tutorial.trigger('stage_start');
     this.shipId = ship;
 
     this.runner = new StageRunner(
@@ -1082,6 +1086,12 @@ export class GameSession {
         waves: runner.battleWorld?.waveProgress.current ?? 0,
       });
       const score = endlessScore(outcome.elapsed, outcome.kills);
+      // V4.2.2：无尽击杀/擦弹/使用舰船累计进成就统计（recordBattleResult 只统计胜利局，
+      // 无尽永远失败结算，故直接累计；noDamageStages 不记——无尽无「无伤通关」语义）
+      const stats = this.save.snapshot.stats;
+      stats.totalKills += outcome.kills;
+      stats.totalGraze += outcome.graze;
+      if (!stats.shipsUsed.includes(this.shipId)) stats.shipsUsed.push(this.shipId);
       this.save.flush();
 
       // 结算视图（无星级/首通/奖励，仅无尽分与波数），经 stageFinished 推给表现层

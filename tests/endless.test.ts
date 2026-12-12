@@ -319,4 +319,47 @@ describe('无尽模式 · 会话接线', () => {
     expect(session.screens.screen).toBe('battle');
     expect(session.currentRunner?.stage.id).toBe('endless');
   });
+
+  it('无尽模式不消耗体力（V4.2.1）', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    const before = save.snapshot.stamina.current;
+    expect(session.startEndless()).toBe(true);
+    expect(save.snapshot.stamina.current).toBe(before);
+    killPlayer(session);
+    // 结算后重开也不消耗
+    session.retry();
+    expect(save.snapshot.stamina.current).toBe(before);
+  });
+
+  it('无尽击杀/擦弹累计进成就统计（V4.2.2）', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    session.startEndless();
+    session.skipBriefing();
+    // 制造击杀与擦弹后阵亡
+    const world = session.currentRunner!.battleWorld!;
+    world.enemies.forEach((e) => {
+      e.alive = false; // 清场避免干扰
+    });
+    world.player.stats.kills = 7;
+    world.player.stats.graze = 13;
+    killPlayer(session);
+    const stats = save.snapshot.stats;
+    expect(stats.totalKills).toBe(7);
+    expect(stats.totalGraze).toBe(13);
+    expect(stats.shipsUsed).toContain(session.snapshot.selectedShip);
+    // noDamageStages 不记（无尽无「无伤通关」语义）
+    expect(stats.noDamageStages).not.toContain('endless');
+  });
+
+  it('体力为 0 时仍可开启无尽（对比普通关卡会被拒绝）', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    save.mutate((d) => {
+      d.stamina.current = 0;
+    });
+    expect(session.startEndless()).toBe(true);
+    expect(session.currentRunner?.stage.id).toBe('endless');
+  });
 });

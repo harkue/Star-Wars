@@ -1262,8 +1262,10 @@ src/
 | 僚舰编队描述优化（V4.1.5） | `src/core/ship/escorts.ts` + `web/main.ts` + `web/style.css` + `web/index.html` | ✅ 完成（`listEscortRoles` 返回值扩展 `stats`（damageRatio/bulletSpeedRatio/fireInterval/shieldBonusRatio/repairPerSecond）；Web 僚舰编队：舰型下拉显示中文名（「铁砧 Anvil」等）而非原始 ID，角色 option 附 `title` 描述，每行新增 `.escort-desc` 实时描述行（舰名 · 角色名　角色描述 + 火力/弹速/射速/护盾/修复具体数值，随舰型与角色切换实时刷新）；简报标题下加编队说明 tip；浏览器实测：中文名下拉、角色描述、描述行随角色切换更新（guardian 显示护盾 +15%，support 显示修复 1.2/s）） |
 | 分享浮层按钮修复（V4.1.6） | `web/style.css` + `web/index.html` + `web/main.ts` | ✅ 完成（根因：分享卡 canvas 540×840 + 标题 + 按钮总高超矮屏视口，`#share-overlay` 固定定位 flex 居中无滚动，「下载卡片/关闭」按钮被裁出可视区——用户只看到卡片图片；修复：浮层 `overflow-y: auto` + padding、panel `margin: auto` 防顶部裁切、canvas `max-height: calc(100vh - 240px)` 为按钮留空间；新增「分享」按钮——`navigator.share` 可用时分享卡片图片 + 模板化文案并触发每日首次分享奖励，不支持时禁用并提示走下载；真实流程浏览器实测：战败结算 → 点分享 → 三按钮（分享/下载卡片/关闭）390×620 视口全部可见可点） |
 | 兑换码并入设置界面（V4.1.7） | `web/index.html` + `web/main.ts` + `web/router.ts` + `web/style.css` + `tests/web-flow.test.ts` | ✅ 完成（主菜单移除「兑换码」入口图标（养成组 3 项正好填满 3 列宫格），独立 `#redeem` 界面删除，兑换码输入行 + 兑换记录列表内嵌设置界面（`.settings-divider` 分隔线与设置项区分）；`openSettings` 打开时渲染兑换记录，`router` 移除 `redeem` 界面注册；web-flow 测试同步改写（设置页内填 VIP666 → 兑换成功 → 记录出现 → 返回主菜单货币 30000 入账）；浏览器实测：主菜单无兑换码图标、设置界面兑换区块全项在 390×700 视口内、兑换流程正常） |
+| 无尽模式体验修复（V4.2.1） | `src/ui/app-flow.ts` + `web/main.ts` + `tests/endless.test.ts` | ✅ 完成（审计发现三处体验缺口：① 无尽模式消耗体力——高频重复挑战受体力墙限制，与「无尽」语义冲突，现跳过 `spendStamina`；② 无尽模式触发新手引导——解锁者必然早已完成引导，现跳过 `tutorial.trigger('stage_start')`；③ Web 结算面板「分享成绩」按钮在无尽下显示但点击无效（`vm.endless` 直接 return），现无尽分支隐藏、标准模式恢复；测试 +2 条（无尽不消耗体力/体力 0 仍可开）；浏览器实测：void-8 通关存档下按钮可用、开局→阵亡→结算「分享成绩」隐藏、体力 60/60 全程未扣） |
+| 无尽模式计进口径对齐（V4.2.2） | `src/ui/app-flow.ts` + `web/main.ts` + `tests/endless.test.ts` | ✅ 完成（审计发现两处口径缺口：① Web HUD 得分用 `calculateLiveScore`（普通关卡口径），与结算无尽分（存活×10+击杀×5）不一致——玩家战中看 1234、结算看 456，现无尽分支 HUD 同步 `endlessScore` 实时口径；② 无尽击杀/擦弹不进成就统计——`recordBattleResult` 只统计胜利局而无尽永远失败结算，现结算分支直接累计 `totalKills`/`totalGraze`/`shipsUsed`（`noDamageStages` 不记）；测试 +1 条；浏览器实测：HUD 得分 15（1.5s×10）与结算一致） |
 
-**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（733 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
+**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（736 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 
@@ -1567,12 +1569,12 @@ interface DailyTask {
 | 项 | 规则 |
 | --- | --- |
 | 入口 | 主菜单「无尽生存」入口（Web `btn-endless` / Cocos `endlessButton`），通关深空终章（void-8）后解锁；未解锁时入口置灰/隐藏并提示 |
-| 规则 | 波次无限生成、难度递增（基础数量 +2/波、封顶 40，生成间隔随波数缩短；每 5 波追加 striker 混合波），无通关概念，死亡即结算 |
+| 规则 | 波次无限生成、难度递增（基础数量 +2/波、封顶 40，生成间隔随波数缩短；每 5 波追加 striker 混合波），无通关概念，死亡即结算；V4.2.1 起无尽模式不消耗体力（高频重复挑战不受体力墙限制）、不触发新手引导（解锁者必然早已完成引导） |
 | 计分 | 无尽分 = 存活秒 ×10 + 击杀 ×5（`endlessScore`），独立纪录存存档 `stats.endlessBest`（波数/存活/击杀一并记录） |
-| 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽 |
+| 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽；V4.2.2 起无尽击杀/擦弹/使用舰船累计进成就统计（`totalKills`/`totalGraze`/`shipsUsed`；`noDamageStages` 不记——无尽无「无伤通关」语义） |
 | 配置 | `stages.json` 锚点关卡 `endless`（objective type `endless`，region void，难度 void_8），不计入 `stageOrder` 线性顺序；`ObjectiveType` 扩展 `endless` |
-| 表现 | Web 主菜单入口 + 无尽结算块 + 波次播报（「波次 N」居中大字渐隐 + 生成音效，`waveAnnounce` 事件双端消费）；Cocos MainMenuView 入口 + ResultView 无尽块 + 波次播报（程序化 Label 节点，无需场景绑定）；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示） |
-| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/波次播报事件/会话接线/主菜单视图模型 21 条） |
+| 表现 | Web 主菜单入口 + 无尽结算块 + 波次播报（「波次 N」居中大字渐隐 + 生成音效，`waveAnnounce` 事件双端消费）；Cocos MainMenuView 入口 + ResultView 无尽块 + 波次播报（程序化 Label 节点，无需场景绑定）；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示）；V4.2.2 起 Web HUD 得分与结算同口径（存活×10+击杀×5），结算面板隐藏「分享成绩」按钮（无尽无星级/得分卡） |
+| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/波次播报事件/会话接线/主菜单视图模型/体力与成就统计 24 条） |
 
 ### F4 好友幽灵竞速
 
