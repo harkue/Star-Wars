@@ -11,6 +11,7 @@ import { GameSession } from '../src/ui/app-flow.ts';
 import { SaveManager } from '../src/core/save/index.ts';
 import type { StorageAdapter } from '../src/core/save/index.ts';
 import type { BattleWorld } from '../src/core/battle/world.ts';
+import { weakPointOffset, WEAK_POINT_LABEL } from '../src/core/battle/entities.ts';
 import { sampleGhostAt, GhostEventPlayer } from '../src/core/ghost/index.ts';
 import type { GhostReplay } from '../src/core/ghost/index.ts';
 import { SCREEN } from '../src/core/types.ts';
@@ -840,6 +841,23 @@ function render(world: BattleWorld | null): void {
     ctx.fillRect(cx(e.x) - 22, cy(e.y) - size / 2 - 8, 44, 4);
     ctx.fillStyle = '#ff4a4a';
     ctx.fillRect(cx(e.x) - 22, cy(e.y) - size / 2 - 8, 44 * ratio, 4);
+    // V5.0 A1：弱点程序化高亮（替代 PRD §7.4 的 17 张覆盖图）
+    if (e.weakPoint) {
+      const off = weakPointOffset(e);
+      const wx = cx(e.x + off.x);
+      const wy = cy(e.y + off.y);
+      const pulse = 0.75 + Math.sin(world.elapsed * 5 + e.id) * 0.25;
+      ctx.save();
+      ctx.globalAlpha = 0.55 + pulse * 0.35;
+      ctx.strokeStyle = '#ffd34d';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(255,211,77,0.9)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(wx, wy, Math.max(6, e.radius * 0.28), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   });
 
   // V4.0 F4：好友幽灵（半透明叠加，按回放时间轴采样位置）
@@ -1154,6 +1172,17 @@ function frame(now: number): void {
           lastSfx.hit = nowSfx;
           playSfx('sfx_enemy_hit.01.ogg', 0.18);
         }
+      } else if (ev.type === 'enemyHit' && ev.weak) {
+        // V5.0 A1：弱点命中反馈（金色 ×2 飘字 + 强化火花）
+        const off = ev.weakPoint ? WEAK_POINT_LABEL[ev.weakPoint] : '';
+        floatingTexts.push({
+          x: ev.x,
+          y: ev.y - 22,
+          text: `${off ? off + ' ' : ''}弱点 ×2`,
+          age: 0,
+          color: '#ffd34d',
+        });
+        effects.hit(ev.x, ev.y);
       } else if (ev.type === 'pickup') {
         floatingTexts.push({
           x: world.player.x,

@@ -32,7 +32,7 @@ import type {
   PlayerBullet,
   TargetUnit,
 } from './entities.ts';
-import { createPlayerStats } from './entities.ts';
+import { createPlayerStats, weakPointOffset } from './entities.ts';
 import type { Escort } from './entities.ts';
 import {
   PLAYER_AREA,
@@ -50,7 +50,7 @@ import {
 export type BattleEvent =
   | { type: 'shoot'; x: number; y: number }
   | { type: 'enemyShoot'; x: number; y: number }
-  | { type: 'enemyHit'; x: number; y: number; damage: number; weak: boolean }
+  | { type: 'enemyHit'; x: number; y: number; damage: number; weak: boolean; weakPoint?: Enemy['weakPoint'] }
   | { type: 'enemyKilled'; x: number; y: number; kind: 'enemy' | 'elite' | 'elite_boss' | 'boss' }
   | { type: 'playerHit'; x: number; y: number; damage: number }
   | { type: 'playerDead' }
@@ -943,6 +943,7 @@ export class BattleWorld {
       pathEnd: { x: endX, y: endY },
       vx: 0,
       vy: 0,
+      weakPoint: cfg.weakPoint ?? null,
       fireTimer: cfg.fireInterval * 0.5,
       fireInterval: cfg.fireInterval,
       fireCount: cfg.fireCount,
@@ -999,6 +1000,7 @@ export class BattleWorld {
       pathEnd: { x: centerX, y: 400 },
       vx: 0,
       vy: 0,
+      weakPoint: boss.weakPoint ?? null,
       fireTimer: 1.2,
       fireInterval: 1.2,
       fireCount: 8,
@@ -2102,15 +2104,12 @@ export class BattleWorld {
     }
   }
 
-  /** 弱点判定：命中敌人的弱点部位 */
+  /** 弱点判定：命中敌人的弱点部位（V5.0 A1：按配置部位计算位置） */
   private isWeakPoint(bullet: PlayerBullet, enemy: Enemy): boolean {
-    // 弱点位于敌人机身后 1/3 处，子弹接近该区域时命中弱点
-    const dx = bullet.x - enemy.x;
-    const dy = bullet.y - enemy.y;
-    const backX = enemy.x - enemy.vx * 0.02;
-    const backY = enemy.y - enemy.vy * 0.02;
-    const d = Math.hypot(bullet.x - backX, bullet.y - backY);
-    return d <= enemy.radius * 0.8 && Math.hypot(dx, dy) > 0;
+    if (!enemy.weakPoint) return false;
+    const off = weakPointOffset(enemy);
+    const d = Math.hypot(bullet.x - (enemy.x + off.x), bullet.y - (enemy.y + off.y));
+    return d <= enemy.radius * 0.55;
   }
 
   private damageEnemy(e: Enemy, damage: number, weak: boolean): void {
@@ -2124,7 +2123,7 @@ export class BattleWorld {
       e.hp -= damage;
     }
 
-    this.events.push({ type: 'enemyHit', x: e.x, y: e.y, damage, weak });
+    this.events.push({ type: 'enemyHit', x: e.x, y: e.y, damage, weak, weakPoint: weak ? e.weakPoint : undefined });
 
     // Boss 阶段切换（PRD §4.3：HP 降至 70% / 40% 触发新弹幕模式）
     if (e.phaseThresholds.length > 0) {

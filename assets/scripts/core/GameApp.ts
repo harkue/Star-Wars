@@ -206,6 +206,12 @@ export class GameApp extends Component {
         this.lastEndlessWave = world.waveProgress.current;
         this.battleView?.showWaveAnnounce(world.waveProgress.current);
       }
+      // V5.0 A1：弱点命中播报（金色 ×2，短促）
+      for (const ev of world.drainEvents()) {
+        if (ev.type === 'enemyHit' && ev.weak) {
+          this.battleView?.showWeakHit(ev.weakPoint);
+        }
+      }
       this.hudView?.updateHud(this.buildHudState(world));
       // Boss 血条（#90）：存活 Boss 时显示血量比例与名称
       // V3.0 B3：无真 Boss 时显示精英小 Boss（中文名）

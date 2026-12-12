@@ -128,6 +128,57 @@ describe('伤害结算', () => {
   it('弱点命中造成 2 倍伤害（PRD §4.3 / 附录 A.1）', () => {
     expect(GLOBAL.weakPointDamageMultiplier).toBe(2.0);
   });
+
+  it('弱点判定按配置部位计算位置（V5.0 A1）', () => {
+    const w = makeWorld();
+    step(w, 1.0);
+    let enemy: any = null;
+    w.enemies.forEach((e) => {
+      if (!enemy) enemy = e;
+    });
+    expect(enemy).not.toBeNull();
+    const e = enemy;
+    e.weakPoint = 'core';
+    e.vx = 0;
+    e.vy = 100;
+    e.shield = 0;
+    const hpBefore = e.hp;
+
+    // core 弱点在中心：子弹打中心命中 ×2
+    w.playerBullets.add({
+      kind: 'playerBullet', alive: true,
+      x: e.x, y: e.y, vx: 0, vy: 0, radius: 6, damage: 10, pierce: 1,
+      hitIds: new Set(), splashRadius: 0, splashFactor: 0,
+      homingTarget: 0, homingTurn: 0, life: 10,
+    });
+    step(w, 0.02);
+    expect(hpBefore - e.hp).toBe(20);
+    const hit = w.drainEvents().find((ev) => ev.type === 'enemyHit');
+    expect(hit?.type === 'enemyHit' && hit.weak).toBe(true);
+    expect(hit?.type === 'enemyHit' && hit.weakPoint).toBe('core');
+  });
+
+  it('engine 弱点在机尾，偏离部位不触发 ×2（V5.0 A1）', () => {
+    const w = makeWorld();
+    step(w, 1.0);
+    let enemy: any = null;
+    w.enemies.forEach((e) => {
+      if (!enemy) enemy = e;
+    });
+    const e = enemy!;
+    e.weakPoint = 'engine';
+    e.vx = 0;
+    e.vy = 100; // 朝下飞 → 机尾在上方
+    e.shield = 0;
+    // 子弹打机首（下方）不应命中弱点
+    expect((w as any).isWeakPoint({
+      x: e.x, y: e.y + e.radius * 0.55,
+    }, e)).toBe(false);
+    // 打机尾（上方）命中弱点
+    expect((w as any).isWeakPoint({
+      x: e.x, y: e.y - e.radius * 0.55,
+    }, e)).toBe(true);
+  });
 });
 
 describe('无敌帧机制', () => {

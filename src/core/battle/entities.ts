@@ -82,6 +82,8 @@ export interface Enemy {
   /** 移动方向（用于直冲等简单行为） */
   vx: number;
   vy: number;
+  /** V5.0 A1：弱点部位（来自 config.enemies/bosses）；缺省/null = 无弱点 */
+  weakPoint?: 'engine' | 'armor' | 'core' | 'hull' | null;
   /** 开火计时 */
   fireTimer: number;
   fireInterval: number;
@@ -265,4 +267,31 @@ export function createPlayerStats(): PlayerStats {
     damageTaken: 0,
     skillUses: 0,
   };
+}
+
+/** 弱点部位中文标签（双端渲染提示共用） */
+export const WEAK_POINT_LABEL: Record<NonNullable<Enemy['weakPoint']>, string> = {
+  engine: '引擎',
+  armor: '前甲',
+  core: '核心',
+  hull: '侧腹',
+};
+
+/**
+ * V5.0 A1：弱点在敌机上的相对位置（像素，相对敌人中心）。
+ * 速度方向为「机首」朝向：engine 在机尾、armor 在机首、hull 在侧腹、core 在中心。
+ * 悬停（vx/vy 均为 0）时机首默认朝下（俯冲敌机）。
+ */
+export function weakPointOffset(e: Pick<Enemy, 'weakPoint' | 'vx' | 'vy' | 'radius'>): { x: number; y: number } {
+  const len = Math.hypot(e.vx, e.vy);
+  const fx = len > 0 ? e.vx / len : 0;
+  const fy = len > 0 ? e.vy / len : 1;
+  const r = e.radius * 0.55;
+  switch (e.weakPoint) {
+    case 'engine': return { x: -fx * r, y: -fy * r };
+    case 'armor': return { x: fx * r, y: fy * r };
+    case 'hull': return { x: fy * r, y: -fx * r };
+    case 'core': return { x: 0, y: 0 };
+    default: return { x: 0, y: 0 };
+  }
 }

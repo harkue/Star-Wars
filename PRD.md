@@ -1092,6 +1092,19 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | **V2.0** | 深空终章（累计 36 关，首通总时长 3–4 小时达成）、完整节日活动体系、往期商店 | 内容规模与时长目标达成 |
 | **V3.0** | 晶体消耗出口（突破/体力）、僚舰角色与扩展位、主炮模式、精英小 Boss、活动专属关卡与材料兑换、活动主题装饰、皮肤购买闭环、扫荡、周挑战领取 UI、突破配置展示 | 养成轴与经济闭环收口 |
 | **V4.0** | 成就系统、赛季通行证、无尽生存模式、好友幽灵竞速、护送/据点防守目标实装 | 长期留存与异步社交深化 | ✅ 已完成（F1–F5 五批次全部交付，存档 schema v12） |
+| **V5.0** | 弱点打击可视化（程序化高亮替代覆盖图，双端渲染 + 按部位判定）、双端功能对等（Cocos 兑换码并入设置）、文档与测试补强、音频台账同步 | 补齐表现缺口与工程债，弱点玩法从「只有数值」变为「可感知」 | 🔜 规划中（A1/A2/A3 三批次，见下方） |
+
+### V5.0 任务规划（2026-12 制定）
+
+> 基线审计：`config/` 已达 PRD 内容目标（37 关含 endless 锚点、6 舰、12 敌、5 Boss、17 成就、10 皮肤、4 活动），V5.0 以「补齐表现与工程债」为主题，不扩内容量。
+
+| 批次 | 目标 | 内容 | 可实施性 |
+| --- | --- | --- | --- |
+| **A1 弱点打击可视化** | 消除 PRD §7.4 覆盖图缺口（17 张 0 张），弱点玩法可感知 | ① 逻辑层：`world.ts` 弱点判定接入 `config.enemies[].weakPoint`（engine=后方 / armor=前甲 / core=核心 / hull=侧腹，`enemyHit` 事件带部位）；② Web 渲染层：敌人身上程序化弱点光圈 + 部位图标 + 命中 ×2 金色反馈；③ Cocos 渲染层：程序化 Label/Sprite 弱点提示（无需美术资源，无需 Prefab 绑定）；④ `tests/` 新增部位判定与事件断言 | 纯代码（无需生成 17 张 PNG） |
+| **A2 双端功能对等** | Web 与 Cocos 入口一致 | ① Cocos 端兑换码入口从主菜单移入设置界面（对齐 Web V4.1.7）；② 检查 `GameApp` 界面切换与 `MainMenuView` 接线；③ 浏览器/契约测试补断言 | 纯代码 |
+| **A3 文档与测试补强** | 消除工程债 | ① 更新 `web/README.md`、`assets/scripts/README.md` 陈旧「未实现」描述；② `src/core/battle/math.ts`、`pool.ts` 补单元测试；③ PRD §16.6 逐批同步 | 纯代码 |
+
+**待外部环境（不列入本轮批次）**：微信真实登录/支付与开放数据域子工程、Cocos 编辑器内 UI 布局与真机验收、音频授权采购/试听（台账命名同步可在 A3 顺带处理）、8 套皮肤美术缺口、排行榜方案决策。
 
 ### MVP 交付清单（Definition of Done）
 MVP 的目标是**验证核心手感与换舰体验**，只做能跑通闭环的最小内容。
@@ -1264,8 +1277,9 @@ src/
 | 兑换码并入设置界面（V4.1.7） | `web/index.html` + `web/main.ts` + `web/router.ts` + `web/style.css` + `tests/web-flow.test.ts` | ✅ 完成（主菜单移除「兑换码」入口图标（养成组 3 项正好填满 3 列宫格），独立 `#redeem` 界面删除，兑换码输入行 + 兑换记录列表内嵌设置界面（`.settings-divider` 分隔线与设置项区分）；`openSettings` 打开时渲染兑换记录，`router` 移除 `redeem` 界面注册；web-flow 测试同步改写（设置页内填 VIP666 → 兑换成功 → 记录出现 → 返回主菜单货币 30000 入账）；浏览器实测：主菜单无兑换码图标、设置界面兑换区块全项在 390×700 视口内、兑换流程正常） |
 | 无尽模式体验修复（V4.2.1） | `src/ui/app-flow.ts` + `web/main.ts` + `tests/endless.test.ts` | ✅ 完成（审计发现三处体验缺口：① 无尽模式消耗体力——高频重复挑战受体力墙限制，与「无尽」语义冲突，现跳过 `spendStamina`；② 无尽模式触发新手引导——解锁者必然早已完成引导，现跳过 `tutorial.trigger('stage_start')`；③ Web 结算面板「分享成绩」按钮在无尽下显示但点击无效（`vm.endless` 直接 return），现无尽分支隐藏、标准模式恢复；测试 +2 条（无尽不消耗体力/体力 0 仍可开）；浏览器实测：void-8 通关存档下按钮可用、开局→阵亡→结算「分享成绩」隐藏、体力 60/60 全程未扣） |
 | 无尽模式计进口径对齐（V4.2.2） | `src/ui/app-flow.ts` + `web/main.ts` + `tests/endless.test.ts` | ✅ 完成（审计发现两处口径缺口：① Web HUD 得分用 `calculateLiveScore`（普通关卡口径），与结算无尽分（存活×10+击杀×5）不一致——玩家战中看 1234、结算看 456，现无尽分支 HUD 同步 `endlessScore` 实时口径；② 无尽击杀/擦弹不进成就统计——`recordBattleResult` 只统计胜利局而无尽永远失败结算，现结算分支直接累计 `totalKills`/`totalGraze`/`shipsUsed`（`noDamageStages` 不记）；测试 +1 条；浏览器实测：HUD 得分 15（1.5s×10）与结算一致） |
+| 弱点打击可视化（V5.0 A1） | `src/core/battle/entities.ts` + `src/core/battle/world.ts` + `web/main.ts` + `assets/scripts/battle/BattleView.ts` + `assets/scripts/core/GameApp.ts` + `tests/battle.test.ts` | ✅ 完成（消除 PRD §7.4 覆盖图缺口——此前 17 张要求实际 0 张且代码无引用；采用程序化渲染替代：① `Enemy` 新增可选 `weakPoint` 字段（来自 config.enemies/bosses），`weakPointOffset` 按部位计算机首/机尾/侧腹/核心位置，弱点判定从「机身后 1/3 通用几何」改为按配置部位；② `enemyHit` 事件携带 `weakPoint`，Web 端画脉动金色光圈 + 命中「弱点 ×2」飘字，Cocos 端程序化 Label「◎部位」常驻 + 金色命中播报；③ 测试 +2 条（按部位位置判定/机尾命中机首不命中）；浏览器实测金色光圈在敌人身上渲染无报错；无需美术资源 / Prefab 绑定） |
 
-**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（736 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
+**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（738 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 

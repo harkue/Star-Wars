@@ -8,6 +8,7 @@
  * - 弹幕使用图集合批渲染
  */
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { WEAK_POINT_LABEL, weakPointOffset } from '../../../src/core/battle/entities.ts';
 import type { BattleWorld } from '../../../src/core/battle/world.ts';
 import { SCREEN } from '../../../src/core/types.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
@@ -124,16 +125,24 @@ export class BattleView extends Component {
     this.showAnnounce(`BOSS 来袭 · ${name}`, 'boss');
   }
 
+  /** V5.0 A1：弱点命中播报（金色 ×2，短促） */
+  showWeakHit(weakPoint?: 'engine' | 'armor' | 'core' | 'hull' | null): void {
+    const label = weakPoint ? WEAK_POINT_LABEL[weakPoint] : '';
+    this.showAnnounce(`${label ? label + ' ' : ''}弱点 ×2`, 'weak');
+  }
+
   /** 通用播报（kind 区分配色与时长） */
-  private showAnnounce(text: string, kind: 'wave' | 'boss'): void {
+  private showAnnounce(text: string, kind: 'wave' | 'boss' | 'weak'): void {
     if (!this.announceLabel) return;
     this.announceLabel.string = text;
     this.announceLabel.color =
       kind === 'boss'
         ? { r: 255, g: 90, b: 90, a: 255 }
-        : { r: 76, g: 224, b: 255, a: 255 };
+        : kind === 'weak'
+          ? { r: 255, g: 211, b: 77, a: 255 }
+          : { r: 76, g: 224, b: 255, a: 255 };
     this.announceLabel.node.active = true;
-    this.announceTimer = kind === 'boss' ? 1.8 : 1.4;
+    this.announceTimer = kind === 'boss' ? 1.8 : kind === 'weak' ? 0.6 : 1.4;
   }
 
   /** 播报倒计时（每帧调用，syncBattle 内） */
@@ -258,6 +267,21 @@ export class BattleView extends Component {
   private enemyCursor = 0;
   private enemyNodes: Node[] = [];
 
+  /** V5.0 A1：取得（必要时程序化创建）敌人节点上的弱点提示标签 */
+  private ensureWeakHint(node: Node): Node {
+    const existing = node.getChildByName('weak_hint');
+    if (existing) return existing;
+    const hint = new Node('weak_hint');
+    hint.addComponent(UITransform).setContentSize(80, 24);
+    const label = hint.addComponent(Label);
+    label.string = '';
+    label.fontSize = 14;
+    label.color = { r: 255, g: 211, b: 77, a: 255 };
+    hint.active = false;
+    node.addChild(hint);
+    return hint;
+  }
+
   private recycleEnemies(world: BattleWorld): void {
     let index = 0;
     world.enemies.forEach((e) => {
@@ -273,6 +297,17 @@ export class BattleView extends Component {
       if (bar) {
         const ratio = Math.max(0, e.hp / e.maxHp);
         bar.setScale(ratio, 1, 1);
+      }
+      // V5.0 A1：弱点程序化提示（无需美术覆盖图 / Prefab 绑定）
+      const weakNode = this.ensureWeakHint(node);
+      if (e.weakPoint) {
+        const off = weakPointOffset(e);
+        weakNode.setPosition(off.x * this.scaleFactor, off.y * this.scaleFactor, 0);
+        const label = weakNode.getComponent(Label);
+        if (label) label.string = `◎${WEAK_POINT_LABEL[e.weakPoint]}`;
+        weakNode.active = true;
+      } else {
+        weakNode.active = false;
       }
       index += 1;
     });
