@@ -171,24 +171,24 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       await page.waitForTimeout(200);
       expect(await isVisible(page, 'main-menu')).toBe(true);
 
-      // ── 7. 设置页 ──
+      // ── 7. 设置页（含兑换码区块，V4.1.7 兑换码并入设置） ──
       await page.locator('#btn-settings').click();
       await page.waitForTimeout(200);
       expect(await isVisible(page, 'settings')).toBe(true);
+      expect(await isVisible(page, 'redeem-code')).toBe(true);
       await page.locator('#set-quality').selectOption('low');
       expect(await page.locator('#settings-message').textContent()).toContain('设置已保存');
-      await page.locator('#btn-restart-tutorial').click();
-      expect(await page.locator('#settings-message').textContent()).toContain('新手引导');
-      await page.locator('#btn-settings-back').click();
 
-      // ── 8. 兑换码 → 商店 ──
-      await page.locator('#btn-redeem').click();
-      expect(await isVisible(page, 'redeem')).toBe(true);
+      // ── 8. 兑换码（设置界面内） ──
       await page.locator('#redeem-code').fill('VIP666');
       await page.locator('#btn-redeem-code').click();
       expect(await page.locator('#redeem-message').textContent()).toContain('兑换成功');
       expect(await page.locator('#redeem-history .rank-item').count()).toBeGreaterThan(0);
-      await page.locator('#btn-redeem-back').click();
+      await page.locator('#btn-restart-tutorial').click();
+      expect(await page.locator('#settings-message').textContent()).toContain('新手引导');
+      await page.locator('#btn-settings-back').click();
+      await page.waitForTimeout(200);
+      expect(await isVisible(page, 'main-menu')).toBe(true);
 
       await page.locator('#btn-shop').click();
       expect(await isVisible(page, 'shop')).toBe(true);

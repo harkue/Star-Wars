@@ -749,8 +749,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 9. 图鉴（舰船 / 敌人 / Boss 收集）
 10. 排行榜页（好友榜 / 好友排行总览 / 分享成绩）
 11. 皮肤商店（舰船皮肤 / 节日限定 / 主题套装）
-12. 兑换码页（输入框 / 错误提示 / 兑换历史）
-13. 设置页（画质、震动、音量、按键方案）
+12. 设置页（画质、震动、音量、按键方案；V4.1.7 起兑换码功能并入本页：输入框 / 错误提示 / 兑换历史）
 
 ---
 
@@ -1262,6 +1261,7 @@ src/
 | Cocos 货币图标化 + Boss 出场播报（V4.1.4） | `assets/scripts/ui/CurrencyChip.ts`（新建）+ ShopView/ShopItem/PastShopItem/BattlePassView/ShipyardItem/StageBriefingView/AchievementItem + `cc-stub.ts` + `src/core/battle/world.ts` + `web/main.ts` + `assets/scripts/battle/BattleView.ts` + `assets/scripts/core/GameApp.ts` + `tests/boss.test.ts` | ✅ 完成（Cocos 端货币文本同 Web 对齐图标 chip：`CurrencyChip.ts` 程序化创建图标 Sprite + 数值 Label，ShopView 货币栏、ShopItem/PastShopItem 价格、BattlePassView 购买按钮与轨道奖励、ShipyardItem 突破消耗、StageBriefingView 扫荡奖励、AchievementItem 奖励文本（中文格式解析）；cc-stub 补真实 API（removeFromParent/position/setAnchorPoint/Sprite.SizeMode/Label.fontSize）；Boss 出场补 `bossEnter` 事件：Web 红色「BOSS 来袭 · 名称」大字（1.8s 渐隐 + 警报 + 震动）、Cocos `showBossAnnounce` 复用播报节点、GameApp 按 bossId 变化触发；boss 测试 +2 条；Boss 全量审计：5 Boss 配置/贴图/技能/阶段/掉落/双端 HUD 完整，弱点高亮覆盖图仍为缺口待决策） |
 | 僚舰编队描述优化（V4.1.5） | `src/core/ship/escorts.ts` + `web/main.ts` + `web/style.css` + `web/index.html` | ✅ 完成（`listEscortRoles` 返回值扩展 `stats`（damageRatio/bulletSpeedRatio/fireInterval/shieldBonusRatio/repairPerSecond）；Web 僚舰编队：舰型下拉显示中文名（「铁砧 Anvil」等）而非原始 ID，角色 option 附 `title` 描述，每行新增 `.escort-desc` 实时描述行（舰名 · 角色名　角色描述 + 火力/弹速/射速/护盾/修复具体数值，随舰型与角色切换实时刷新）；简报标题下加编队说明 tip；浏览器实测：中文名下拉、角色描述、描述行随角色切换更新（guardian 显示护盾 +15%，support 显示修复 1.2/s）） |
 | 分享浮层按钮修复（V4.1.6） | `web/style.css` + `web/index.html` + `web/main.ts` | ✅ 完成（根因：分享卡 canvas 540×840 + 标题 + 按钮总高超矮屏视口，`#share-overlay` 固定定位 flex 居中无滚动，「下载卡片/关闭」按钮被裁出可视区——用户只看到卡片图片；修复：浮层 `overflow-y: auto` + padding、panel `margin: auto` 防顶部裁切、canvas `max-height: calc(100vh - 240px)` 为按钮留空间；新增「分享」按钮——`navigator.share` 可用时分享卡片图片 + 模板化文案并触发每日首次分享奖励，不支持时禁用并提示走下载；真实流程浏览器实测：战败结算 → 点分享 → 三按钮（分享/下载卡片/关闭）390×620 视口全部可见可点） |
+| 兑换码并入设置界面（V4.1.7） | `web/index.html` + `web/main.ts` + `web/router.ts` + `web/style.css` + `tests/web-flow.test.ts` | ✅ 完成（主菜单移除「兑换码」入口图标（养成组 3 项正好填满 3 列宫格），独立 `#redeem` 界面删除，兑换码输入行 + 兑换记录列表内嵌设置界面（`.settings-divider` 分隔线与设置项区分）；`openSettings` 打开时渲染兑换记录，`router` 移除 `redeem` 界面注册；web-flow 测试同步改写（设置页内填 VIP666 → 兑换成功 → 记录出现 → 返回主菜单货币 30000 入账）；浏览器实测：主菜单无兑换码图标、设置界面兑换区块全项在 390×700 视口内、兑换流程正常） |
 
 **验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（733 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 

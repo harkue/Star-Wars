@@ -23,7 +23,6 @@ export type WebScreen =
   | 'shipyard'
   | 'collection'
   | 'shop'
-  | 'redeem'
   | 'signin'
   | 'daily'
   | 'events'
@@ -51,7 +50,6 @@ export class WebRouter {
     this.register('shipyard', 'shipyard');
     this.register('collection', 'collection');
     this.register('shop', 'shop');
-    this.register('redeem', 'redeem');
     this.register('signin', 'signin');
     this.register('daily', 'daily');
     this.register('events', 'events');

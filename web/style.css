@@ -2532,6 +2532,13 @@ button.success-flash {
   accent-color: var(--cyan);
 }
 
+/* V4.1.7：兑换码区块与设置项之间的分隔线 */
+.settings-divider {
+  height: 1px;
+  margin: 4px 0 2px;
+  background: var(--border-soft);
+}
+
 /* ── 窄屏 ── */
 
 @media (max-width: 900px) {

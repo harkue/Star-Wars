@@ -27,7 +27,7 @@ import { listActiveEventStages, getEventConfig, themeForBattle } from '../src/co
 import type { EventConfig } from '../src/core/event/index.ts';
 import { calculateLiveScore } from '../src/core/score/index.ts';
 import { getShopConfig } from '../src/core/shop/index.ts';
-import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track, trackRedeem } from '../src/core/analytics/index.ts';
+import { initAnalytics, HttpTransport, ConsoleTransport, EVENTS, track } from '../src/core/analytics/index.ts';
 import { pushSave } from '../src/core/save/cloud-sync.ts';
 import { resolvePlayerImagePath, resolvePlayerImage } from '../src/ui/player-image.ts';
 import { Effects, EFFECT_COLORS } from './effects.ts';
@@ -2448,14 +2448,6 @@ function openShop(): void {
   renderShop(true);
 }
 
-/** 打开兑换码 */
-function openRedeem(): void {
-  session.openRedeem();
-  trackRedeem('entry_show');
-  router.show('redeem');
-  renderRedeemHistory();
-}
-
 /** 打开排行榜 */
 function openLeaderboard(): void {
   session.openLeaderboard();
@@ -2464,12 +2456,13 @@ function openLeaderboard(): void {
   void renderLeaderboard();
 }
 
-/** 打开设置 */
+/** 打开设置（V4.1.7：兑换码区块并入本界面） */
 function openSettings(): void {
   session.openSettings();
   track(EVENTS.SETTINGS_SHOW);
   router.show('settings');
   renderSettings();
+  renderRedeemHistory();
 }
 
 /** 打开每日签到 */
@@ -3078,7 +3071,6 @@ async function boot(): Promise<void> {
   document.getElementById('btn-shipyard')!.addEventListener('click', openShipyard);
   document.getElementById('btn-collection')!.addEventListener('click', openCollection);
   document.getElementById('btn-shop')!.addEventListener('click', openShop);
-  document.getElementById('btn-redeem')!.addEventListener('click', openRedeem);
   document.getElementById('btn-signin')!.addEventListener('click', openSignIn);
   document.getElementById('btn-daily')!.addEventListener('click', openDailyChallenge);
   document.getElementById('btn-events')!.addEventListener('click', openEvents);
@@ -3095,7 +3087,6 @@ async function boot(): Promise<void> {
   document.getElementById('btn-yard-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-coll-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-shop-back')!.addEventListener('click', openMainMenu);
-  document.getElementById('btn-redeem-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-signin-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-daily-back')!.addEventListener('click', openMainMenu);
   document.getElementById('btn-events-back')!.addEventListener('click', openMainMenu);
