@@ -64,6 +64,8 @@ export class SettingsView extends Component {
 
   // ── 其他 ──
   @property(Node) restartTutorialButton: Node | null = null;
+  /** V5.0 A2：兑换码入口（对齐 Web V4.1.7，主菜单不再暴露入口） */
+  @property(Node) redeemEntryButton: Node | null = null;
   @property(Label) messageLabel: Label | null = null;
 
   // ── 运行时 ──
@@ -74,6 +76,8 @@ export class SettingsView extends Component {
   onChanged: ((patch: Partial<SaveSettings>) => void) | null = null;
   /** 重看新手引导回调 */
   onRestartTutorial: (() => void) | null = null;
+  /** V5.0 A2：兑换码入口回调（由 GameApp 注入，跳转 redeem 界面） */
+  onOpenRedeem: (() => void) | null = null;
 
   override onLoad(): void {
     this.current = null;
@@ -170,6 +174,11 @@ export class SettingsView extends Component {
   /** 触发重看新手引导 */
   restartTutorial(): void {
     this.onRestartTutorial?.();
+  }
+
+  /** V5.0 A2：从设置界面进入兑换码 */
+  openRedeem(): void {
+    this.onOpenRedeem?.();
   }
 
   /** 显示提示 */

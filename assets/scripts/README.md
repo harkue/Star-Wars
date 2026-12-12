@@ -169,7 +169,8 @@ GameSession（纯 TS）
 | 舰船坞条目 | `onConfirmShip(shipId)` | 选中并返回 |
 | 关卡准备「开始」 | `onStartBattle(stageId)` | 开战（跳过过场） |
 | 结算「再来一局」 | `onRetry()` | 重打本关 |
-| 任意「返回」 | `onBackToMenu()` | 回主菜单 |
+| 设置「兑换码」 | `onOpenRedeem()` | V5.0 A2：兑换码入口并入设置界面（对齐 Web V4.1.7；主菜单不再绑定该入口） |
+| 任意「返回」 | `onBackToMenu()` | 回主菜单；从兑换码页返回时回设置界面 |
 
 **注意**：界面组件的刷新方法命名为 `render` / `renderList` 而非 `update`，
 因为 `update(dt)` 是 Cocos `Component` 的生命周期方法，同名会冲突。

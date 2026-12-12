@@ -149,6 +149,10 @@ export class GameApp extends Component {
       this.settingsView.onRestartTutorial = () => {
         this.session.restartTutorial();
       };
+      // V5.0 A2：兑换码入口从主菜单移入设置界面
+      this.settingsView.onOpenRedeem = () => {
+        this.session.openRedeem();
+      };
     }
 
     // 战斗结束 → 刷新结算页
@@ -616,7 +620,17 @@ export class GameApp extends Component {
       this.onRequestQuit();
       return;
     }
+    // V5.0 A2：兑换码是设置界面的子流程，返回时回设置而非主菜单
+    if (this.session.screens.screen === 'redeem') {
+      this.session.openSettings();
+      return;
+    }
     this.session.backToMenu();
+  }
+
+  /** V5.0 A2：设置界面 → 兑换码（编辑器按钮绑定；对齐 Web V4.1.7） */
+  onOpenRedeem(): void {
+    this.session.openRedeem();
   }
 
   /** 战斗中请求退出（编辑器按钮 / Esc 均可绑定到本方法） */
