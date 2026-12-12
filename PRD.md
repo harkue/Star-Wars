@@ -1092,7 +1092,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | **V2.0** | 深空终章（累计 36 关，首通总时长 3–4 小时达成）、完整节日活动体系、往期商店 | 内容规模与时长目标达成 |
 | **V3.0** | 晶体消耗出口（突破/体力）、僚舰角色与扩展位、主炮模式、精英小 Boss、活动专属关卡与材料兑换、活动主题装饰、皮肤购买闭环、扫荡、周挑战领取 UI、突破配置展示 | 养成轴与经济闭环收口 |
 | **V4.0** | 成就系统、赛季通行证、无尽生存模式、好友幽灵竞速、护送/据点防守目标实装 | 长期留存与异步社交深化 | ✅ 已完成（F1–F5 五批次全部交付，存档 schema v12） |
-| **V5.0** | 弱点打击可视化（程序化高亮替代覆盖图，双端渲染 + 按部位判定）、双端功能对等（Cocos 兑换码并入设置）、文档与测试补强、音频台账同步 | 补齐表现缺口与工程债，弱点玩法从「只有数值」变为「可感知」 | 🔜 规划中（A1/A2/A3 三批次，见下方） |
+| **V5.0** | 弱点打击可视化（程序化高亮替代覆盖图，双端渲染 + 按部位判定）、双端功能对等（Cocos 兑换码并入设置）、文档与测试补强、音频台账同步 | 补齐表现缺口与工程债，弱点玩法从「只有数值」变为「可感知」 | ✅ 已完成（A1/A2/A3 三批次全部交付；音频台账采购/试听属外部环境，不列入本轮） |
 
 ### V5.0 任务规划（2026-12 制定）
 
@@ -1279,8 +1279,9 @@ src/
 | 无尽模式计进口径对齐（V4.2.2） | `src/ui/app-flow.ts` + `web/main.ts` + `tests/endless.test.ts` | ✅ 完成（审计发现两处口径缺口：① Web HUD 得分用 `calculateLiveScore`（普通关卡口径），与结算无尽分（存活×10+击杀×5）不一致——玩家战中看 1234、结算看 456，现无尽分支 HUD 同步 `endlessScore` 实时口径；② 无尽击杀/擦弹不进成就统计——`recordBattleResult` 只统计胜利局而无尽永远失败结算，现结算分支直接累计 `totalKills`/`totalGraze`/`shipsUsed`（`noDamageStages` 不记）；测试 +1 条；浏览器实测：HUD 得分 15（1.5s×10）与结算一致） |
 | 弱点打击可视化（V5.0 A1） | `src/core/battle/entities.ts` + `src/core/battle/world.ts` + `web/main.ts` + `assets/scripts/battle/BattleView.ts` + `assets/scripts/core/GameApp.ts` + `tests/battle.test.ts` | ✅ 完成（消除 PRD §7.4 覆盖图缺口——此前 17 张要求实际 0 张且代码无引用；采用程序化渲染替代：① `Enemy` 新增可选 `weakPoint` 字段（来自 config.enemies/bosses），`weakPointOffset` 按部位计算机首/机尾/侧腹/核心位置，弱点判定从「机身后 1/3 通用几何」改为按配置部位；② `enemyHit` 事件携带 `weakPoint`，Web 端画脉动金色光圈 + 命中「弱点 ×2」飘字，Cocos 端程序化 Label「◎部位」常驻 + 金色命中播报；③ 测试 +2 条（按部位位置判定/机尾命中机首不命中）；浏览器实测金色光圈在敌人身上渲染无报错；无需美术资源 / Prefab 绑定） |
 | Cocos 兑换码入口并入设置（V5.0 A2） | `assets/scripts/ui/SettingsView.ts` + `assets/scripts/core/GameApp.ts` + `assets/scripts/README.md` | ✅ 完成（对齐 Web V4.1.7：Cocos 端保留独立 `RedeemLayer` 骨架，但主菜单不再绑定兑换码入口；`SettingsView` 新增 `redeemEntryButton` 属性与 `onOpenRedeem` 回调，`GameApp` 注入跳转 + 提供 `onOpenRedeem()` 编辑器绑定方法；`onBackToMenu()` 从 redeem 页返回时回设置界面而非主菜单；README 按钮绑定表同步。Cocos 场景按钮连线仍需编辑器实操，代码层接口已就绪） |
+| 文档同步与测试补强（V5.0 A3） | `web/README.md` + `assets/scripts/README.md` + `tests/battle-math-pool.test.ts` | ✅ 完成（修复两处 README 陈旧描述：Web 版「主菜单/舰船坞等未实现」→ 已实现完整试玩版；Cocos 版「尚未实现界面」→ 覆盖现状表（含待编辑器接线说明）；新增 `math.ts`/`pool.ts` 直接单元测试 8 条——向量/距离/圆重叠/角度/路径端点/Rng 可复现、ObjectPool 复用与分配计数、ActiveList compact 与 O(1) 计数；测试总数 746） |
 
-**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（738 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
+**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（746 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 

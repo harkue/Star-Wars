@@ -175,13 +175,16 @@ GameSession（纯 TS）
 **注意**：界面组件的刷新方法命名为 `render` / `renderList` 而非 `update`，
 因为 `update(dt)` 是 Cocos `Component` 的生命周期方法，同名会冲突。
 
-## 8. 尚未实现的表现层
+## 8. 表现层覆盖现状
 
-| 界面 | 逻辑支撑 | 备注 |
+逻辑层与组件层均已就绪；**接口一致性与按钮连线仍需在 Cocos Creator 编辑器内完成**（一键搭建扩展可生成场景骨架与组件绑定，但 UI 布局 / 贴图 / 事件连线需人工核验）：
+
+| 界面 | 组件 | 状态 |
 | --- | --- | --- |
-| 星系地图 | `computeUnlockedStages` | 需要星系地图数据（§5.1 四层结构） |
-| 图鉴 / 排行榜 / 商店 / 兑换码 | `src/platform` | 依赖后端 |
-| 签到 / 每日挑战 | `src/core/stage/signin.ts`、`daily-challenge.ts` | 逻辑已就绪，缺界面组件 |
+| 星系地图 | `GameApp.renderStageMap()` + `router` 节点 | ✅ 节点化地图与关卡按钮已接线（数据来自 `computeUnlockedStages` / `config/stages.json`） |
+| 图鉴 / 排行榜 / 商店 / 兑换码 | `CollectionView` / `LeaderboardView` / `ShopView` / `RedeemView` | ✅ 组件与渲染接线就绪；兑换码入口已并入设置界面（V5.0 A2）；排行榜依赖后端，离线回退本地榜 |
+| 签到 / 每日挑战 / 周挑战 | `SignInView`（双模式复用） | ✅ 组件就绪，红点 / 领取 / 任务进度接线完成 |
+| 节日活动 / 成就 / 通行证 | `EventsView` / `AchievementView` / `BattlePassView` | ✅ 组件就绪；活动与成就逻辑层配置驱动 |
+| 无尽生存 / 弱点高亮 | `MainMenuView` 入口 / `BattleView` 程序化 Label | ✅ 逻辑与渲染就绪（V4.0 F3 / V5.0 A1），无需 Prefab 绑定 |
 
-建议先用纯色块占位跑通「主菜单 → 舰船坞 → 战斗 → 结算」闭环，
-验证手感后再替换美术资源。
+编辑器内需核验：各 Layer 节点布局与贴图、所有按钮事件连线到 `GameApp` 对应 `on*` 方法、场景脚本参数展开。完成后即可真机预览与微信开发者工具验收。
