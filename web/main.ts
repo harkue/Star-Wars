@@ -1774,8 +1774,8 @@ function renderWeaponModes(): void {
 }
 
 /**
- * 渲染僚舰编队（V3.0 B1）
- * 每个僚舰位：选择僚舰舰型 + 选择角色定位
+ * 渲染僚舰编队（V3.0 B1；V4.1.5 描述优化）
+ * 每个僚舰位：选择僚舰舰型（中文名）+ 选择角色定位（含描述）
  */
 function renderEscorts(): void {
   const container = document.getElementById('escort-list');
@@ -1789,13 +1789,14 @@ function renderEscorts(): void {
   }
 
   const mainShip = save.snapshot.selectedShip;
+  const shipNames = loadConfig().ships;
 
   for (let i = 0; i < state.slots; i++) {
     const assigned = state.assigned[i];
     const row = document.createElement('div');
     row.className = 'escort-row';
 
-    // 僚舰舰型选择
+    // 僚舰舰型选择（显示中文名而非原始 ID）
     const shipSelect = document.createElement('select');
     shipSelect.className = 'escort-ship-select';
     const empty = document.createElement('option');
@@ -1806,22 +1807,45 @@ function renderEscorts(): void {
       if (shipId === mainShip) continue;
       const opt = document.createElement('option');
       opt.value = shipId;
-      opt.textContent = shipId;
+      opt.textContent = shipNames.get(shipId)?.name ?? shipId;
       shipSelect.appendChild(opt);
     }
     shipSelect.value = assigned?.shipId ?? '';
 
-    // 角色选择
+    // 角色选择（option 附描述提示）
     const roleSelect = document.createElement('select');
     roleSelect.className = 'escort-role-select';
     for (const role of state.roles) {
       const opt = document.createElement('option');
       opt.value = role.id;
       opt.textContent = role.name;
+      opt.title = role.description;
       roleSelect.appendChild(opt);
     }
     roleSelect.value = assigned?.role ?? 'gunner';
     roleSelect.disabled = !assigned;
+
+    // 实时描述：舰型 + 角色行为说明（含具体数值）
+    const desc = document.createElement('div');
+    desc.className = 'escort-desc';
+    const updateDesc = (): void => {
+      const shipId = shipSelect.value;
+      const roleId = roleSelect.value;
+      if (!shipId) {
+        desc.textContent = '选择僚舰舰型';
+        return;
+      }
+      const shipName = shipNames.get(shipId)?.name ?? shipId;
+      const role = state.roles.find((r) => r.id === roleId);
+      if (!role) return;
+      const s = role.stats;
+      const pct = (r: number): string => `${Math.round(r * 100)}%`;
+      const parts: string[] = [`火力 ${pct(s.damageRatio)}`, `弹速 ${pct(s.bulletSpeedRatio)}`, `射速 ${s.fireInterval}s`];
+      if (s.shieldBonusRatio > 0) parts.push(`护盾 +${pct(s.shieldBonusRatio)}`);
+      if (s.repairPerSecond > 0) parts.push(`修复 ${s.repairPerSecond}/s`);
+      desc.textContent = `${shipName} · ${role.name}　${role.description}（${parts.join(' · ')}）`;
+    };
+    updateDesc();
 
     shipSelect.addEventListener('change', () => {
       const next = state.assigned.map((a) => a.shipId);
@@ -1848,7 +1872,7 @@ function renderEscorts(): void {
       renderEscorts();
     });
 
-    row.append(shipSelect, roleSelect);
+    row.append(shipSelect, roleSelect, desc);
     container.appendChild(row);
   }
 }

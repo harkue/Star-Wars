@@ -46,18 +46,35 @@ export function getEscortRole(role: string): EscortRoleConfig {
   return cfg.roles[role as EscortRole] ?? cfg.roles.gunner;
 }
 
-/** 全部可选角色（UI 展示用） */
+/** 全部可选角色（UI 展示用，含数值统计） */
 export function listEscortRoles(): {
   id: EscortRole;
   name: string;
   description: string;
+  stats: {
+    damageRatio: number;
+    bulletSpeedRatio: number;
+    fireInterval: number;
+    shieldBonusRatio: number;
+    repairPerSecond: number;
+  };
 }[] {
   const cfg = getEscortsConfig();
-  return (Object.keys(cfg.roles) as EscortRole[]).map((id) => ({
-    id,
-    name: cfg.roles[id].name,
-    description: cfg.roles[id].description,
-  }));
+  return (Object.keys(cfg.roles) as EscortRole[]).map((id) => {
+    const r = cfg.roles[id];
+    return {
+      id,
+      name: r.name,
+      description: r.description,
+      stats: {
+        damageRatio: r.damageRatio,
+        bulletSpeedRatio: r.bulletSpeedRatio,
+        fireInterval: r.fireInterval,
+        shieldBonusRatio: r.shieldBonusRatio,
+        repairPerSecond: r.repairPerSecond,
+      },
+    };
+  });
 }
 
 /** 当前可用僚舰位总数（基础位 + 已购额外位） */

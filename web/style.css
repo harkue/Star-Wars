@@ -1609,8 +1609,17 @@ button.link {
 
 .escort-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+/* V4.1.5：僚舰实时描述（舰型 + 角色行为说明） */
+.escort-desc {
+  flex: 1 1 100%;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .escort-row select {
