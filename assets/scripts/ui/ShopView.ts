@@ -14,6 +14,7 @@ import { _decorator, Component, Node, Label } from 'cc';
 import type { ShopEntry, PurchaseResult } from '../../../src/core/shop/index.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
 import { ShopItem } from './ShopItem.ts';
+import { createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -40,6 +41,8 @@ export class ShopView extends Component {
 
   // ── 运行时 ──
   private items: ShopItem[] = [];
+  /** V4.1.3：货币栏 chip（重复渲染时清理） */
+  private currencyChips: Node[] = [];
   private currentEntries: ShopEntry[] = [];
   private messageTimer = 0;
   private message: string = '';
@@ -60,10 +63,21 @@ export class ShopView extends Component {
 
   /** 刷新商店 */
   render(currencies: SaveData['currencies'], entries: ShopEntry[], filterName = '全部'): void {
-    if (this.starCoinLabel) this.starCoinLabel.string = String(currencies.starCoin);
-    if (this.alloyLabel) this.alloyLabel.string = String(currencies.alloy);
-    if (this.crystalLabel) this.crystalLabel.string = String(currencies.crystal);
-    if (this.skinShardLabel) this.skinShardLabel.string = String(currencies.skinShard);
+    // V4.1.3：货币栏改为图标 chip（标签仅数值，名称由图标表达）
+    for (const stale of this.currencyChips) stale.removeFromParent();
+    this.currencyChips = [];
+    const barEntries: [Node, string, string][] = [];
+    if (this.starCoinLabel) barEntries.push([this.starCoinLabel.node, CURRENCY_ICON_IDS.starCoin ?? 'coin', String(currencies.starCoin)]);
+    if (this.alloyLabel) barEntries.push([this.alloyLabel.node, CURRENCY_ICON_IDS.alloy ?? 'alloy', String(currencies.alloy)]);
+    if (this.crystalLabel) barEntries.push([this.crystalLabel.node, CURRENCY_ICON_IDS.crystal ?? 'crystal', String(currencies.crystal)]);
+    if (this.skinShardLabel) barEntries.push([this.skinShardLabel.node, CURRENCY_ICON_IDS.skinShard ?? 'star', String(currencies.skinShard)]);
+    for (const [labelNode, iconId, value] of barEntries) {
+      labelNode.active = false;
+      const holder = labelNode.parent ?? this.node;
+      const chip = createCurrencyChip(holder, iconId, value);
+      chip.setPosition(labelNode.position);
+      this.currencyChips.push(chip);
+    }
     if (this.filterLabel) this.filterLabel.string = filterName;
 
     this.currentEntries = entries;

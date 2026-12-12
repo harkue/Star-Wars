@@ -106,6 +106,8 @@ export class GameApp extends Component {
   private shareAdapter: WechatShareAdapter | null = null;
   /** V4.0 F3：上一帧无尽波数（波数推进时触发播报；进战斗时重置） */
   private lastEndlessWave = 0;
+  /** V4.1.4：上一帧 Boss id（新 Boss 出场时触发播报；进战斗时重置） */
+  private lastBossId = '';
 
   override onLoad(): void {
     const storage = this.createStorage();
@@ -211,6 +213,14 @@ export class GameApp extends Component {
       const miniBoss = world.miniBoss;
       const focus =
         boss && boss.alive ? boss : miniBoss && miniBoss.alive ? miniBoss : null;
+      // V4.1.4：Boss 出场播报（新 Boss 出现时触发）
+      if (focus?.bossId && focus.bossId !== this.lastBossId) {
+        this.lastBossId = focus.bossId;
+        const cfg = loadConfig();
+        this.battleView?.showBossAnnounce(
+          cfg.bosses.get(focus.bossId)?.name ?? focus.bossId,
+        );
+      }
       if (focus) {
         const cfg = loadConfig();
         const name = focus.bossId
@@ -279,6 +289,8 @@ export class GameApp extends Component {
         break;
 
       case 'battle':
+        // V4.1.4：Boss 出场跟踪重置（本局新 Boss 出现时播报）
+        this.lastBossId = '';
         // 开战按装备状态加载玩家涂装（#52：皮肤优先，缺资源回退默认）
         this.battleView?.setPlayerImage(
           this.save.snapshot.ships,

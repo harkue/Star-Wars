@@ -9,13 +9,15 @@
  */
 import { _decorator, Component, Node, Label } from 'cc';
 import type { BattlePassView as BattlePassViewData } from '../../../src/core/battlepass/index.ts';
+import { appendRewardChips, createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
 /** 轨道条目数据 */
 interface PassEntryData {
   level: number;
-  rewardsText: string;
+  /** V4.1.3：结构化奖励（渲染为货币图标 chip） */
+  rewardsRaw: Record<string, number>;
   claimed: boolean;
   canClaim: boolean;
   locked: boolean;
@@ -38,6 +40,8 @@ export class BattlePassView extends Component {
 
   private freeItems: Node[] = [];
   private paidItems: Node[] = [];
+  /** V4.1.3：购买按钮价格 chip（重复渲染时清理） */
+  private priceChip: Node | null = null;
 
   override onLoad(): void {
     this.freeItems = [];
@@ -59,7 +63,18 @@ export class BattlePassView extends Component {
       this.purchaseButton.active = !view.paid;
     }
     if (this.purchaseLabel) {
-      this.purchaseLabel.string = view.paid ? '已购买付费轨' : `购买通行证（${view.passPrice} 星币）`;
+      if (view.paid) {
+        this.purchaseLabel.string = '已购买付费轨';
+      } else {
+        // V4.1.3：价格改为货币图标 chip（替代「N 星币」纯文本）
+        this.purchaseLabel.string = '购买通行证';
+        if (this.priceChip) this.priceChip.removeFromParent();
+        this.priceChip = createCurrencyChip(
+          this.purchaseLabel.node.parent ?? this.node,
+          CURRENCY_ICON_IDS.starCoin ?? 'coin',
+          view.passPrice.toLocaleString(),
+        );
+      }
     }
 
     this.renderTrack(
@@ -68,7 +83,7 @@ export class BattlePassView extends Component {
       this.freeItems,
       view.freeTrack.map((e) => ({
         level: e.level,
-        rewardsText: this.rewardsText(e.rewards),
+        rewardsRaw: e.rewards,
         claimed: e.claimed,
         canClaim: e.affordable && e.level <= view.level,
         locked: false,
@@ -80,7 +95,7 @@ export class BattlePassView extends Component {
       this.paidItems,
       view.paidTrack.map((e) => ({
         level: e.level,
-        rewardsText: this.rewardsText(e.rewards),
+        rewardsRaw: e.rewards,
         claimed: e.claimed,
         canClaim: view.paid && e.level <= view.level,
         locked: !view.paid,
@@ -115,7 +130,17 @@ export class BattlePassView extends Component {
       const rewardsLabel = node.getChildByName('rewards')?.getComponent(Label);
       const claimNode = node.getChildByName('claim');
       if (levelLabel) levelLabel.string = String(entry.level);
-      if (rewardsLabel) rewardsLabel.string = entry.rewardsText;
+      if (rewardsLabel) {
+        // V4.1.3：轨道奖励改为货币图标 chip（替代「星币 ×600」纯文本）
+        rewardsLabel.node.active = false;
+        const holder = rewardsLabel.node.parent ?? node;
+        // 清理上一轮渲染的 chip 容器（模板节点复用）
+        const stale = holder.getChildByName('reward-chips');
+        if (stale) stale.removeFromParent();
+        const chipHost = new Node('reward-chips');
+        holder.addChild(chipHost);
+        appendRewardChips(chipHost, entry.rewardsRaw);
+      }
       if (claimNode) claimNode.active = entry.canClaim && !entry.claimed;
     }
     for (let i = entries.length; i < items.length; i++) {
@@ -123,17 +148,4 @@ export class BattlePassView extends Component {
     }
   }
 
-  /** 奖励文案（星币 ×600　合金 ×100） */
-  private rewardsText(rewards: Record<string, number>): string {
-    const names: Record<string, string> = {
-      starCoin: '星币',
-      alloy: '合金',
-      crystal: '晶体',
-      skinShard: '碎片',
-      sweepTicket: '扫荡券',
-    };
-    return Object.entries(rewards)
-      .map(([k, v]) => `${names[k] ?? k} ×${v ?? 0}`)
-      .join('　');
-  }
 }

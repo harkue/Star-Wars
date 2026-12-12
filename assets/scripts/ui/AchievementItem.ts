@@ -3,6 +3,7 @@
  * 从 AchievementView.ts 拆出（Cocos 3.x 一文件一类）。
  */
 import { _decorator, Component, Node, Label } from 'cc';
+import { appendRewardChips } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -40,7 +41,16 @@ export class AchievementItem extends Component {
     if (this.progressLabel) {
       this.progressLabel.string = `${data.progressText}${data.completed ? ' ✓' : ''}`;
     }
-    if (this.rewardsLabel) this.rewardsLabel.string = data.rewardsText;
+    if (this.rewardsLabel) {
+      // V4.1.3：奖励改为货币图标 chip（替代「星币 ×800」文本）
+      this.rewardsLabel.node.active = false;
+      const holder = this.rewardsLabel.node.parent ?? this.node;
+      const stale = holder.getChildByName('reward-chips');
+      if (stale) stale.removeFromParent();
+      const chipHost = new Node('reward-chips');
+      holder.addChild(chipHost);
+      appendRewardChips(chipHost, data.rewardsText);
+    }
     if (this.claimButton) {
       // 完成且未领取才显示领取按钮
       this.claimButton.active = data.completed && !data.claimed;

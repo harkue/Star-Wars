@@ -5,6 +5,7 @@
  * 展示关卡信息、目标类型、星级条件、敌人构成与推荐舰型。
  */
 import { _decorator, Component, Node, Label, Sprite } from 'cc';
+import { createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -63,6 +64,8 @@ export class StageBriefingView extends Component {
   // ── V3.0 E1：扫荡 ──
   @property(Node) sweepButton: Node | null = null;
   @property(Label) sweepButtonLabel: Label | null = null;
+  /** V4.1.3：扫荡奖励 chip（重复绑定时清理） */
+  private sweepChips: Node[] = [];
 
   /** V3.0 E1：扫荡回调（由宿主注入） */
   onSweep: ((stageId: string) => void) | null = null;
@@ -117,14 +120,19 @@ export class StageBriefingView extends Component {
     // Boss 标记
     if (this.bossBadge) this.bossBadge.active = data.hasBoss;
 
-    // V3.0 E1：扫荡按钮（已通关且可扫荡时显示）
+    // V3.0 E1：扫荡按钮（已通关且可扫荡时显示；V4.1.3 奖励改为图标 chip）
     if (data.sweep && data.sweep.ok && this.sweepButton) {
       this.sweepButton.active = true;
       if (this.sweepButtonLabel) {
-        const parts: string[] = ['扫荡 ×1'];
-        if (data.sweep.rewards.starCoin > 0) parts.push(`星币 +${data.sweep.rewards.starCoin}`);
-        if (data.sweep.rewards.alloy > 0) parts.push(`合金 +${data.sweep.rewards.alloy}`);
-        this.sweepButtonLabel.string = parts.join(' · ');
+        this.sweepButtonLabel.string = '扫荡 ×1';
+        if (this.sweepChips) this.sweepChips.forEach((n) => n.removeFromParent());
+        this.sweepChips = [];
+        if (data.sweep.rewards.starCoin > 0) {
+          this.sweepChips.push(createCurrencyChip(this.sweepButton, CURRENCY_ICON_IDS.starCoin ?? 'coin', `+${data.sweep.rewards.starCoin}`));
+        }
+        if (data.sweep.rewards.alloy > 0) {
+          this.sweepChips.push(createCurrencyChip(this.sweepButton, CURRENCY_ICON_IDS.alloy ?? 'alloy', `+${data.sweep.rewards.alloy}`));
+        }
       }
     } else if (this.sweepButton) {
       this.sweepButton.active = false;

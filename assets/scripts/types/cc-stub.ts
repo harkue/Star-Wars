@@ -85,8 +85,14 @@ export class Size {
 export class UITransform {
   contentSize: Size = new Size();
   anchorPoint: Vec2 = new Vec2(0.5, 0.5);
+  position: Vec3 = new Vec3();
   setContentSize(w: number, h?: number): UITransform {
     this.contentSize = new Size(w, h ?? w);
+    return this;
+  }
+
+  setAnchorPoint(x: number, y?: number): UITransform {
+    this.anchorPoint = new Vec2(x, y ?? x);
     return this;
   }
 
@@ -132,6 +138,11 @@ export class Node {
     return this.children.find((c) => c.name === name) ?? null;
   }
 
+  /** 从父节点移除（真实 Cocos API） */
+  removeFromParent(): void {
+    if (this.parent) this.parent.removeChild(this);
+  }
+
   addComponent<T>(cls: new (...args: never[]) => T): T {
     const instance = new cls();
     this.components.push(instance);
@@ -175,10 +186,15 @@ export class Node {
     for (const fn of [...set]) fn();
   }
 
-  setPosition(x: number, y: number, z: number): void {
+  setPosition(x: number | Vec3, y?: number, z?: number): void {
     void x;
     void y;
     void z;
+  }
+
+  /** 世界/本地位置（真实 Cocos API） */
+  get position(): Vec3 {
+    return new Vec3();
   }
 
   setScale(x: number, y: number, z: number): void {
@@ -209,6 +225,9 @@ export class Component {
 export class Sprite extends Component {
   spriteFrame: SpriteFrame | null = null;
   color: Color = { r: 255, g: 255, b: 255, a: 255 };
+  sizeMode: number = 0;
+  /** 真实 Cocos 的 Sprite.SizeMode 枚举（TRIMMED=1 / CUSTOM=2 / RAW=0） */
+  static readonly SizeMode = { CUSTOM: 2, TRIMMED: 1, RAW: 0 } as const;
 }
 
 /** 精灵帧 */
@@ -225,6 +244,8 @@ export class ProgressBar extends Component {
 export class Label extends Component {
   string = '';
   color: Color = { r: 255, g: 255, b: 255, a: 255 };
+  fontSize: number = 20;
+  lineHeight: number = 24;
 }
 
 /** 音频片段 */

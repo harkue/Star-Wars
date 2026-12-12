@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config/index.ts';
 import { BattleWorld } from '../src/core/battle/world.ts';
+import type { BattleInput } from '../src/core/battle/world.ts';
 import type { Enemy } from '../src/core/battle/entities.ts';
+
+const IDLE: BattleInput = { moveX: 0, moveY: 0, skillPressed: false };
 
 /**
  * Boss 专属机制测试（PRD 附录 A.5）
@@ -219,6 +222,62 @@ describe('所有 Boss 都有机制实现', () => {
         w.enemyBullets.countAlive(),
         `${boss.id} 应产生弹幕`,
       ).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('Boss 出场播报（V4.1.4）', () => {
+  it('Boss 出场时发出 bossEnter 事件（含名称）', () => {
+    const stage = config.stages.get('1-5')!;
+    const diff = config.difficulty.get(stage.difficultyKey)!;
+    const w = new BattleWorld({
+      ship: config.ships.get('falcon')!,
+      stage,
+      enemyConfigs: config.enemies,
+      bossConfigs: config.bosses,
+      enemyHpMultiplier: diff.hpMultiplier,
+      enemyDamageMultiplier: diff.damageMultiplier,
+      enemyBulletSpeedMultiplier: diff.bulletSpeedMultiplier,
+      enemyCountMultiplier: diff.countMultiplier,
+      timeLimit: null,
+      rngSeed: 77,
+    });
+    const bossCfg = config.bosses.get('seraph')!;
+    let sawEnter = false;
+    // 推进帧直到 Boss 出场（Boss 生成时间由波次配置决定，放宽窗口）
+    for (let i = 0; i < 60 * 180 && !sawEnter; i++) {
+      w.update(1 / 60, IDLE);
+      for (const ev of w.drainEvents()) {
+        if (ev.type === 'bossEnter') {
+          sawEnter = true;
+          expect(ev.bossId).toBe('seraph');
+          expect(ev.name).toBe(bossCfg.name);
+        }
+      }
+    }
+    expect(sawEnter, 'Boss 出场应发出 bossEnter 事件').toBe(true);
+  });
+
+  it('无 Boss 的关卡不发出 bossEnter 事件', () => {
+    const stage = config.stages.get('1-1')!;
+    const diff = config.difficulty.get(stage.difficultyKey)!;
+    const w = new BattleWorld({
+      ship: config.ships.get('falcon')!,
+      stage,
+      enemyConfigs: config.enemies,
+      bossConfigs: config.bosses,
+      enemyHpMultiplier: diff.hpMultiplier,
+      enemyDamageMultiplier: diff.damageMultiplier,
+      enemyBulletSpeedMultiplier: diff.bulletSpeedMultiplier,
+      enemyCountMultiplier: diff.countMultiplier,
+      timeLimit: null,
+      rngSeed: 1,
+    });
+    for (let i = 0; i < 60 * 10; i++) {
+      w.update(1 / 60, IDLE);
+      for (const ev of w.drainEvents()) {
+        expect(ev.type).not.toBe('bossEnter');
+      }
     }
   });
 });

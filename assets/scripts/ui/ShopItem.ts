@@ -5,18 +5,9 @@
  */
 import { _decorator, Component, Node, Label } from 'cc';
 import type { ShopEntry } from '../../../src/core/shop/index.ts';
+import { createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
-
-/** 货币显示名（与 ShopView 保持一致） */
-const CURRENCY_LABELS: Record<string, string> = {
-  starCoin: '星币',
-  alloy: '合金',
-  crystal: '晶体',
-  skinShard: '皮肤碎片',
-  sweepTicket: '扫荡券',
-  free: '免费',
-};
 
 /** 单个商品条目 */
 @ccclass('ShopItem')
@@ -33,6 +24,9 @@ export class ShopItem extends Component {
   /** 绑定的商品 ID（供 GameApp 层点击回调取用） */
   entryId = '';
 
+  /** V4.1.3：当前价格 chip 节点（重复绑定时清理） */
+  private priceChip: Node | null = null;
+
   /** 绑定商品数据 */
   bind(entry: ShopEntry): void {
     this.entryId = entry.id;
@@ -44,8 +38,15 @@ export class ShopItem extends Component {
         entry.rarity === 'epic' ? '史诗' : entry.rarity === 'rare' ? '稀有' : '普通';
     }
     if (this.priceLabel) {
-      const currencyName = CURRENCY_LABELS[entry.currency] ?? entry.currency;
-      this.priceLabel.string = `${entry.price} ${currencyName}`;
+      // V4.1.3：价格改为货币图标 chip（替代「300 星币」纯文本）
+      this.priceLabel.node.active = false;
+      if (this.priceChip) this.priceChip.removeFromParent();
+      const holder = this.priceLabel.node.parent ?? this.node;
+      this.priceChip = createCurrencyChip(
+        holder,
+        CURRENCY_ICON_IDS[entry.currency] ?? 'coin',
+        `${entry.price.toLocaleString()}`,
+      );
     }
     if (this.ownedMark) this.ownedMark.active = entry.owned;
     if (this.lockedOverlay) this.lockedOverlay.active = !entry.purchasable && !entry.owned;

@@ -166,8 +166,8 @@ window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 const effects = new Effects();
 /** 拾取飘字（V3.0 C3：+N 反馈） */
 const floatingTexts: { x: number; y: number; text: string; age: number; color: string }[] = [];
-/** V4.0 F3：无尽模式波次播报（「波次 N」居中大字渐隐） */
-const waveBanners: { text: string; age: number }[] = [];
+/** V4.0 F3：无尽模式波次播报；V4.1.4：Boss 出场播报（kind 区分风格） */
+const banners: { text: string; age: number; kind: 'wave' | 'boss' }[] = [];
 /** 待显示的结算结果（等待演出结束后展示） */
 let pendingResult: Parameters<typeof showResult>[0] | null = null;
 /** 上一帧的敌人存活集合，用于检测新击破 */
@@ -927,19 +927,24 @@ function render(world: BattleWorld | null): void {
     ctx.globalAlpha = 1;
   });
 
-  // V4.0 F3：无尽模式波次播报（「波次 N」居中大字，先放大后渐隐）
-  waveBanners.forEach((b) => {
-    const t = b.age / 1.4;
+  // V4.0 F3：波次播报 / V4.1.4：Boss 出场播报（居中大字，先放大后渐隐）
+  banners.forEach((b) => {
+    const t = b.age / (b.kind === 'boss' ? 1.8 : 1.4);
     const alpha = t < 0.15 ? t / 0.15 : Math.max(0, 1 - (t - 0.15) / 0.85);
     const scale = 0.8 + Math.min(1, b.age / 0.18) * 0.25;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#4ce0ff';
-    ctx.font = `bold ${Math.round(44 * scale)}px system-ui`;
+    if (b.kind === 'boss') {
+      ctx.fillStyle = '#ff5a5a';
+      ctx.shadowColor = 'rgba(255,90,90,0.85)';
+    } else {
+      ctx.fillStyle = '#4ce0ff';
+      ctx.shadowColor = 'rgba(76,224,255,0.8)';
+    }
+    ctx.shadowBlur = 18;
+    ctx.font = `bold ${Math.round((b.kind === 'boss' ? 52 : 44) * scale)}px system-ui`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(76,224,255,0.8)';
-    ctx.shadowBlur = 18;
     ctx.fillText(b.text, w / 2, h * 0.32);
     ctx.restore();
   });
@@ -1169,8 +1174,13 @@ function frame(now: number): void {
         playSfx('sfx_explode_mid.01.ogg', 0.6);
       } else if (ev.type === 'waveAnnounce') {
         // V4.0 F3：无尽模式新一波播报（居中大字渐隐）
-        waveBanners.push({ text: `波次 ${ev.wave}`, age: 0 });
+        banners.push({ text: `波次 ${ev.wave}`, age: 0, kind: 'wave' });
         playSfx('sfx_enemy_spawn.01.ogg', 0.35);
+      } else if (ev.type === 'bossEnter') {
+        // V4.1.4：Boss 出场播报（红色警示大字 + 警报音）
+        banners.push({ text: `BOSS 来袭 · ${ev.name}`, age: 0, kind: 'boss' });
+        effects.addShake(0.35, 12);
+        playSfx('sfx_alarm.01.ogg', 0.5);
       }
     }
     // 飘字寿命推进
@@ -1178,10 +1188,11 @@ function frame(now: number): void {
       floatingTexts[i]!.age += dt;
       if (floatingTexts[i]!.age > 0.8) floatingTexts.splice(i, 1);
     }
-    // 波次播报寿命推进（约 1.4s 渐隐）
-    for (let i = waveBanners.length - 1; i >= 0; i--) {
-      waveBanners[i]!.age += dt;
-      if (waveBanners[i]!.age > 1.4) waveBanners.splice(i, 1);
+    // 播报寿命推进（波次 1.4s / Boss 出场 1.8s 渐隐）
+    for (let i = banners.length - 1; i >= 0; i--) {
+      const life = banners[i]!.kind === 'boss' ? 1.8 : 1.4;
+      banners[i]!.age += dt;
+      if (banners[i]!.age > life) banners.splice(i, 1);
     }
   }
   render(world, now / 1000);

@@ -6,6 +6,7 @@
  */
 import { _decorator, Component, Node, Label, Sprite } from 'cc';
 import type { ShipSummary } from '../../../src/ui/view-models.ts';
+import { createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -30,6 +31,9 @@ export class ShipyardItem extends Component {
   /** 绑定的舰船 ID */
   shipId = '';
 
+  /** V4.1.3：突破消耗 chip 列表（重复绑定时清理） */
+  private costChips: Node[] | null = null;
+
   /** 绑定舰船数据到条目 */
   bind(ship: ShipSummary): void {
     this.shipId = ship.id;
@@ -53,7 +57,7 @@ export class ShipyardItem extends Component {
       this.lockHintLabel.string = ship.lockHint ?? '';
     }
 
-    // 突破阶位与加成（V3.0 A1 / E3）
+    // 突破阶位与加成（V3.0 A1 / E3；V4.1.3：消耗改为货币图标 chip）
     if (this.breakthroughLabel) {
       const bt = ship.breakthrough;
       const pct = (r: number): string => `${Math.round(r * 100)}%`;
@@ -61,8 +65,16 @@ export class ShipyardItem extends Component {
         `装甲+${pct(bt.bonus.armorRatio)} 护盾+${pct(bt.bonus.shieldRatio)} ` +
         `伤害+${pct(bt.bonus.damageRatio)} 冷却-${pct(bt.bonus.skillCooldownRatio)}`;
       this.breakthroughLabel.string = bt.cost
-        ? `${bt.name}（${bonusText}）→ 晶体${bt.cost.crystal}+合金${bt.cost.alloy}`
+        ? `${bt.name}（${bonusText}）→ `
         : `${bt.name} · 已满阶（${bonusText}）`;
+      if (bt.cost) {
+        if (this.costChips) this.costChips.forEach((n) => n.removeFromParent());
+        const holder = this.breakthroughLabel.node.parent ?? this.node;
+        this.costChips = [
+          createCurrencyChip(holder, CURRENCY_ICON_IDS.crystal ?? 'crystal', String(bt.cost.crystal)),
+          createCurrencyChip(holder, CURRENCY_ICON_IDS.alloy ?? 'alloy', bt.cost.alloy.toLocaleString()),
+        ];
+      }
     }
 
     // 选中标记

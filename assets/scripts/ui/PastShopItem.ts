@@ -4,6 +4,7 @@
  * Cocos 3.x 要求一个脚本文件只定义一个 Component。
  */
 import { _decorator, Component, Label, Node } from 'cc';
+import { createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
 const { ccclass, property } = _decorator;
 
@@ -32,12 +33,25 @@ export class PastShopItem extends Component {
   /** V3.0 D2：购买回调（由宿主注入） */
   onPurchase: ((eventId: string, skinId: string) => void) | null = null;
 
+  /** V4.1.3：当前价格 chip 节点（重复绑定时清理） */
+  private priceChip: Node | null = null;
+
   /**
    * 绑定条目（V3.0 D2：starCoin 为当前星币余额，用于购买按钮状态）
    */
   bind(item: PastShopEntry, owned: boolean, starCoin: number): void {
     if (this.nameLabel) this.nameLabel.string = item.name;
-    if (this.priceLabel) this.priceLabel.string = `${item.price.toLocaleString()} ${item.currency}`;
+    if (this.priceLabel) {
+      // V4.1.3：价格改为货币图标 chip（替代「N 星币」纯文本）
+      this.priceLabel.node.active = false;
+      if (this.priceChip) this.priceChip.removeFromParent();
+      const holder = this.priceLabel.node.parent ?? this.node;
+      this.priceChip = createCurrencyChip(
+        holder,
+        CURRENCY_ICON_IDS[item.currency] ?? 'coin',
+        `${item.price.toLocaleString()}`,
+      );
+    }
     if (this.rarityLabel) this.rarityLabel.string = owned ? '已拥有' : item.rarity;
 
     // V3.0 D2：购买按钮（已拥有隐藏；星币不足置灰文案）

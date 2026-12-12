@@ -84,10 +84,10 @@ export class BattleView extends Component {
   private ghostSkillTimer = 0;
   /** V4.0 F4：上一帧世界时间（用于推算演出推进步长） */
   private lastWorldElapsed = 0;
-  /** V4.0 F3：无尽模式波次播报（程序化创建，无需场景绑定） */
-  private waveAnnounceLabel: Label | null = null;
-  /** 波次播报剩余展示时间（秒） */
-  private waveAnnounceTimer = 0;
+  /** V4.0 F3：播报标签（波次 / Boss 出场共用，程序化创建，无需场景绑定） */
+  private announceLabel: Label | null = null;
+  /** 播报剩余展示时间（秒） */
+  private announceTimer = 0;
 
   override onLoad(): void {
     this.enemyPool = new NodePool(this.node, () => this.instantiate(this.enemyTemplate));
@@ -102,8 +102,8 @@ export class BattleView extends Component {
     // 视差层隐藏
     for (const layer of this.parallaxLayers) layer.active = false;
 
-    // V4.0 F3：波次播报标签（程序化创建，居中大字；无需场景绑定）
-    const bannerNode = new Node('wave-announce');
+    // V4.0 F3：播报标签（程序化创建，居中大字；无需场景绑定）
+    const bannerNode = new Node('announce');
     bannerNode.addComponent(UITransform).setContentSize(SCREEN.width, 120);
     bannerNode.setPosition(SCREEN.width / 2, SCREEN.height * 0.68, 0);
     const banner = bannerNode.addComponent(Label);
@@ -111,24 +111,38 @@ export class BattleView extends Component {
     banner.color = { r: 76, g: 224, b: 255, a: 255 };
     bannerNode.active = false;
     this.node.addChild(bannerNode);
-    this.waveAnnounceLabel = banner;
+    this.announceLabel = banner;
   }
 
-  /** V4.0 F3：显示波次播报（「波次 N」，约 1.4s 后自动隐藏） */
+  /** V4.0 F3：波次播报（「波次 N」，约 1.4s 后自动隐藏） */
   showWaveAnnounce(wave: number): void {
-    if (!this.waveAnnounceLabel) return;
-    this.waveAnnounceLabel.string = `波次 ${wave}`;
-    this.waveAnnounceLabel.node.active = true;
-    this.waveAnnounceTimer = 1.4;
+    this.showAnnounce(`波次 ${wave}`, 'wave');
   }
 
-  /** V4.0 F3：波次播报倒计时（每帧调用，syncBattle 内） */
-  private tickWaveAnnounce(dt: number): void {
-    if (this.waveAnnounceTimer <= 0) return;
-    this.waveAnnounceTimer -= dt;
-    if (this.waveAnnounceTimer <= 0) {
-      this.waveAnnounceTimer = 0;
-      if (this.waveAnnounceLabel) this.waveAnnounceLabel.node.active = false;
+  /** V4.1.4：Boss 出场播报（红色警示大字，约 1.8s） */
+  showBossAnnounce(name: string): void {
+    this.showAnnounce(`BOSS 来袭 · ${name}`, 'boss');
+  }
+
+  /** 通用播报（kind 区分配色与时长） */
+  private showAnnounce(text: string, kind: 'wave' | 'boss'): void {
+    if (!this.announceLabel) return;
+    this.announceLabel.string = text;
+    this.announceLabel.color =
+      kind === 'boss'
+        ? { r: 255, g: 90, b: 90, a: 255 }
+        : { r: 76, g: 224, b: 255, a: 255 };
+    this.announceLabel.node.active = true;
+    this.announceTimer = kind === 'boss' ? 1.8 : 1.4;
+  }
+
+  /** 播报倒计时（每帧调用，syncBattle 内） */
+  private tickAnnounce(dt: number): void {
+    if (this.announceTimer <= 0) return;
+    this.announceTimer -= dt;
+    if (this.announceTimer <= 0) {
+      this.announceTimer = 0;
+      if (this.announceLabel) this.announceLabel.node.active = false;
     }
   }
 
@@ -216,8 +230,8 @@ export class BattleView extends Component {
     // 视差滚动
     this.updateParallax(world.elapsed);
 
-    // V4.0 F3：波次播报倒计时
-    this.tickWaveAnnounce(dt);
+    // V4.0 F3 / V4.1.4：播报倒计时（波次 / Boss 出场）
+    this.tickAnnounce(dt);
   }
 
   private hideAll(): void {

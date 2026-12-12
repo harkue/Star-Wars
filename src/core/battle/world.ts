@@ -55,6 +55,7 @@ export type BattleEvent =
   | { type: 'playerHit'; x: number; y: number; damage: number }
   | { type: 'playerDead' }
   | { type: 'waveAnnounce'; wave: number } // V4.0 F3：无尽模式新一波播报
+  | { type: 'bossEnter'; bossId: string; name: string } // Boss 出场播报（V4.1.4）
   | { type: 'graze'; x: number; y: number }
   | { type: 'skillActivated'; skillId: string }
   | { type: 'pickup'; item: string; amount: number }
@@ -1025,6 +1026,8 @@ export class BattleWorld {
       maxLifetime: 300,
     };
     this.enemies.add(enemy);
+    // V4.1.4：Boss 出场播报（居中大字 + 音效，Web/Cocos 消费）
+    this.events.push({ type: 'bossEnter', bossId: boss.id, name: boss.name });
   }
 
   // ── 敌人 ──────────────────────────────────────────────
