@@ -85,7 +85,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "14T/u6i5tAWqo1veiOe0MO"
+    "fileId": "c2azqyTxdFK5kBIg3G0Kjj"
   },
   {
     "__type__": "c6dbekuC9VH4L0+H82RVuuR",
@@ -105,11 +105,13 @@
     "skinLabel": null,
     "giftButton": null,
     "giftButtonLabel": null,
+    "exchangeContainer": null,
+    "exchangeTemplate": null,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "fcb/1WohNPHYTKrHZtze60"
+    "fileId": "cf7MuD+BVN6Jydx2pHlh9B"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -119,7 +121,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "6cQQmnY6pOCp0z7kRPUrJW",
+    "fileId": "182G2UoydB0boFW9QH6ia1",
     "targetOverrides": null
   }
 ]
