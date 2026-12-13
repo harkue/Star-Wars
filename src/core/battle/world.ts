@@ -24,6 +24,7 @@ import {
   ActiveList,
 } from './pool.ts';
 import type {
+  Decoy,
   Enemy,
   EnemyBullet,
   EnemyBulletPattern,
@@ -58,6 +59,10 @@ export type BattleEvent =
   | { type: 'bossEnter'; bossId: string; name: string } // Boss 出场播报（V4.1.4）
   | { type: 'graze'; x: number; y: number }
   | { type: 'skillActivated'; skillId: string }
+  | { type: 'decoySpawned'; x: number; y: number; id: number }
+  | { type: 'decoyHit'; x: number; y: number; hp: number }
+  | { type: 'decoyDestroyed'; x: number; y: number }
+  | { type: 'decoyExpired'; x: number; y: number }
   | { type: 'pickup'; item: string; amount: number }
   | { type: 'targetUnitHit'; x: number; y: number; hp: number }
   | { type: 'targetUnitDead' }
@@ -147,6 +152,8 @@ export class BattleWorld {
   readonly playerBullets = new ActiveList<PlayerBullet>();
   readonly enemyBullets = new ActiveList<EnemyBullet>();
   readonly pickups = new ActiveList<Pickup>();
+  /** 残影诱饵（V5.0 B3：蜂鸟 Swift 技能） */
+  readonly decoys = new ActiveList<Decoy>();
   /** 僚舰（PRD §3.4） */
   readonly escorts: Escort[] = [];
 
@@ -443,6 +450,7 @@ export class BattleWorld {
     }
 
     this.updatePlayer(dt, input);
+    this.updateDecoys(dt);
     this.updateWaves(dt);
     this.updateEnemies(dt);
     this.updatePlayerBullets(dt);
@@ -463,6 +471,7 @@ export class BattleWorld {
     this.playerBullets.compact();
     this.enemyBullets.compact();
     this.pickups.compact();
+    this.decoys.compact();
   }
 
   // ── 玩家 ──────────────────────────────────────────────
@@ -703,6 +712,30 @@ export class BattleWorld {
     // 相位隐身
     else if (skill.id === 'phase_cloak') {
       p.invincibleTimer = Math.max(p.invincibleTimer, skill.duration);
+    }
+    // 残影诱饵（Swift）：在玩家两侧生成诱饵，持续 duration 秒（PRD A.3 / V5.0 B3）
+    else if (skill.id === 'decoy') {
+      const count = Math.max(1, skill.params.decoyCount ?? 2);
+      const hp = skill.params.decoyHp ?? 20;
+      for (let i = 0; i < count; i++) {
+        const offset = (i - (count - 1) / 2) * 160;
+        const x = clamp(p.x + offset, 36, SCREEN.width - 36);
+        const y = clamp(p.y + 18, 40, SCREEN.height - 40);
+        const decoy: Decoy = {
+          kind: 'decoy',
+          alive: true,
+          id: nextEntityId++,
+          x,
+          y,
+          hp,
+          maxHp: hp,
+          radius: 16,
+          life: skill.duration,
+          contactCooldown: 0,
+        };
+        this.decoys.add(decoy);
+        this.events.push({ type: 'decoySpawned', x, y, id: decoy.id });
+      }
     }
     // 导弹齐射（Thor）：一次释放 12 枚扇形追踪弹（V3.0 C3）
     else if (skill.id === 'missile_salvo') {
@@ -1200,9 +1233,9 @@ export class BattleWorld {
     }
   }
 
-  /** Boss 扇形弹幕（朝玩家） */
+  /** Boss 扇形弹幕（朝玩家；有诱饵时朝诱饵） */
   private fireBossFan(e: Enemy, count: number, speed: number): void {
-    const p = this.player;
+    const p = this.nearestDecoy(e.x, e.y) ?? this.player;
     const base = Math.atan2(p.y - e.y, p.x - e.x);
     const spread = 0.9;
     for (let i = 0; i < count; i++) {
@@ -1220,9 +1253,9 @@ export class BattleWorld {
     }
   }
 
-  /** Boss 落石（抛物线弹道） */
+  /** Boss 落石（抛物线弹道；有诱饵时以诱饵为落点） */
   private fireBossLavaRocks(e: Enemy, count: number): void {
-    const p = this.player;
+    const p = this.nearestDecoy(e.x, e.y) ?? this.player;
     for (let i = 0; i < count; i++) {
       const targetX = p.x + this.rng.range(-180, 180);
       const targetY = p.y + this.rng.range(-120, 120);
@@ -1455,8 +1488,10 @@ export class BattleWorld {
     dt: number,
     p: Player,
   ): boolean {
-    const dx = p.x - e.x;
-    const dy = p.y - e.y;
+    // V5.0 B3：诱饵存在时敌人改瞄诱饵（追击/冲撞/蜂群同样生效）
+    const focus = this.nearestDecoy(e.x, e.y) ?? p;
+    const dx = focus.x - e.x;
+    const dy = focus.y - e.y;
     const dist = Math.hypot(dx, dy);
 
     // Boss 走专属机制（PRD 附录 A.5）
@@ -1688,10 +1723,11 @@ export class BattleWorld {
         if (e.y < anchorY - 4) {
           e.y = Math.min(anchorY, e.y + 160 * dt);
         }
-        // 横向正弦摆动，锚点缓慢追随玩家（不完全锁定，留躲避窗口）
+        // 横向正弦摆动，锚点缓慢追随玩家/诱饵（不完全锁定，留躲避窗口）
         const sway = Math.sin(e.behaviorTimer * 0.9) * 130;
+        const focus = this.nearestDecoy(e.x, e.y) ?? this.player;
         const anchorX = clamp(
-          this.player.x + Math.sin(e.behaviorTimer * 0.25) * 120,
+          focus.x + Math.sin(e.behaviorTimer * 0.25) * 120,
           140,
           SCREEN.width - 140,
         );
@@ -1853,9 +1889,9 @@ export class BattleWorld {
     });
   }
 
-  /** 敌人开火 */
+  /** 敌人开火（诱饵存在时优先锁定诱饵，PRD A.3） */
   private enemyFire(e: Enemy): void {
-    const p = this.player;
+    const p = this.nearestDecoy(e.x, e.y) ?? this.player;
     const dx = p.x - e.x;
     const dy = p.y - e.y;
     const baseAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -1975,6 +2011,42 @@ export class BattleWorld {
     });
   }
 
+  /** 诱饵寿命与接触伤害冷却（V5.0 B3） */
+  private updateDecoys(dt: number): void {
+    this.decoys.forEach((d) => {
+      if (d.contactCooldown > 0) d.contactCooldown -= dt;
+      d.life -= dt;
+      if (d.life > 0) return;
+      d.alive = false;
+      this.events.push({ type: 'decoyExpired', x: d.x, y: d.y });
+    });
+  }
+
+  /** 最近的存活诱饵：有诱饵时敌人优先攻击它，无则返回 null */
+  private nearestDecoy(x: number, y: number): Decoy | null {
+    let found: Decoy | null = null;
+    let best = Infinity;
+    this.decoys.forEach((d) => {
+      const dist = distanceSq({ x, y }, { x: d.x, y: d.y });
+      if (dist < best) {
+        best = dist;
+        found = d;
+      }
+    });
+    return found;
+  }
+
+  /** 诱饵承伤：HP 归零即消散（V5.0 B3） */
+  private damageDecoy(d: Decoy, damage: number): void {
+    if (!d.alive || damage <= 0) return;
+    d.hp = Math.max(0, d.hp - damage);
+    this.events.push({ type: 'decoyHit', x: d.x, y: d.y, hp: d.hp });
+    if (d.hp === 0) {
+      d.alive = false;
+      this.events.push({ type: 'decoyDestroyed', x: d.x, y: d.y });
+    }
+  }
+
   // ── 目标单位 ──────────────────────────────────────────
 
   private updateTargetUnit(dt: number): void {
@@ -2028,6 +2100,28 @@ export class BattleWorld {
             }
           });
         }
+      });
+    });
+
+    // V5.0 B3：敌弹 → 诱饵（替玩家吸收火力，PRD A.3）
+    this.enemyBullets.forEach((b) => {
+      if (!b.alive) return;
+      this.decoys.forEach((d) => {
+        if (!b.alive || !d.alive) return;
+        if (!circlesOverlap(b.x, b.y, b.radius, d.x, d.y, d.radius)) return;
+        b.alive = false;
+        this.damageDecoy(d, b.damage);
+      });
+    });
+
+    // V5.0 B3：敌机接触诱饵也造成伤害（带冷却，避免贴脸每帧扣血）
+    this.enemies.forEach((e) => {
+      if (!e.alive || e.stealth) return;
+      this.decoys.forEach((d) => {
+        if (!d.alive || d.contactCooldown > 0) return;
+        if (!circlesOverlap(e.x, e.y, e.radius, d.x, d.y, d.radius)) return;
+        d.contactCooldown = 0.5;
+        this.damageDecoy(d, e.contactDamage);
       });
     });
 

@@ -305,3 +305,71 @@ describe('舰船坞编队预览（V5.0 B2）', () => {
     }
   });
 });
+
+describe('残影诱饵技能（V5.0 B3）', () => {
+  it('蜂鸟释放技能生成两个诱饵，4 秒后消散', { timeout: 60000 }, async () => {
+    if (!existsSync(join(DIST, 'index.html'))) {
+      console.log('  跳过：未构建 dist-web，请先运行 npm run build:web');
+      return;
+    }
+    const exe = chromePath();
+    if (!exe) {
+      console.log('  跳过：未找到系统 Chrome');
+      return;
+    }
+
+    const server = await startServer();
+    const browser = await chromium.launch({ executablePath: exe });
+    const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    try {
+      // 预置通关 1-1 解锁蜂鸟，并直接选为出战舰
+      await page.addInitScript(() => {
+        const ship = {
+          unlocked: true,
+          equippedSkin: 'default',
+          modules: [],
+          level: 1,
+          breakthrough: 0,
+          weaponMode: 'standard',
+        };
+        localStorage.setItem('starwars.save.v1', JSON.stringify({
+          schema_version: 0,
+          stages: { '1-1': { stars: 1, bestScore: 1, bestTime: 1, cleared: true, sweepCount: 0 } },
+          ships: { falcon: ship, swift: ship },
+          selectedShip: 'swift',
+        }));
+      });
+      await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' });
+      await page.locator('#btn-play').click();
+      await page.waitForTimeout(200);
+      await page.locator('#stage-list .stage-node').first().click();
+      await page.waitForTimeout(200);
+      await page.locator('#ship-list .ship-item[data-ship-id="swift"] .ship-name').click();
+      await page.locator('#btn-start').click();
+      await page.waitForTimeout(500);
+      expect(await isVisible(page, 'tutorial-overlay')).toBe(true);
+      await page.locator('#tutorial-skip').click();
+
+      const decoysBefore = await page.evaluate(() => window.__starWarsDebug?.().decoys ?? []);
+      expect(decoysBefore).toHaveLength(0);
+
+      await page.locator('#skill').click();
+      await page.waitForTimeout(150);
+      const decoys = await page.evaluate(() => window.__starWarsDebug?.().decoys ?? []);
+      expect(decoys).toHaveLength(2);
+      expect(decoys.every((d) => d.hp === 20 && d.maxHp === 20 && d.life > 0 && d.life <= 4)).toBe(true);
+      await page.screenshot({ path: join(DIST, 'screenshot-decoy.png') });
+
+      await page.waitForTimeout(4200);
+      const decoysAfter = await page.evaluate(() => window.__starWarsDebug?.().decoys ?? []);
+      expect(decoysAfter).toHaveLength(0);
+      expect(errors, errors.join('; ')).toEqual([]);
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});

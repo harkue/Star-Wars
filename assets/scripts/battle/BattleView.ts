@@ -46,6 +46,8 @@ export class BattleView extends Component {
   @property(Node) playerBulletTemplate: Node | null = null;
   @property(Node) enemyBulletTemplate: Node | null = null;
   @property(Node) pickupTemplate: Node | null = null;
+  /** V5.0 B3：残影诱饵模板（可选；缺省复用玩家弹模板并染青色） */
+  @property(Node) decoyTemplate: Node | null = null;
   @property(Node) playerNode: Node | null = null;
   @property(Node) targetUnitNode: Node | null = null;
   /** V4.0 F4：好友幽灵节点（半透明叠加在玩家层之下；可选绑定） */
@@ -63,12 +65,14 @@ export class BattleView extends Component {
   private playerBulletPool!: NodePool;
   private enemyBulletPool!: NodePool;
   private pickupPool!: NodePool;
+  private decoyPool!: NodePool;
 
   /** 上一帧活跃节点，用于回收 */
   private activeEnemies: Node[] = [];
   private activePlayerBullets: Node[] = [];
   private activeEnemyBullets: Node[] = [];
   private activePickups: Node[] = [];
+  private activeDecoys: Node[] = [];
 
   /** 逻辑坐标 → 节点坐标的换算比例 */
   private scaleFactor = 1;
@@ -99,6 +103,9 @@ export class BattleView extends Component {
       this.instantiate(this.enemyBulletTemplate),
     );
     this.pickupPool = new NodePool(this.node, () => this.instantiate(this.pickupTemplate));
+    this.decoyPool = new NodePool(this.node, () =>
+      this.instantiate(this.decoyTemplate ?? this.playerBulletTemplate),
+    );
 
     // 视差层隐藏
     for (const layer of this.parallaxLayers) layer.active = false;
@@ -235,6 +242,7 @@ export class BattleView extends Component {
     this.recyclePlayerBullets(world);
     this.recycleEnemyBullets(world);
     this.recyclePickups(world);
+    this.recycleDecoys(world);
 
     // 视差滚动
     this.updateParallax(world.elapsed);
@@ -248,10 +256,12 @@ export class BattleView extends Component {
     for (const n of this.activePlayerBullets) this.playerBulletPool.release(n);
     for (const n of this.activeEnemyBullets) this.enemyBulletPool.release(n);
     for (const n of this.activePickups) this.pickupPool.release(n);
+    for (const n of this.activeDecoys) this.decoyPool.release(n);
     this.activeEnemies = [];
     this.activePlayerBullets = [];
     this.activeEnemyBullets = [];
     this.activePickups = [];
+    this.activeDecoys = [];
     // V4.0 F4：幽灵演出节点一并隐藏
     if (this.ghostShootNode) this.ghostShootNode.active = false;
     if (this.ghostSkillNode) this.ghostSkillNode.active = false;
@@ -365,6 +375,35 @@ export class BattleView extends Component {
       this.enemyBulletPool.release(node);
     }
     this.enemyBulletNodes.length = index;
+  }
+
+  /** V5.0 B3：残影诱饵（半透明青色，血量低转红；模板缺省复用玩家弹） */
+  private recycleDecoys(world: BattleWorld): void {
+    let index = 0;
+    world.decoys.forEach((d) => {
+      let node = this.activeDecoys[index];
+      if (!node) {
+        node = this.decoyPool.obtain();
+        this.activeDecoys[index] = node;
+      }
+      node.setPosition(d.x * this.scaleFactor, d.y * this.scaleFactor, 0);
+      node.setScale(1.4, 1.4, 1);
+      const sprite = node.getComponentInChildren(Sprite);
+      if (sprite) {
+        const ratio = d.maxHp > 0 ? Math.max(0, d.hp / d.maxHp) : 1;
+        sprite.color = ratio <= 0.3
+          ? { r: 248, g: 113, b: 113, a: 120 }
+          : { r: 127, g: 232, b: 255, a: 120 };
+      }
+      node.active = true;
+      index += 1;
+    });
+    for (let i = index; i < this.activeDecoys.length; i++) {
+      const node = this.activeDecoys[i]!;
+      node.active = false;
+      this.decoyPool.release(node);
+    }
+    this.activeDecoys.length = index;
   }
 
   private pickupCursor = 0;

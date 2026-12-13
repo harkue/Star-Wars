@@ -4,7 +4,7 @@
  */
 
 /** 实体类型 */
-export type EntityKind = 'player' | 'enemy' | 'boss' | 'playerBullet' | 'enemyBullet' | 'pickup';
+export type EntityKind = 'player' | 'enemy' | 'boss' | 'playerBullet' | 'enemyBullet' | 'pickup' | 'decoy';
 
 /** 玩家子弹 */
 export interface PlayerBullet {
@@ -228,8 +228,24 @@ export interface Pickup {
   life: number;
 }
 
+/** 残影诱饵（V5.0 B3：蜂鸟 Swift 技能，吸引敌方火力） */
+export interface Decoy {
+  kind: 'decoy';
+  alive: boolean;
+  id: number;
+  x: number;
+  y: number;
+  hp: number;
+  maxHp: number;
+  radius: number;
+  /** 剩余存活时间（秒） */
+  life: number;
+  /** 接触伤害冷却，避免敌机贴脸时每帧扣血 */
+  contactCooldown: number;
+}
+
 /** 实体联合类型 */
-export type Entity = Player | Enemy | PlayerBullet | EnemyBullet | Pickup;
+export type Entity = Player | Enemy | PlayerBullet | EnemyBullet | Pickup | Decoy;
 
 /** 目标单位（护送运输舰 / 据点，PRD §5.4） */
 export interface TargetUnit {

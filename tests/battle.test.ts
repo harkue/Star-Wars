@@ -306,6 +306,101 @@ describe('技能效果', () => {
     expect(reflected).toBeGreaterThan(0);
   });
 
+  it('残影诱饵：生成 2 个 20HP/4s 诱饵并在到期后消散（PRD A.3 / V5.0 B3）', () => {
+    const w = makeWorld({ shipId: 'swift' });
+    expect(w.activateSkill()).toBe(true);
+    const spawned = w.drainEvents().filter((e) => e.type === 'decoySpawned');
+    expect(spawned).toHaveLength(2);
+
+    const decoys: { hp: number; life: number }[] = [];
+    w.decoys.forEach((d) => { decoys.push({ hp: d.hp, life: d.life }); });
+    expect(decoys).toHaveLength(2);
+    expect(decoys.every((d) => d.hp === 20 && d.life === 4)).toBe(true);
+
+    // 排除敌人干扰，只验证寿命到期
+    w.enemies.clear();
+    w.enemyBullets.clear();
+    w.player.invincibleTimer = 99;
+    step(w, 4.1);
+    let alive = 0;
+    w.decoys.forEach(() => { alive += 1; });
+    expect(alive).toBe(0);
+  });
+
+  it('残影诱饵：敌人改瞄诱饵，敌弹被诱饵吸收（PRD A.3 / V5.0 B3）', () => {
+    const w = makeWorld({ shipId: 'swift' });
+    step(w, 1.2);
+    w.activateSkill();
+
+    let decoy: any = null;
+    w.decoys.forEach((d) => { if (!decoy) decoy = d; });
+    expect(decoy).not.toBeNull();
+    let template: any = null;
+    w.enemies.forEach((e) => { if (!template) template = e; });
+    expect(template).not.toBeNull();
+
+    // 把敌人悬停在诱饵正上方并强制开火，玩家移到远处
+    w.enemies.clear();
+    w.enemyBullets.clear();
+    const enemy = template;
+    enemy.behavior = 'none';
+    enemy.pathKind = 'hover';
+    enemy.pathT = 1;
+    enemy.pathStart = { x: decoy.x, y: decoy.y - 220 };
+    enemy.pathEnd = { x: decoy.x, y: decoy.y - 220 };
+    enemy.x = decoy.x;
+    enemy.y = decoy.y - 220;
+    enemy.fireTimer = 0;
+    enemy.fireInterval = 0.1;
+    enemy.firePattern = 'direct';
+    enemy.bulletSpeed = 500;
+    enemy.bulletDamage = 8;
+    enemy.stealth = false;
+    w.enemies.add(enemy);
+    w.player.x = 80;
+    w.player.shield = 0;
+    const hpBefore = w.player.hp;
+
+    step(w, 0.7);
+    expect(decoy.hp).toBeLessThan(20);
+    expect(w.player.hp).toBe(hpBefore);
+  });
+
+  it('残影诱饵：HP 归零后消失，不再替玩家吃弹（V5.0 B3）', () => {
+    const w = makeWorld({ shipId: 'swift' });
+    w.activateSkill();
+    const positions: { x: number; y: number }[] = [];
+    w.decoys.forEach((d) => { positions.push({ x: d.x, y: d.y }); });
+    expect(positions).toHaveLength(2);
+
+    w.enemies.clear();
+    w.enemyBullets.clear();
+    for (const pos of positions) {
+      w.enemyBullets.add({
+        kind: 'enemyBullet', alive: true,
+        x: pos.x, y: pos.y, vx: 0, vy: 0,
+        radius: 10, damage: 20, gravity: 0, pattern: 'direct', life: 5,
+      });
+    }
+    step(w, 0.02);
+    let alive = 0;
+    w.decoys.forEach(() => { alive += 1; });
+    expect(alive).toBe(0);
+
+    w.player.shield = 0;
+    w.player.timeSinceDamage = 0;
+    w.player.invincibleTimer = 0;
+    const hpBefore = w.player.hp;
+    w.enemyBullets.clear();
+    w.enemyBullets.add({
+      kind: 'enemyBullet', alive: true,
+      x: w.player.x, y: w.player.y, vx: 0, vy: 0,
+      radius: 10, damage: 10, gravity: 0, pattern: 'direct', life: 5,
+    });
+    step(w, 0.02);
+    expect(w.player.hp).toBe(hpBefore - 10);
+  });
+
   it('技能冷却期间无法再次释放', () => {
     const w = makeWorld();
     w.activateSkill();

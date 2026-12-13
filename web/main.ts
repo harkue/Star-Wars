@@ -729,6 +729,36 @@ function render(world: BattleWorld | null): void {
     }
   }
 
+  // V5.0 B3：残影诱饵（半透明蜂鸟轮廓 + 脉动环 + 血量条）
+  world.decoys.forEach((d) => {
+    const ratio = Math.max(0, d.hp / d.maxHp);
+    const pulse = 0.5 + Math.sin(world.elapsed * 9 + d.id) * 0.12;
+    const stroke = ratio <= 0.3 ? '#f87171' : '#7fe8ff';
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.translate(cx(d.x), cy(d.y));
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14 + Math.sin(world.elapsed * 9 + d.id) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(127,232,255,0.42)';
+    ctx.beginPath();
+    ctx.moveTo(0, -15);
+    ctx.lineTo(9, 4);
+    ctx.lineTo(0, 13);
+    ctx.lineTo(-9, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(-15, 19, 30, 4);
+    ctx.fillStyle = stroke;
+    ctx.fillRect(-15, 19, 30 * ratio, 4);
+    ctx.restore();
+  });
+
   // 敌方弹幕（V3.0 C3：按弹幕型配色区分直射/散射/环射/螺旋/落石/炮塔）
   const BULLET_COLORS: Record<string, string> = {
     direct: 'rgba(255,92,224,0.55)',
@@ -3172,6 +3202,8 @@ declare global {
     __starWarsDebug?: () => {
       player: { x: number; y: number; canvasY: number };
       enemies: { x: number; y: number; canvasY: number }[];
+      /** V5.0 B3：残影诱饵位置与血量（E2E 断言吸弹/到期） */
+      decoys: { x: number; y: number; hp: number; maxHp: number; life: number }[];
       canvas: { cssW: number; cssH: number; w: number; h: number; dpr: number };
       /** V4.0 F5：当前目标单位（护送货船 / 据点），无则 null */
       targetUnit: { unitType: string; hp: number; maxHp: number } | null;
@@ -3196,6 +3228,15 @@ window.__starWarsDebug = () => {
           const list: { x: number; y: number; canvasY: number }[] = [];
           world.enemies.forEach((e) => {
             list.push({ x: e.x, y: e.y, canvasY: cy(e.y) });
+          });
+          return list;
+        })()
+      : [],
+    decoys: world
+      ? (() => {
+          const list: { x: number; y: number; hp: number; maxHp: number; life: number }[] = [];
+          world.decoys.forEach((d) => {
+            list.push({ x: d.x, y: d.y, hp: d.hp, maxHp: d.maxHp, life: d.life });
           });
           return list;
         })()
