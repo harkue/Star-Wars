@@ -1512,6 +1512,20 @@ function flashSuccess(btn?: HTMLButtonElement | null, rewardEl?: HTMLElement | n
   }
 }
 
+/** V5.0 A4：居中 toast 提示（自动消失，用于锁定入口点击反馈） */
+function showToast(text: string, duration = 2400): void {
+  document.getElementById('ui-toast')?.remove();
+  const toast = document.createElement('div');
+  toast.id = 'ui-toast';
+  toast.className = 'ui-toast';
+  toast.textContent = text;
+  document.body.appendChild(toast);
+  window.setTimeout(() => {
+    toast.classList.add('fade-out');
+    window.setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
 // ── 战斗中退出确认（#88） ────────────────────────────────
 const quitConfirm = document.getElementById('quit-confirm') as HTMLElement;
 const quitStay = document.getElementById('btn-quit-stay') as HTMLButtonElement;
@@ -1582,9 +1596,9 @@ function renderMainMenu(): void {
   set('menu-shard', String(vm.currencies.skinShard));
   const st = vm.stamina;
   set('menu-stamina', `${st.current}/${st.max}`);
-  // V4.0 F3：无尽入口未解锁置灰（点击仍给出提示）
+  // V5.0 A4：无尽入口未解锁「视觉置灰」但保留点击（disabled 会吞掉 click，提示无从触发）
   const endlessBtn = document.getElementById('btn-endless') as HTMLButtonElement | null;
-  if (endlessBtn) endlessBtn.disabled = !vm.endlessUnlocked;
+  if (endlessBtn) endlessBtn.classList.toggle('locked', !vm.endlessUnlocked);
   // V4.0 F3：主菜单展示最高无尽分（解锁且有纪录时显示）
   const endlessTip = document.getElementById('menu-endless');
   if (endlessTip) {
@@ -2439,8 +2453,10 @@ function openBriefing(stageId: string): void {
 function openEndless(): void {
   const state = session.endlessState();
   if (!state.unlocked) {
+    // V5.0 A4：点击置灰入口弹出居中提示（disabled 会吞 click，故仅视觉置灰）
+    showToast('通关深空星区关卡后开启');
     if (menuMessage) {
-      menuMessage.textContent = '无尽生存未解锁：通关深空终章后开放';
+      menuMessage.textContent = '通关深空星区关卡后开启';
       menuMessage.classList.remove('hidden');
     }
     return;

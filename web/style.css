@@ -1225,6 +1225,18 @@ button.big {
 .menu-icon[data-accent='green'] svg { color: #4ade80; }
 .menu-icon[data-accent='pink'] svg { color: #f472b6; }
 .menu-icon[data-accent='slate'] svg { color: #94a3b8; }
+/* V5.0 A4：视觉置灰但保留 click（提示可触发）；与 disabled 的 opacity 区分 */
+.menu-icon.locked {
+  opacity: 0.45;
+  cursor: pointer;
+}
+.menu-icon.locked:hover {
+  transform: none;
+  box-shadow: none;
+}
+.menu-icon.locked:hover svg {
+  filter: none;
+}
 .menu-icon:hover {
   transform: translateY(-2px);
   background: rgba(30, 46, 84, 0.8);
@@ -2630,4 +2642,35 @@ button.success-flash {
   .screen-head h2 {
     font-size: var(--fs-lg);
   }
+}
+
+/* V5.0 A4：居中 toast（锁定入口点击提示） */
+.ui-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  z-index: 120;
+  max-width: calc(100vw - 48px);
+  padding: 12px 22px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+  background: rgba(10, 20, 40, 0.96);
+  border: 1px solid var(--cyan);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  animation: toast-in 0.22s ease-out;
+}
+.ui-toast.fade-out {
+  animation: toast-out 0.3s ease-in forwards;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }

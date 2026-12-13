@@ -86,6 +86,15 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
       const playBtn = await page.locator('#btn-play').textContent();
       expect(playBtn).toContain('闯');
 
+      // ── 1b. 未解锁的无尽入口：视觉置灰但可点，弹出提示（V5.0 A4） ──
+      const endlessBtn = page.locator('#btn-endless');
+      expect(await endlessBtn.evaluate((el) => el.classList.contains('locked'))).toBe(true);
+      expect(await endlessBtn.isDisabled()).toBe(false);
+      await endlessBtn.click();
+      expect(await page.locator('#ui-toast').textContent()).toContain('通关深空星区关卡后开启');
+      expect(await isVisible(page, 'main-menu')).toBe(true); // 仍在主菜单，不误入战斗
+      await page.locator('#ui-toast').evaluate((el) => el.remove());
+
       // ── 2. 点【闯关】进入关卡选择 ──
       await page.locator('#btn-play').click();
       await page.waitForTimeout(300);
