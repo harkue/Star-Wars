@@ -344,7 +344,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "d5VR41Tg9G25DsD7LgwZfD"
+    "_id": "aexdbwG55I2ZteA567LU7c"
   },
   {
     "__type__": "cc.Node",
@@ -392,7 +392,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "516Cms+jRFIo4sZvlthEzi"
+    "_id": "d3sEcMW91Eca5MtGz/jGqW"
   },
   {
     "__type__": "cc.UITransform",
@@ -414,7 +414,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "afW9KvH0tLG5H5NJPCxxGo"
+    "_id": "77WpjEOhtEA7z98if/PW1p"
   },
   {
     "__type__": "4f42e/WN7pP3p5XxU7TaqHd",
@@ -446,7 +446,7 @@
     "endlessButton": null,
     "endlessLockedLabel": null,
     "endlessBestLabel": null,
-    "_id": "d3HST9auVMcaPQgUBf6jZd"
+    "_id": "b4OKcBmVFKwbjhgVTCmFBL"
   },
   {
     "__type__": "cc.Node",
@@ -491,7 +491,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "01OSSARHpLq42y1muItn4L"
+    "_id": "23uhSTI5tFD6vGHYd2+A4f"
   },
   {
     "__type__": "cc.UITransform",
@@ -513,7 +513,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "16wc/otl5DVp4r74fkmcRJ"
+    "_id": "099mCpka9A6Kft9peYCQZd"
   },
   {
     "__type__": "cc.Node",
@@ -561,7 +561,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "97Pgr9OShCvYDzVpnZ3oGD"
+    "_id": "5eqHty3jRMYKXBTS+AazMo"
   },
   {
     "__type__": "cc.UITransform",
@@ -583,7 +583,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "19KvegbQRFoadpmpu/BF33"
+    "_id": "47uM5mBt9AT6csuThjEUrm"
   },
   {
     "__type__": "4bd40sR3I5AoKxdbe4Cp9eF",
@@ -603,7 +603,7 @@
     "detailSkillLabel": null,
     "detailDescLabel": null,
     "confirmButton": null,
-    "_id": "2e5/4G6yNLjImWbFaQzvHd"
+    "_id": "dcS/jJ511Gy6NYXyUNfn2j"
   },
   {
     "__type__": "cc.Node",
@@ -651,7 +651,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "20BU6KnwJB1rVOYJ1dL9zu"
+    "_id": "f4kmhHjxxHCoBnH6YG0gR3"
   },
   {
     "__type__": "cc.UITransform",
@@ -673,7 +673,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "b7iHZWtc1AJrOjjZB79LFY"
+    "_id": "0fYGJjdHND/7YAEaQGoCtI"
   },
   {
     "__type__": "b3e089zPu9PKaB9oqIridHY",
@@ -700,7 +700,7 @@
     "bossBadge": null,
     "sweepButton": null,
     "sweepButtonLabel": null,
-    "_id": "57CngiCM5EFYBZFuwDPZcH"
+    "_id": "d8HnztVqpBSaZBYNsqJr3a"
   },
   {
     "__type__": "cc.Node",
@@ -748,7 +748,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "56uciSBGtCvIjqCFj7fb4d"
+    "_id": "04xTlU0b1DypCIOg4eSYSe"
   },
   {
     "__type__": "cc.UITransform",
@@ -770,7 +770,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "2aQ86lVaRCSoM04BDPyAn2"
+    "_id": "19ZmhYszBN9oAghsmFHG6A"
   },
   {
     "__type__": "e7db8KS2YBBqIIXxkzba61l",
@@ -799,7 +799,7 @@
     "weeklyTitleLabel": null,
     "weeklyDescLabel": null,
     "weeklyClaimButton": null,
-    "_id": "1dlF7kjntNYKojWyTXmUvi"
+    "_id": "153hIw9PBPBIY11EGrWc6V"
   },
   {
     "__type__": "cc.Node",
@@ -847,7 +847,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "70ZMvZAw1A06mRSqyW5pRV"
+    "_id": "b2/k2TICxIJrI1Q5113SV1"
   },
   {
     "__type__": "cc.UITransform",
@@ -869,7 +869,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "3abho4aH5MfKPG7nLwaBcN"
+    "_id": "23yuOJVrJKvq97ZqZ7Vg3E"
   },
   {
     "__type__": "e7db8KS2YBBqIIXxkzba61l",
@@ -898,7 +898,7 @@
     "weeklyTitleLabel": null,
     "weeklyDescLabel": null,
     "weeklyClaimButton": null,
-    "_id": "3cKEZq14tILJMd1AhuSMGp"
+    "_id": "16vaTYhNZIi4GLTbxNudzj"
   },
   {
     "__type__": "cc.Node",
@@ -946,7 +946,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "0aKjEIlDFNY5uzORILn+W0"
+    "_id": "82UTBWsXRFj4SuQXBKlZQu"
   },
   {
     "__type__": "cc.UITransform",
@@ -968,7 +968,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "b4EyiWH85GqLm6GplQXAYL"
+    "_id": "70WsbffThDD6eQCXWQtk+N"
   },
   {
     "__type__": "3dea0sA7DVAioqyHbIX/GuM",
@@ -985,7 +985,7 @@
     "emptyLabel": null,
     "pastShopContainer": null,
     "pastShopTemplate": null,
-    "_id": "a1EIHoYp9BILHIoXcrL5wD"
+    "_id": "49rlWuCn5JjZS/szifKA+N"
   },
   {
     "__type__": "cc.Node",
@@ -1033,7 +1033,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "6cidQ07RxC9Lzlb02fDUvH"
+    "_id": "d7BDkovFxGab20eISCT2+T"
   },
   {
     "__type__": "cc.UITransform",
@@ -1055,7 +1055,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "73a/s8zOBP9ptd16f/E9ne"
+    "_id": "3eC0kwaU9DyorrFZmBQEpd"
   },
   {
     "__type__": "9dceao11EVCvYqLHBfydAHS",
@@ -1074,7 +1074,7 @@
     "bossEntryTemplate": null,
     "bossProgressLabel": null,
     "skinProgressLabel": null,
-    "_id": "b00/cKcYVM65SRdapxh9w5"
+    "_id": "9b3tCb/2lPcpYLcLZPdVzi"
   },
   {
     "__type__": "cc.Node",
@@ -1122,7 +1122,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "f5iF/3UcBIrpg87YvY5w5h"
+    "_id": "b87uovUNBJeb7R+5aTzHjA"
   },
   {
     "__type__": "cc.UITransform",
@@ -1144,7 +1144,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "8beD8dNKNITa0iGW3qrmKR"
+    "_id": "2asz79ijpJe5QXKe1M8yrG"
   },
   {
     "__type__": "41e36nib85OaJao+wV4K3nY",
@@ -1167,7 +1167,7 @@
     "descriptionLabel": null,
     "selfRankLabel": null,
     "friendFilterNode": null,
-    "_id": "3b1qv7R49InpDfVWH7Lfpy"
+    "_id": "d4cE8FcJVPcIV3fpTtveiw"
   },
   {
     "__type__": "cc.Node",
@@ -1215,7 +1215,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "aaaz7ZvetDQ5xXRoshM9gR"
+    "_id": "41J+Ag/69MQ61S7PY206yT"
   },
   {
     "__type__": "cc.UITransform",
@@ -1237,7 +1237,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "0aU5jPVNVF36Y3PeJ2f3G5"
+    "_id": "561EgKVRNGHZsjRAr3j3uT"
   },
   {
     "__type__": "4f95dKZa5tFybcatSmbIelZ",
@@ -1259,7 +1259,7 @@
     "itemTemplate": null,
     "emptyNode": null,
     "messageLabel": null,
-    "_id": "b9GgGFf/BJz5u50TcEq1If"
+    "_id": "2f1R7jkMBMnJ3k083KSDDh"
   },
   {
     "__type__": "cc.Node",
@@ -1307,7 +1307,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "5auN8F5WZA6Z7nKqS2gXWD"
+    "_id": "03T40jUyRLzbikrBpB5TAF"
   },
   {
     "__type__": "cc.UITransform",
@@ -1329,7 +1329,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "a7cgW2sgBHVZ6e+cRqPJzN"
+    "_id": "b8p3oXeZFEDKjqzZp2iNgX"
   },
   {
     "__type__": "d9584Y6FfxM3orI5eNoRqzz",
@@ -1347,7 +1347,7 @@
     "historyRoot": null,
     "historyTemplate": null,
     "emptyNode": null,
-    "_id": "6f1Ysp2hxDubW91snEHPv3"
+    "_id": "1d/Bi6cxJLobHQGgWN8Vmn"
   },
   {
     "__type__": "cc.Node",
@@ -1395,7 +1395,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "balLK7LEFCtpV4NyLRa1lb"
+    "_id": "32oyH1buREd6v4DSJwe+Dn"
   },
   {
     "__type__": "cc.UITransform",
@@ -1417,7 +1417,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "083JE9f1VJd4qg/OEcdrna"
+    "_id": "f8KNaBavdAs5QQkc4BhFs2"
   },
   {
     "__type__": "15b3ff9u/FC5bnbvni7limA",
@@ -1452,7 +1452,7 @@
     "restartTutorialButton": null,
     "redeemEntryButton": null,
     "messageLabel": null,
-    "_id": "82gqzhYspCxqPQ0hpEgPeP"
+    "_id": "67egogUMxBL5+prK8JqvNu"
   },
   {
     "__type__": "cc.Node",
@@ -1528,7 +1528,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "600jIZfaZLi7cd5sWo4GrD"
+    "_id": "dbpoPAqCBGY6P1X5mqFyfe"
   },
   {
     "__type__": "cc.Node",
@@ -1573,7 +1573,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "6aRkjHgAlOqICdbrcg/WOO"
+    "_id": "2a2tMYCcpMpLugaep05ykp"
   },
   {
     "__type__": "cc.UITransform",
@@ -1595,7 +1595,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "4eTFJ7Ro5H5Z8zceHHkj2f"
+    "_id": "56fJUowZlBCI0oIF+jhwEX"
   },
   {
     "__type__": "cc.Node",
@@ -1640,7 +1640,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "a7uHTYLaJDKIed2X6DqTyC"
+    "_id": "41yVX4F4RE+KUP8g7kb/jF"
   },
   {
     "__type__": "cc.UITransform",
@@ -1662,7 +1662,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "34iE/NLH1C4qyTpHDsooe6"
+    "_id": "acABH+ss1HG4z33nOUKGn1"
   },
   {
     "__type__": "cc.Node",
@@ -1707,7 +1707,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "34GvRi1I5LNZobgXTy/aJH"
+    "_id": "b43KyBlUVFipTVefX3EXfN"
   },
   {
     "__type__": "cc.UITransform",
@@ -1729,7 +1729,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "be4bcn8D5A/4arFjrToKju"
+    "_id": "cdxG94RlhJXKJgHJ3G/Zik"
   },
   {
     "__type__": "cc.Node",
@@ -1774,7 +1774,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "65MwOZiT9MSLvQsd9m+jix"
+    "_id": "ebhBTAjdNJUYi+2ie2OKQ4"
   },
   {
     "__type__": "cc.UITransform",
@@ -1796,7 +1796,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "911if4gJ5HGq/GbBP8nqNz"
+    "_id": "9cewBSQFlIJpHsdLKSEjc3"
   },
   {
     "__type__": "cc.Node",
@@ -1841,7 +1841,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "46u6bRW6REdYC3G99lTzvy"
+    "_id": "42vPaP7dVO8ph6iLTSwzrc"
   },
   {
     "__type__": "cc.UITransform",
@@ -1863,7 +1863,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "e6/DutA81MzqAKheeG4ii3"
+    "_id": "6bykrH4idIo5c/5Pb7ab+Q"
   },
   {
     "__type__": "cc.Node",
@@ -1908,7 +1908,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "07ul1CSyFLCaCL1+GzuI5T"
+    "_id": "dfaHmxP+tL0ZypFypRGrHn"
   },
   {
     "__type__": "cc.UITransform",
@@ -1930,7 +1930,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "7cqNN6fRhLEod/UsnIS5k3"
+    "_id": "93q5p9kZVCW5sRbk5HWEgR"
   },
   {
     "__type__": "cc.Node",
@@ -1975,7 +1975,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "4677WokOZN9atVV8tYMWQT"
+    "_id": "bcLdcsMJNExLLtureb1VeN"
   },
   {
     "__type__": "cc.UITransform",
@@ -1997,7 +1997,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "4ex5gPTZpBnq7JmKKo2dcV"
+    "_id": "72l5BWboJA7K5HthBW5Mem"
   },
   {
     "__type__": "cc.Node",
@@ -2042,7 +2042,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "04KcMU8bhK2qFxdJ24o+PU"
+    "_id": "edJcoLyn5GSKYaflUG0nkr"
   },
   {
     "__type__": "cc.UITransform",
@@ -2064,7 +2064,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "fc6kHQTDFLgJBxcJVrgxA4"
+    "_id": "3eOpZhDldFXYNolH3BwW3Q"
   },
   {
     "__type__": "cc.UITransform",
@@ -2086,7 +2086,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "d2amx6NEFJQpbmK/lSlHxZ"
+    "_id": "0avLTViCFKpZ1MDGCzdjS9"
   },
   {
     "__type__": "76421Me+4ZO2oR+7EmE2VIS",
@@ -2098,17 +2098,18 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "enemyTemplate": "65MwOZiT9MSLvQsd9m+jix",
-    "playerBulletTemplate": "46u6bRW6REdYC3G99lTzvy",
+    "enemyTemplate": "ebhBTAjdNJUYi+2ie2OKQ4",
+    "playerBulletTemplate": "42vPaP7dVO8ph6iLTSwzrc",
     "enemyBulletTemplate": null,
-    "pickupTemplate": "07ul1CSyFLCaCL1+GzuI5T",
-    "playerNode": "4677WokOZN9atVV8tYMWQT",
-    "targetUnitNode": "04KcMU8bhK2qFxdJ24o+PU",
+    "pickupTemplate": "dfaHmxP+tL0ZypFypRGrHn",
+    "decoyTemplate": null,
+    "playerNode": "bcLdcsMJNExLLtureb1VeN",
+    "targetUnitNode": "edJcoLyn5GSKYaflUG0nkr",
     "ghostNode": null,
     "ghostShootNode": null,
     "ghostSkillNode": null,
     "parallaxLayers": [],
-    "_id": "9b7bbF2SJGs5SGkBDCwoKo"
+    "_id": "5aXGgQFKNPW7/9A4w48My5"
   },
   {
     "__type__": "1195bfcI7RBN4KtyYppwZs7",
@@ -2137,7 +2138,7 @@
     "timerWarning": null,
     "bossBar": null,
     "bossLabel": null,
-    "_id": "12ob1zOExPJI2VWt8sHnFT"
+    "_id": "df1CspXTxLB4mfxQbF25Oc"
   },
   {
     "__type__": "cc.Node",
@@ -2185,7 +2186,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "665LQuIDpHjb4LcsGbQANX"
+    "_id": "cekhS1J6tFWaasrfUHwB4V"
   },
   {
     "__type__": "cc.UITransform",
@@ -2207,7 +2208,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "8b3SwIOnFNTZTzV+D03HZJ"
+    "_id": "faRpnmk71B0ojCQR+Ao8y0"
   },
   {
     "__type__": "1206coKKadL2Kx9BhgAJhJs",
@@ -2254,7 +2255,7 @@
     "shareButton": null,
     "retryButton": null,
     "homeButton": null,
-    "_id": "54uZ5TsK1AFp/nmhYLQr+R"
+    "_id": "a5yRiaGYpIc5j2SLyVcyXS"
   },
   {
     "__type__": "cc.Node",
@@ -2309,7 +2310,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "fbQ5zaZSZGdJUq+QdZvVEk"
+    "_id": "28seGMe1hPbIZis4Osgoao"
   },
   {
     "__type__": "cc.Node",
@@ -2357,7 +2358,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "38kqGvvMxNaoVe+wGvsSRW"
+    "_id": "8fAtEldt5PrJXHRZLvV6Ud"
   },
   {
     "__type__": "cc.UITransform",
@@ -2379,7 +2380,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "0be3l428VPlopzlzbob9Q4"
+    "_id": "75WoXcOWFDE4pmlwZMe3Tq"
   },
   {
     "__type__": "cc.AudioSource",
@@ -2395,7 +2396,7 @@
     "_loop": false,
     "_playOnAwake": true,
     "_volume": 1,
-    "_id": "096F432+tGeZhJ4y29QfOn"
+    "_id": "0auZdrp45HtrbIwNd1dVVd"
   },
   {
     "__type__": "cc.Node",
@@ -2443,7 +2444,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "09zUWLbaxH6qo9N9AFGv0r"
+    "_id": "c9xHBPu7hFt5DTLkZ7oOg0"
   },
   {
     "__type__": "cc.UITransform",
@@ -2465,7 +2466,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "7cV1YkYqVMroslehCd2HjE"
+    "_id": "f7jUpI62VL/ZDNuX1973MV"
   },
   {
     "__type__": "cc.AudioSource",
@@ -2481,7 +2482,7 @@
     "_loop": false,
     "_playOnAwake": true,
     "_volume": 1,
-    "_id": "5cOkpRMnBDCYg1euaITzvn"
+    "_id": "bd4r5zonlP5K00B8/cXLcf"
   },
   {
     "__type__": "cc.Node",
@@ -2529,7 +2530,7 @@
       "y": 0,
       "z": 0
     },
-    "_id": "f6zsX9tM5HiKwNOvxPf6Ur"
+    "_id": "79bxoF+WVIfY40oebuDH14"
   },
   {
     "__type__": "cc.UITransform",
@@ -2551,7 +2552,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "a14Nz0vlFF1rMzpK87frXX"
+    "_id": "c0fB0HJFBMVpU8reqw1YlB"
   },
   {
     "__type__": "cc.AudioSource",
@@ -2567,7 +2568,7 @@
     "_loop": false,
     "_playOnAwake": true,
     "_volume": 1,
-    "_id": "c5+WRpWrlHgZCYJCDAxcEp"
+    "_id": "48H2vF5FRKlb3Fimu3jITR"
   },
   {
     "__type__": "cc.UITransform",
@@ -2589,7 +2590,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "d7sO/O9SdCsZVyW9gE2oiD"
+    "_id": "62wB8YgDBBZLFMt4MPqiBa"
   },
   {
     "__type__": "cc.UITransform",
@@ -2611,7 +2612,7 @@
       "x": 0.5,
       "y": 0.5
     },
-    "_id": "a843YRsdRGnpJjUBNL6tOw"
+    "_id": "aeROG2NjJBZ4+jeUmjsBP6"
   },
   {
     "__type__": "a1521rc89pHT50Mk6SujS8Q",
@@ -2623,22 +2624,22 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "battleRoot": "6cidQ07RxC9Lzlb02fDUvH",
-    "battleView": "600jIZfaZLi7cd5sWo4GrD",
+    "battleRoot": "d7BDkovFxGab20eISCT2+T",
+    "battleView": "dbpoPAqCBGY6P1X5mqFyfe",
     "hudView": null,
-    "mainMenuView": "516Cms+jRFIo4sZvlthEzi",
-    "shipyardView": "97Pgr9OShCvYDzVpnZ3oGD",
-    "resultView": "665LQuIDpHjb4LcsGbQANX",
-    "briefingView": "20BU6KnwJB1rVOYJ1dL9zu",
+    "mainMenuView": "d3sEcMW91Eca5MtGz/jGqW",
+    "shipyardView": "5eqHty3jRMYKXBTS+AazMo",
+    "resultView": "cekhS1J6tFWaasrfUHwB4V",
+    "briefingView": "f4kmhHjxxHCoBnH6YG0gR3",
     "resultPanel": null,
     "stageMapView": null,
     "collectionView": null,
-    "shopView": "aaaz7ZvetDQ5xXRoshM9gR",
-    "redeemView": "5auN8F5WZA6Z7nKqS2gXWD",
-    "settingsView": "balLK7LEFCtpV4NyLRa1lb",
-    "leaderboardView": "f5iF/3UcBIrpg87YvY5w5h",
-    "signInView": "56uciSBGtCvIjqCFj7fb4d",
-    "eventsView": "0aKjEIlDFNY5uzORILn+W0",
+    "shopView": "41J+Ag/69MQ61S7PY206yT",
+    "redeemView": "03T40jUyRLzbikrBpB5TAF",
+    "settingsView": "32oyH1buREd6v4DSJwe+Dn",
+    "leaderboardView": "b87uovUNBJeb7R+5aTzHjA",
+    "signInView": "04xTlU0b1DypCIOg4eSYSe",
+    "eventsView": "82UTBWsXRFj4SuQXBKlZQu",
     "achievementView": null,
     "battlePassView": null,
     "quitConfirmView": null,
@@ -2651,10 +2652,10 @@
     "redeemRoot": null,
     "settingsRoot": null,
     "leaderboardRoot": null,
-    "signinRoot": "56uciSBGtCvIjqCFj7fb4d",
-    "dailyRoot": "70ZMvZAw1A06mRSqyW5pRV",
-    "eventsRoot": "0aKjEIlDFNY5uzORILn+W0",
-    "_id": "a18jSzsedNF5sD3VAiNGu4"
+    "signinRoot": "04xTlU0b1DypCIOg4eSYSe",
+    "dailyRoot": "b2/k2TICxIJrI1Q5113SV1",
+    "eventsRoot": "82UTBWsXRFj4SuQXBKlZQu",
+    "_id": "bfQulIYbpOdryPhwSZPAY3"
   },
   {
     "__type__": "1d5e1IRi25DwaqoOJ+3A2U6",
@@ -2669,7 +2670,7 @@
     "mode": "drag",
     "joystickRoot": null,
     "skillButton": null,
-    "_id": "e9YoNoF5lBBapv9GsP0s+w"
+    "_id": "13k1YNvcZEhb4gp60xqkqR"
   },
   {
     "__type__": "cc.SceneGlobals",
