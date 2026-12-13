@@ -3057,6 +3057,8 @@ declare global {
       canvas: { cssW: number; cssH: number; w: number; h: number; dpr: number };
       /** V4.0 F5：当前目标单位（护送货船 / 据点），无则 null */
       targetUnit: { unitType: string; hp: number; maxHp: number } | null;
+      /** V5.0 B1：击杀与技能释放次数（E2E 断言技能伤害生效） */
+      stats: { kills: number; skillUses: number };
     };
     __starWarsKill?: () => void;
     __starWarsSetTime?: (seconds: number) => void;
@@ -3087,6 +3089,10 @@ window.__starWarsDebug = () => {
       h: canvas.height,
       dpr: Math.min(window.devicePixelRatio || 1, 2),
     },
+    // V5.0 B1：技能与击杀统计（供 E2E 断言技能伤害生效）
+    stats: world
+      ? { kills: world.player.stats.kills, skillUses: world.player.stats.skillUses }
+      : { kills: 0, skillUses: 0 },
     // V4.0 F5：目标单位（供 E2E 断言造型/血量表现）
     targetUnit: world?.targetUnit
       ? {

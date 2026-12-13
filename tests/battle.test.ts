@@ -270,6 +270,42 @@ describe('技能效果', () => {
     expect(w.player.vy).toBeLessThan(0);
   });
 
+  it('相位闪避：冲刺撞击小型敌人造成 40 伤害且期间停火（PRD A.3 / V5.0 B1）', () => {
+    const w = makeWorld();
+    step(w, 1.0);
+    // 玩家瞬移到敌机位置（敌人每帧按路径重置坐标，不能反向移动敌人）
+    let enemy: any = null;
+    w.enemies.forEach((e) => { if (!enemy) enemy = e; });
+    const hpBefore = enemy.hp + enemy.shield;
+    w.player.x = enemy.x;
+    w.player.y = enemy.y;
+    let bulletsBefore = 0;
+    w.playerBullets.forEach(() => { bulletsBefore += 1; });
+    w.activateSkill();
+    step(w, 0.02);
+    expect(enemy.hp + enemy.shield).toBeLessThan(hpBefore);
+    // 期间停火：冲刺中不应新增玩家子弹
+    let bullets = 0;
+    w.playerBullets.forEach(() => { bullets += 1; });
+    expect(bullets).toBe(bulletsBefore);
+  });
+
+  it('护盾展开：反弹敌弹造成 15 伤害（PRD A.3 / V5.0 B1）', () => {
+    const w = makeWorld({ shipId: 'anvil' });
+    step(w, 1.0);
+    w.activateSkill();
+    // 放一颗敌弹在玩家身上
+    w.enemyBullets.add({
+      kind: 'enemyBullet', alive: true,
+      x: w.player.x, y: w.player.y, vx: 0, vy: 200,
+      radius: 10, damage: 20, gravity: 0, pattern: 'direct', life: 5,
+    });
+    step(w, 0.02);
+    let reflected = 0;
+    w.playerBullets.forEach((b) => { if (b.damage === 15) reflected += 1; });
+    expect(reflected).toBeGreaterThan(0);
+  });
+
   it('技能冷却期间无法再次释放', () => {
     const w = makeWorld();
     w.activateSkill();

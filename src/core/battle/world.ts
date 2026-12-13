@@ -590,9 +590,10 @@ export class BattleWorld {
       p.energy = Math.min(p.maxEnergy, p.energy + this.energyRegen * dt);
     }
 
-    // 自动开火
+    // 自动开火（V5.0 B1：相位闪避期间不可开火，PRD A.3）
     p.fireTimer -= dt;
-    if (p.fireTimer <= 0) {
+    const dashActive = p.skillActive && this.opts.ship.skill.id === 'phase_dash';
+    if (p.fireTimer <= 0 && !dashActive) {
       this.firePlayerGun();
       p.fireTimer += p.fireInterval;
       if (p.fireTimer < 0) p.fireTimer = 0;
@@ -2030,25 +2031,63 @@ export class BattleWorld {
       });
     });
 
-    // 敌方子弹 → 玩家
-    if (p.alive && p.invincibleTimer <= 0) {
+    // V5.0 B1：技能附加效果（PRD A.3）
+    const skill = this.opts.ship.skill;
+    const dashClash = p.skillActive && skill.id === 'phase_dash' ? (skill.params.collisionDamage ?? 0) : 0;
+    const cloakTouch = p.skillActive && skill.id === 'phase_cloak' ? (skill.params.contactDamage ?? 0) : 0;
+    const reflectDamage = p.skillActive && skill.id === 'shield_expand' ? (skill.params.reflectDamage ?? 0) : 0;
+
+    // 敌方子弹 → 玩家（护盾展开期间反弹敌弹）
+    if (p.alive && (p.invincibleTimer <= 0 || reflectDamage > 0)) {
       this.enemyBullets.forEach((b) => {
         if (!b.alive || !p.alive) return;
         if (!circlesOverlap(b.x, b.y, b.radius, p.x, p.y, p.radius)) return;
-        this.damagePlayer(b.damage);
+        if (reflectDamage > 0) {
+          // 反弹：敌弹转为玩家弹，追最近的敌人
+          let targetId = 0;
+          let best = Infinity;
+          this.enemies.forEach((en) => {
+            if (!en.alive) return;
+            const d = (en.x - p.x) ** 2 + (en.y - p.y) ** 2;
+            if (d < best) { best = d; targetId = en.id; }
+          });
+          this.playerBullets.add({
+            kind: 'playerBullet', alive: true,
+            x: b.x, y: b.y,
+            vx: -b.vx, vy: -b.vy,
+            radius: 7, damage: reflectDamage, pierce: 1,
+            hitIds: new Set(), splashRadius: 0, splashFactor: 0,
+            homingTarget: targetId, homingTurn: 240, life: 2,
+          });
+          this.events.push({ type: 'shoot', x: b.x, y: b.y });
+          b.alive = false;
+          return;
+        }
+        if (p.invincibleTimer <= 0) this.damagePlayer(b.damage);
         b.alive = false;
       });
+    }
 
-      // 敌人接触伤害
+    // 敌人接触伤害（独立判断：相位闪避/隐身的无敌帧不应屏蔽撞击伤害）
+    if (p.alive) {
       this.enemies.forEach((e) => {
         if (!e.alive || !p.alive) return;
         if (e.stealth) return;
-        if (circlesOverlap(e.x, e.y, e.radius, p.x, p.y, p.radius)) {
-          this.damagePlayer(e.contactDamage);
-          // 自爆虫撞击后自毁
-          if (e.typeId === 'bomber') {
-            this.damageEnemy(e, e.hp + e.shield, false);
+        if (!circlesOverlap(e.x, e.y, e.radius, p.x, p.y, p.radius)) return;
+        if (dashClash > 0 || cloakTouch > 0) {
+          // 小型敌人（非精英/非 Boss）被闪避撞碎；隐身对任何敌人造成致命伤害
+          const damage = Math.max(dashClash, cloakTouch);
+          const canCrush = cloakTouch > 0 || !e.elite;
+          if (canCrush) {
+            this.damageEnemy(e, cloakTouch > 0 ? e.hp + e.shield : damage, false);
+            this.damagePlayer(e.contactDamage); // 无敌帧会吸收；保留语义
+            return;
           }
+        }
+        if (p.invincibleTimer <= 0) this.damagePlayer(e.contactDamage);
+        // 自爆虫撞击后自毁
+        if (e.typeId === 'bomber') {
+          this.damageEnemy(e, e.hp + e.shield, false);
         }
       });
     }
