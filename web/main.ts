@@ -1933,9 +1933,115 @@ function renderEscorts(): void {
   }
 }
 
+/** 渲染舰船坞编队预览（V5.0 B2）：左僚机 — 当前舰 — 右僚机 */
+function renderYardFormation(): void {
+  const container = document.getElementById('yard-formation');
+  if (!container) return;
+  container.textContent = '';
+
+  const vm = session.shipyard();
+  const state = session.escortsState();
+  const shipNames = loadConfig().ships;
+  const main = vm.ships.find((s) => s.id === vm.selectedShipId);
+  if (!main) return;
+
+  const addIcon = (card: HTMLElement, shipId: string | undefined): void => {
+    const icon = document.createElement('div');
+    icon.className = 'ship-icon yard-ship-icon';
+    if (shipId) icon.dataset.shipId = shipId;
+    else icon.classList.add('empty');
+    card.appendChild(icon);
+  };
+  const yardMessage = (text: string): void => {
+    const message = document.getElementById('yard-message');
+    if (message) message.textContent = text;
+  };
+
+  // 中间：当前出战舰（高亮卡片）
+  const center = document.createElement('div');
+  center.className = 'yard-ship-card center';
+  center.dataset.role = 'main';
+  center.dataset.shipId = main.id;
+  const centerLabel = document.createElement('div');
+  centerLabel.className = 'yard-slot-label';
+  centerLabel.textContent = '当前出战';
+  center.appendChild(centerLabel);
+  addIcon(center, main.id);
+  const centerName = document.createElement('div');
+  centerName.className = 'yard-ship-name';
+  centerName.textContent = main.name;
+  const centerRole = document.createElement('div');
+  centerRole.className = 'yard-ship-meta';
+  centerRole.textContent = `${main.role} · 技能 ${main.skill.name}`;
+  const centerStats = document.createElement('div');
+  centerStats.className = 'yard-ship-meta';
+  centerStats.textContent = `承伤 ${main.stats.durability} · 移速 ${main.stats.speed} · DPS ${main.stats.dps}`;
+  center.append(centerName, centerRole, centerStats);
+  container.appendChild(center);
+
+  // 左右：两个僚舰位，点击在已解锁舰船中循环切换（主舰与另一侧僚舰不重复）
+  const candidates = state.candidates.filter((id) => id !== main.id);
+  const slotLabels = ['左僚机', '右僚机'];
+  for (let slot = 0; slot < 2; slot += 1) {
+    const assigned = state.assigned[slot];
+    const otherId = state.assigned[1 - slot]?.shipId;
+    const options = candidates.filter((id) => id !== otherId);
+    const currentId = assigned?.shipId && options.includes(assigned.shipId)
+      ? assigned.shipId
+      : undefined;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `yard-ship-card side ${slot === 0 ? 'left' : 'right'}`;
+    card.dataset.slot = String(slot);
+    if (currentId) card.dataset.shipId = currentId;
+
+    const label = document.createElement('div');
+    label.className = 'yard-slot-label';
+    label.textContent = slotLabels[slot] ?? `僚机 ${slot + 1}`;
+    addIcon(card, currentId);
+    const name = document.createElement('div');
+    name.className = 'yard-ship-name';
+    name.textContent = currentId
+      ? (shipNames.get(currentId as ShipId)?.name ?? currentId)
+      : '空位';
+    const meta = document.createElement('div');
+    meta.className = 'yard-ship-meta';
+    if (currentId) {
+      const roleId = assigned?.role ?? 'gunner';
+      meta.textContent = `${state.roles.find((r) => r.id === roleId)?.name ?? roleId} · 点击切换`;
+    } else {
+      meta.textContent = '点击编入僚舰';
+    }
+    card.append(label, name, meta);
+
+    card.addEventListener('click', () => {
+      if (options.length === 0) {
+        yardMessage('暂无可切换的僚舰：请先解锁其他舰船');
+        return;
+      }
+      const currentIndex = currentId ? options.indexOf(currentId) : -1;
+      const nextId = options[(currentIndex + 1) % options.length]!;
+      const next = state.assigned.map((a) => (a.shipId === main.id ? '' : a.shipId));
+      while (next.length < state.slots) next.push('');
+      next[slot] = nextId;
+      const result = session.setEscorts(next.filter(Boolean));
+      if (!result.ok) {
+        yardMessage(result.error ?? '僚舰编入失败');
+        return;
+      }
+      session.setEscortRole(nextId, 'gunner');
+      yardMessage(`${slotLabels[slot] ?? '僚舰'}已切换为 ${shipNames.get(nextId as ShipId)?.name ?? nextId}`);
+      renderShipyard();
+    });
+    container.appendChild(card);
+  }
+}
+
 /** 渲染舰船坞 */
 function renderShipyard(): void {
   const vm = session.shipyard();
+  renderYardFormation();
   const container = document.getElementById('yard-list');
   if (!container) return;
 
@@ -1944,7 +2050,19 @@ function renderShipyard(): void {
     vm.ships,
     vm.selectedShipId,
     (shipId) => {
+      const wasEscort = session.escortsState().assigned.some((a) => a.shipId === shipId);
       session.selectShip(shipId);
+      if (wasEscort) {
+        session.setEscorts(
+          session.escortsState().assigned
+            .map((a) => a.shipId)
+            .filter((id) => id !== shipId),
+        );
+        const message = document.getElementById('yard-message');
+        if (message) {
+          message.textContent = `${loadConfig().ships.get(shipId)?.name ?? shipId} 已从僚舰位移出`;
+        }
+      }
       renderShipyard();
     },
     (shipId) => {

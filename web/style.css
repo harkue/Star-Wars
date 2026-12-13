@@ -1728,6 +1728,161 @@ button.link {
   color: var(--cyan);
 }
 
+/* ── 舰船坞编队预览（V5.0 B2）：左僚机 — 当前舰 — 右僚机 ── */
+.yard-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+
+.yard-section-title .muted {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.yard-formation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.yard-ship-card {
+  min-width: 0;
+  padding: 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+  background: var(--panel-card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.yard-ship-card.side:hover {
+  border-color: var(--cyan);
+  background: var(--panel-card-hover);
+  transform: translateY(-2px);
+}
+
+.yard-ship-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.yard-ship-card.left { grid-column: 1; grid-row: 1; }
+.yard-ship-card.center { grid-column: 2; grid-row: 1; }
+.yard-ship-card.right { grid-column: 3; grid-row: 1; }
+
+.yard-ship-card.center {
+  cursor: default;
+  padding: 14px 10px 12px;
+  border-color: var(--cyan);
+  background: rgba(20, 52, 92, 0.9);
+  box-shadow: 0 0 18px rgba(76, 224, 255, 0.16), inset 0 0 0 1px rgba(76, 224, 255, 0.2);
+}
+
+.yard-slot-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--cyan);
+}
+
+.yard-ship-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.yard-ship-card.center .yard-ship-name {
+  font-size: 13.5px;
+  color: var(--text-strong);
+}
+
+.yard-ship-meta {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.yard-ship-icon {
+  width: 64px;
+  height: 64px;
+  background-size: contain;
+  filter: drop-shadow(0 0 6px rgba(76, 224, 255, 0.18));
+}
+
+.yard-ship-card.center .yard-ship-icon {
+  width: 88px;
+  height: 88px;
+  filter: drop-shadow(0 0 10px rgba(76, 224, 255, 0.35));
+}
+
+.yard-ship-icon.empty {
+  opacity: 0.35;
+  background: rgba(76, 224, 255, 0.08);
+  border: 1px dashed var(--border);
+}
+
+.yard-ship-icon.empty::after {
+  content: '+';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 24px;
+  color: var(--cyan);
+}
+
+@media (max-width: 600px) {
+  .yard-formation {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .yard-ship-card {
+    padding: 10px 4px 8px;
+    gap: 4px;
+  }
+
+  .yard-ship-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .yard-ship-card.center .yard-ship-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .yard-ship-name {
+    font-size: 10.5px;
+  }
+
+  .yard-ship-card.center .yard-ship-name {
+    font-size: 11.5px;
+  }
+
+  .yard-ship-meta {
+    font-size: 9px;
+  }
+}
+
 /* ── 图鉴 ── */
 
 .coll-list {

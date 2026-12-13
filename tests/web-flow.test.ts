@@ -223,3 +223,85 @@ describe('界面流程：主菜单 → 闯关 → 关卡准备 → 战斗', () =
     }
   });
 });
+
+describe('舰船坞编队预览（V5.0 B2）', () => {
+  it('左右僚机可循环切换，主舰不会留在僚位', { timeout: 60000 }, async () => {
+    if (!existsSync(join(DIST, 'index.html'))) {
+      console.log('  跳过：未构建 dist-web，请先运行 npm run build:web');
+      return;
+    }
+    const exe = chromePath();
+    if (!exe) {
+      console.log('  跳过：未找到系统 Chrome');
+      return;
+    }
+
+    const server = await startServer();
+    const browser = await chromium.launch({ executablePath: exe });
+    const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    try {
+      // 从 schema v0 起步让迁移链补齐默认字段，预置三艘已解锁舰船
+      await page.addInitScript(() => {
+        const ship = {
+          unlocked: true,
+          equippedSkin: 'default',
+          modules: [],
+          level: 1,
+          breakthrough: 0,
+          weaponMode: 'standard',
+        };
+        localStorage.setItem('starwars.save.v1', JSON.stringify({
+          schema_version: 0,
+          stages: {
+            '1-1': { stars: 1, bestScore: 1, bestTime: 1, cleared: true, sweepCount: 0 },
+            '1-5': { stars: 1, bestScore: 1, bestTime: 1, cleared: true, sweepCount: 0 },
+          },
+          ships: { falcon: ship, swift: ship, anvil: ship },
+          selectedShip: 'falcon',
+        }));
+      });
+      await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' });
+      await page.locator('#btn-shipyard').click();
+      await page.waitForTimeout(200);
+
+      expect(await isVisible(page, 'shipyard')).toBe(true);
+      expect(await page.locator('#yard-formation .yard-ship-card').count()).toBe(3);
+      expect(await page.locator('#yard-formation .yard-ship-card.center').getAttribute('data-ship-id')).toBe('falcon');
+      expect(await page.locator('#yard-formation .yard-ship-card.center').textContent()).toContain('当前出战');
+
+      const left = page.locator('#yard-formation .yard-ship-card.side.left');
+      const right = page.locator('#yard-formation .yard-ship-card.side.right');
+      expect(await left.textContent()).toContain('空位');
+      expect(await right.textContent()).toContain('空位');
+
+      // 左僚机在已解锁舰船中循环：空位 → swift → anvil
+      await left.click();
+      expect(await left.getAttribute('data-ship-id')).toBe('swift');
+      expect(await page.locator('#yard-message').textContent()).toContain('左僚机已切换');
+      await left.click();
+      expect(await left.getAttribute('data-ship-id')).toBe('anvil');
+
+      // 右僚机不重复另一侧已编入的舰船
+      await right.click();
+      expect(await right.getAttribute('data-ship-id')).toBe('swift');
+      await page.locator('#yard-formation').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(DIST, 'screenshot-shipyard.png') });
+
+      // 舰船坞原有列表/突破仍可用；选已编队的舰船为主舰时自动移出僚位
+      expect(await page.locator('#yard-list .ship-item').count()).toBe(6);
+      expect(await page.locator('#yard-list .ship-breakthrough-btn').count()).toBeGreaterThan(0);
+      await page.locator('#yard-list .ship-item[data-ship-id="anvil"] .ship-name').click();
+      expect(await page.locator('#yard-formation .yard-ship-card.center').getAttribute('data-ship-id')).toBe('anvil');
+      expect(await left.getAttribute('data-ship-id')).not.toBe('anvil');
+      expect(await right.getAttribute('data-ship-id')).not.toBe('anvil');
+      expect(await page.locator('#yard-message').textContent()).toContain('已从僚舰位移出');
+      expect(errors, errors.join('; ')).toEqual([]);
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  });
+});
