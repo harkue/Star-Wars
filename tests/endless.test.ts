@@ -184,8 +184,8 @@ describe('无尽模式 · 世界波次递增', () => {
     runner.skipBriefing();
     const world = runner.battleWorld!;
     const seenTypes = new Set<string>();
-    // 累计约 80s 模拟，足够推进过第 5 波
-    for (let i = 0; i < 5000; i++) {
+    // 累计约 117s 模拟（V6.0 A：void-8 密度系数 ×1.3→×1.7，波次生成时间变长，需更长窗口推进过第 5 波）
+    for (let i = 0; i < 7000; i++) {
       world.update(1 / 60, IDLE);
       world.enemies.forEach((e) => {
         seenTypes.add(e.typeId);

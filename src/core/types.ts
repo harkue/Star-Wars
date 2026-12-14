@@ -88,7 +88,8 @@ export type EnemyKind =
   | 'carrier'
   | 'phantom'
   | 'devourer'
-  | 'warper';
+  | 'warper'
+  | 'ripper'; // V6.0：深空高速猎手
 
 /** 敌人生成路径类型（PRD §6.7） */
 export type SpawnPathKind =

@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-14T09:35:13.826Z
+ * 生成时间：2026-12-14T10:16:21.284Z
  */
 
 /** 来自 config/ships.json */
@@ -4008,7 +4008,7 @@ export const difficultyData = {
       "hpMultiplier": 1.35,
       "damageMultiplier": 1.25,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.3,
+      "countMultiplier": 1.45,
       "expectedDuration": 125
     },
     {
@@ -4030,9 +4030,9 @@ export const difficultyData = {
     {
       "key": "near_1",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.2,
       "expectedDuration": 105
     },
     {
@@ -4046,33 +4046,33 @@ export const difficultyData = {
     {
       "key": "near_3",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.2,
       "expectedDuration": 105
     },
     {
       "key": "near_4",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.2,
       "expectedDuration": 100
     },
     {
       "key": "near_5",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.45,
+      "damageMultiplier": 1.65,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 1.9,
       "expectedDuration": 115
     },
     {
       "key": "near_6",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.2,
       "expectedDuration": 140
     },
     {
@@ -4086,17 +4086,17 @@ export const difficultyData = {
     {
       "key": "near_8",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 40
     },
     {
       "key": "near_9",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.2,
       "bulletSpeedMultiplier": 1.25,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.2,
       "expectedDuration": 145
     },
     {
@@ -4126,9 +4126,9 @@ export const difficultyData = {
     {
       "key": "galaxy_1",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.3,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 105
     },
     {
@@ -4142,17 +4142,17 @@ export const difficultyData = {
     {
       "key": "galaxy_3",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.3,
+      "damageMultiplier": 1.9,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.2,
+      "countMultiplier": 1.8,
       "expectedDuration": 95
     },
     {
       "key": "galaxy_4",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 100
     },
     {
@@ -4182,81 +4182,81 @@ export const difficultyData = {
     {
       "key": "galaxy_8",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 45
     },
     {
       "key": "galaxy_9",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 155
     },
     {
       "key": "void_1",
-      "hpMultiplier": 2,
-      "damageMultiplier": 1.4,
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.1,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.5,
+      "countMultiplier": 2.0,
       "expectedDuration": 115
     },
     {
       "key": "void_2",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.4,
+      "damageMultiplier": 1.9,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.5,
+      "countMultiplier": 1.9,
       "expectedDuration": 65
     },
     {
       "key": "void_3",
-      "hpMultiplier": 2,
-      "damageMultiplier": 1.6,
+      "hpMultiplier": 2.1,
+      "damageMultiplier": 2.0,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.1,
       "expectedDuration": 125
     },
     {
       "key": "void_4",
-      "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 110
     },
     {
       "key": "void_5",
-      "hpMultiplier": 2,
-      "damageMultiplier": 1.6,
+      "hpMultiplier": 2.1,
+      "damageMultiplier": 1.9,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.1,
       "expectedDuration": 130
     },
     {
       "key": "void_6",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.3,
+      "damageMultiplier": 1.9,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.5,
+      "countMultiplier": 2.0,
       "expectedDuration": 150
     },
     {
       "key": "void_7",
-      "hpMultiplier": 2,
-      "damageMultiplier": 1.7,
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.6,
       "bulletSpeedMultiplier": 1.2,
-      "countMultiplier": 1.7,
+      "countMultiplier": 2.5,
       "expectedDuration": 50
     },
     {
       "key": "void_8",
       "hpMultiplier": 2,
-      "damageMultiplier": 1.2,
+      "damageMultiplier": 1.6,
       "bulletSpeedMultiplier": 1.1,
-      "countMultiplier": 1.3,
+      "countMultiplier": 1.7,
       "expectedDuration": 110
     }
   ],

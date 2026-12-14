@@ -346,6 +346,36 @@ const totalWins = results.reduce((s, r) => s + r.agg.wins, 0);
 console.log(`模拟完成：${results.length} 个组合 × ${runCount} 次 = ${totalRuns} 局`);
 console.log(`总体胜率 ${((totalWins / totalRuns) * 100).toFixed(1)}%`);
 
+// V6.0 A：按星区分层胜率报告（太阳系 ≥90% 引导 / 近域 80–90% / 银河 70–85% / 深空 60–80%）
+const REGION_BANDS: Record<string, [number, number]> = {
+  solar: [90, 100],
+  near: [80, 90],
+  galaxy: [70, 85],
+  void: [60, 80],
+};
+const byRegion = new Map<string, { wins: number; runs: number; bad: string[] }>();
+for (const r of results) {
+  const stage = config.stages.get(r.stageId)!;
+  const region = stage.region;
+  const entry = byRegion.get(region) ?? { wins: 0, runs: 0, bad: [] };
+  entry.wins += r.agg.wins;
+  entry.runs += runCount;
+  if (entry.bad.length < 6) entry.bad.push(r.stageId);
+  byRegion.set(region, entry);
+}
+console.log('');
+console.log('按星区分层胜率（V6.0 A 难度曲线目标）:');
+for (const region of ['solar', 'near', 'galaxy', 'void']) {
+  const e = byRegion.get(region);
+  if (!e || !e.runs) continue;
+  const rate = (e.wins / e.runs) * 100;
+  const [lo, hi] = REGION_BANDS[region]!;
+  const status = rate >= lo && rate <= hi ? 'OK  ' : rate > hi ? 'EASY' : 'HARD';
+  console.log(
+    `  ${status} ${region.padEnd(7)} 胜率 ${rate.toFixed(1).padStart(5)}% (目标 ${lo}–${hi}%)`,
+  );
+}
+
 // 列出需要关注的关卡
 const problems = results.filter((r) => {
   const winRate = (r.agg.wins / runCount) * 100;
