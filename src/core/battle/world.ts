@@ -1992,14 +1992,23 @@ export class BattleWorld {
         pu.alive = false;
         return;
       }
-      // 磁吸：靠近玩家后加速吸向玩家（V3.0 C3 手感细化）
+      // 靠拢 + 磁吸：掉落物缓慢向战机漂移（V5.0），近距加速吸向玩家（V3.0 C3 手感细化）
       const dx = p.x - pu.x;
       const dy = p.y - pu.y;
       const dist = Math.hypot(dx, dy);
-      if (dist > 0 && dist < 170) {
-        const pull = 560 * (1 - dist / 170);
-        pu.vx += (dx / dist) * pull * dt;
-        pu.vy += (dy / dist) * pull * dt;
+      if (dist > 0) {
+        if (dist < 170) {
+          const pull = 560 * (1 - dist / 170);
+          pu.vx += (dx / dist) * pull * dt;
+          pu.vy += (dy / dist) * pull * dt;
+        } else if (dist < 360) {
+          // 远距缓吸：朝战机缓慢漂移并限速 150px/s（「缓慢靠拢」体感）
+          const tvx = (dx / dist) * 150;
+          const tvy = (dy / dist) * 150;
+          const blend = Math.min(1, dt * 3);
+          pu.vx += (tvx - pu.vx) * blend;
+          pu.vy += (tvy - pu.vy) * blend;
+        }
       }
       // 缓慢下沉，避免战场堆积
       pu.vy += 26 * dt;

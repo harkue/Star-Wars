@@ -137,6 +137,40 @@ describe('拾取物细化', () => {
     expect(afterDist).toBeLessThan(beforeDist.v * 0.8);
   });
 
+  it('远距缓吸：170–360px 内掉落物缓慢向战机靠拢且限速', () => {
+    const w = makeWorld();
+    // 玩家右侧 300px 处掉落（处于远距缓吸区间）
+    w.pickups.add({
+      kind: 'pickup',
+      alive: true,
+      x: w.player.x + 300,
+      y: w.player.y,
+      vx: 0,
+      vy: 0,
+      radius: 12,
+      item: 'star_coin',
+      amount: 10,
+      life: 12,
+    });
+    const beforeDist = { v: Infinity };
+    w.pickups.forEach((pu) => {
+      beforeDist.v = Math.hypot(pu.x - w.player.x, pu.y - w.player.y);
+    });
+    for (let i = 0; i < 120; i++) {
+      w.update(1 / 60, { moveX: 0, moveY: 0, skillPressed: false });
+    }
+    // 2s 后应明显向战机靠拢（初始 300px，限速 150px/s 至少缩短 ~150px）
+    let afterDist = Infinity;
+    let maxSpeed = 0;
+    w.pickups.forEach((pu) => {
+      afterDist = Math.hypot(pu.x - w.player.x, pu.y - w.player.y);
+      maxSpeed = Math.max(maxSpeed, Math.hypot(pu.vx, pu.vy));
+    });
+    expect(afterDist).toBeLessThan(beforeDist.v - 150);
+    // 靠拢限速：不超过 150px/s（「缓慢」体感）
+    expect(maxSpeed).toBeLessThanOrEqual(150);
+  });
+
   it('过期：12s 后消散，不永久堆积', () => {
     const w = makeWorld();
     // 常驻敌机保持战斗不结束（否则 update 提前返回，拾取物无法推进）
