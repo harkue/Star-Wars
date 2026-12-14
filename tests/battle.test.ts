@@ -551,3 +551,23 @@ describe('性能护栏', () => {
     expect(w.enemyBullets.countAlive()).toBeLessThanOrEqual(300);
   });
 });
+
+describe('V5.0 新敌舰：撕裂者 Ripper（深空高速猎手）', () => {
+  it('void-2 波次生成撕裂者并高速下压', () => {
+    const w = makeWorld({ stageId: 'void-2' });
+    step(w, 4);
+    const found: { r: { alive: boolean; typeId: string; y: number; speed: number } | null } = { r: null };
+    w.enemies.forEach((e) => {
+      if (e.alive && e.typeId === 'ripper' && !found.r) found.r = e;
+    });
+    expect(found.r).not.toBeNull();
+    // 高速下压：4s 后应已明显越过屏幕中线向下推进
+    expect(found.r!.y).toBeGreaterThan(600);
+    expect(found.r!.speed).toBe(460);
+  });
+
+  it('撕裂者弱点为底舱 hull，命中 ×2', () => {
+    const cfg = config.enemies.get('ripper');
+    expect(cfg?.weakPoint).toBe('hull');
+  });
+});

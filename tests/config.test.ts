@@ -11,7 +11,7 @@ describe('配置表加载', () => {
 
   it('全部配置表加载成功且通过结构校验', () => {
     expect(config.ships.size).toBe(6);
-    expect(config.enemies.size).toBe(12);
+    expect(config.enemies.size).toBe(13);
     expect(config.bosses.size).toBe(5);
     // 36 个线性关卡 + 1 个无尽模式锚点（不计入 stageOrder）
     expect(config.stages.size).toBe(37);
@@ -150,7 +150,9 @@ describe('敌舰数值与附录 A.4 一致', () => {
         enemy.id,
       );
       const isEliteBoss = enemy.id === 'elite_boss';
-      expect(enemy.score).toBe(isEliteBoss ? 1500 : isElite ? 500 : 100);
+      // V5.0：撕裂者为深空高威胁普通敌舰，击杀分 300
+      const score = enemy.id === 'ripper' ? 300 : isEliteBoss ? 1500 : isElite ? 500 : 100;
+      expect(enemy.score).toBe(score);
     }
   });
 });

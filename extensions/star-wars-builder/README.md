@@ -39,6 +39,9 @@ Canvas                     ← 挂 GameApp + InputController
 ├── MainMenuLayer          ← 挂 MainMenuView
 ├── StageMapLayer
 ├── ShipyardLayer          ← 挂 ShipyardView
+│   ├── FormationSlot_Left   ← V5.0 B2 三舰位编队槽（左/中/右，绑定 formationSlots）
+│   ├── FormationSlot_Center
+│   └── FormationSlot_Right
 ├── StageBriefingLayer     ← 挂 StageBriefingView
 ├── SignInLayer            ← 挂 SignInView
 ├── CollectionLayer        ← 挂 CollectionView

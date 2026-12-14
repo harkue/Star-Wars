@@ -1,5 +1,5 @@
 {
-  "processed": 104,
+  "processed": 105,
   "mapping": {
     "falcon_battle": "player_falcon_battle_01",
     "falcon_idle": "player_falcon_idle_01",
@@ -104,6 +104,7 @@
     "decoy": "icon_decoy_common_01",
     "missile_salvo": "icon_missile_salvo_common_01",
     "phase_cloak": "icon_phase_cloak_common_01",
-    "titan_wall": "icon_titan_wall_common_01"
+    "titan_wall": "icon_titan_wall_common_01",
+    "ripper": "enemy_ripper_void_01"
   }
 }

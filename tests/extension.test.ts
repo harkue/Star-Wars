@@ -172,3 +172,22 @@ describe('V5.0 诱饵节点接入扩展', () => {
     expect(main).toContain("{ name: 'DecoyTemplate'");
   });
 });
+
+describe('V5.0 B2 舰船坞编队槽接入扩展', () => {
+  const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+
+  it('舰船坞层创建三个编队槽节点', () => {
+    expect(main).toContain("'FormationSlot_Left'");
+    expect(main).toContain("'FormationSlot_Center'");
+    expect(main).toContain("'FormationSlot_Right'");
+  });
+
+  it('编队槽绑定到 ShipyardView.formationSlots', () => {
+    expect(main).toContain("'formationSlots'");
+  });
+
+  it('create-child 支持可选坐标参数', () => {
+    const scene = readFileSync(join(EXT_DIR, 'scene.js'), 'utf8');
+    expect(scene).toContain("'create-child'(parentUuid, name, width, height, x = 0, y = 0)");
+  });
+});

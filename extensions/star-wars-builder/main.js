@@ -181,6 +181,19 @@ async function createScene() {
     await scene('set-property', [dailyLayerUuid, 'SignInView', 'mode', 'daily']);
   }
 
+  // V5.0 B2：舰船坞三舰位编队槽（左/中/右）
+  const shipyardUuid = await scene('find-child', [rootUuid, 'ShipyardLayer']);
+  if (shipyardUuid) {
+    const slots = [
+      ['FormationSlot_Left', -300, -120, 260, 200],
+      ['FormationSlot_Center', 0, -120, 260, 200],
+      ['FormationSlot_Right', 300, -120, 260, 200],
+    ];
+    for (const [name, x, y, w, h] of slots) {
+      await scene('create-child', [shipyardUuid, name, w, h, x, y]);
+    }
+  }
+
   // 战斗层子节点 + HUD
   const battleUuid = await scene('find-child', [rootUuid, 'BattleLayer']);
   if (battleUuid) {
@@ -259,6 +272,18 @@ async function bindProperties(rootUuid) {
   const signinLayerUuid = await find('SignInLayer');
   if (signinLayerUuid) {
     await scene('set-property', [rootUuid, 'GameApp', 'signinRoot', signinLayerUuid]);
+  }
+  // V5.0 B2：舰船坞编队槽绑定到 ShipyardView.formationSlots
+  const shipyardLayerUuid = await find('ShipyardLayer');
+  if (shipyardLayerUuid) {
+    const slots = [];
+    for (const name of ['FormationSlot_Left', 'FormationSlot_Center', 'FormationSlot_Right']) {
+      const slotUuid = await scene('find-child', [shipyardLayerUuid, name]);
+      if (slotUuid) slots.push(slotUuid);
+    }
+    if (slots.length) {
+      await scene('set-property', [shipyardLayerUuid, 'ShipyardView', 'formationSlots', slots]);
+    }
   }
   // EventsLayer 同时绑定 eventsRoot（GameApp 显隐切换用）
   const eventsLayerUuid = await find('EventsLayer');

@@ -305,6 +305,12 @@
       "bundle": "solar"
     },
     {
+      "file": "ships/enemy_ripper_void_01.png",
+      "path": "resources/ships/enemy_ripper_void_01",
+      "size": 69599,
+      "bundle": "solar"
+    },
+    {
       "file": "ui/icon_alloy_common_01.png",
       "path": "resources/ui/icon_alloy_common_01",
       "size": 74896,

@@ -16,10 +16,11 @@ function currentScene() {
   return director.getScene();
 }
 
-/** 在父节点下创建子节点 */
-function createNode(name, width, height, parentUuid) {
+/** 在父节点下创建子节点（x/y 可选，缺省 0） */
+function createNode(name, width, height, parentUuid, x = 0, y = 0) {
   const node = new Node(name);
   node.addComponent(UITransform).setContentSize(width, height);
+  node.setPosition(x, y, 0);
 
   if (parentUuid) {
     const parent = findNodeByUuid(parentUuid);
@@ -120,9 +121,9 @@ exports.methods = {
     return createNode(name, width, height, null);
   },
 
-  /** 在父节点下创建子节点 */
-  'create-child'(parentUuid, name, width, height) {
-    return createNode(name, width, height, parentUuid);
+  /** 在父节点下创建子节点（x/y 可选） */
+  'create-child'(parentUuid, name, width, height, x = 0, y = 0) {
+    return createNode(name, width, height, parentUuid, x, y);
   },
 
   /** 按名字查找子节点 */

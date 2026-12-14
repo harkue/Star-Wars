@@ -2734,6 +2734,13 @@
               "interval": 0.55,
               "path": "side_cut",
               "enemyType": "interceptor"
+            },
+            {
+              "delay": 1.6,
+              "count": 4,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "ripper"
             }
           ]
         },

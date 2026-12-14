@@ -166,7 +166,10 @@
       "fireInterval": 1.4,
       "weakPoint": "core",
       "firstAppear": "1-6",
-      "phaseThresholds": [0.7, 0.4],
+      "phaseThresholds": [
+        0.7,
+        0.4
+      ],
       "assetVariant": "core"
     },
     {
@@ -252,6 +255,27 @@
       "weakPoint": "engine",
       "firstAppear": "void-1",
       "assetVariant": "common"
+    },
+    {
+      "id": "ripper",
+      "name": "撕裂者 Ripper",
+      "faction": "void",
+      "hp": 110,
+      "shield": 0,
+      "speed": 460,
+      "radius": 24,
+      "contactDamage": 30,
+      "bulletSpeed": 520,
+      "bulletDamage": 12,
+      "score": 300,
+      "behavior": "charge_and_shoot",
+      "path": "straight_dive",
+      "firePattern": "direct",
+      "fireCount": 1,
+      "fireInterval": 1.1,
+      "weakPoint": "hull",
+      "firstAppear": "void-2",
+      "assetVariant": "void"
     }
   ],
   "bosses": [

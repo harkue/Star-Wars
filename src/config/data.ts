@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-10T00:25:01.425Z
+ * 生成时间：2026-12-14T09:35:13.826Z
  */
 
 /** 来自 config/ships.json */
@@ -382,7 +382,10 @@ export const enemiesData = {
       "fireInterval": 1.4,
       "weakPoint": "core",
       "firstAppear": "1-6",
-      "phaseThresholds": [0.7, 0.4],
+      "phaseThresholds": [
+        0.7,
+        0.4
+      ],
       "assetVariant": "core"
     },
     {
@@ -468,6 +471,27 @@ export const enemiesData = {
       "weakPoint": "engine",
       "firstAppear": "void-1",
       "assetVariant": "common"
+    },
+    {
+      "id": "ripper",
+      "name": "撕裂者 Ripper",
+      "faction": "void",
+      "hp": 110,
+      "shield": 0,
+      "speed": 460,
+      "radius": 24,
+      "contactDamage": 30,
+      "bulletSpeed": 520,
+      "bulletDamage": 12,
+      "score": 300,
+      "behavior": "charge_and_shoot",
+      "path": "straight_dive",
+      "firePattern": "direct",
+      "fireCount": 1,
+      "fireInterval": 1.1,
+      "weakPoint": "hull",
+      "firstAppear": "void-2",
+      "assetVariant": "void"
     }
   ],
   "bosses": [
@@ -3288,6 +3312,13 @@ export const stagesData = {
               "interval": 0.55,
               "path": "side_cut",
               "enemyType": "interceptor"
+            },
+            {
+              "delay": 1.6,
+              "count": 4,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "ripper"
             }
           ]
         },

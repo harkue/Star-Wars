@@ -27,6 +27,10 @@ export class ShipyardView extends Component {
   @property(Label) detailDescLabel: Label | null = null;
   @property(Node) confirmButton: Node | null = null;
 
+  // ── V5.0 B2：三舰位编队（左/中/右僚舰预览槽） ──
+  /** 编队槽节点（左中右；编辑器内绑定，运行时克隆舰船预览） */
+  @property([Node]) formationSlots: Node[] = [];
+
   // ── 运行时条目 ──
   private items: ShipyardItem[] = [];
   private currentShips: ShipSummary[] = [];
