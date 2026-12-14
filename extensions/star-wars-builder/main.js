@@ -79,6 +79,7 @@ const BATTLE_CHILDREN = [
   'PickupRoot',
   'PlayerNode',
   'TargetUnitNode',
+  'DecoyRoot',
 ];
 
 /** 预制体定义 */
@@ -87,6 +88,7 @@ const PREFABS = [
   { name: 'PlayerBulletTemplate', width: 32, height: 64 },
   { name: 'EnemyBulletTemplate', width: 48, height: 48 },
   { name: 'PickupTemplate', width: 64, height: 64 },
+  { name: 'DecoyTemplate', width: 120, height: 120 },
   { name: 'ShipyardItemTemplate', width: 320, height: 180, script: 'ShipyardItem' },
   { name: 'StarItemTemplate', width: 96, height: 96, script: 'StarItem' },
   { name: 'SignInCellTemplate', width: 120, height: 120, script: 'SignInCell' },
@@ -273,6 +275,7 @@ async function bindProperties(rootUuid) {
       PickupRoot: 'pickupTemplate',
       PlayerNode: 'playerNode',
       TargetUnitNode: 'targetUnitNode',
+      DecoyRoot: 'decoyTemplate',
     };
     for (const [nodeName, prop] of Object.entries(templateMap)) {
       const childUuid = await scene('find-child', [battleUuid, nodeName]);
