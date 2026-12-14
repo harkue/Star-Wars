@@ -218,6 +218,34 @@ test('关卡筛选生效', async () => {
   }
 });
 
+test('V6.0 B：无尽分上报（stageId=endless 跳过用时校验）', async () => {
+  // 无尽模式无单关用时概念：elapsed=0 也应被接受
+  const { status, data } = await api('/api/leaderboard/submit', {
+    method: 'POST',
+    token,
+    body: { stageId: 'endless', score: 2500, stars: 0, elapsed: 0, kills: 30 },
+  });
+  if (status !== 200 || data.kept !== true) throw new Error('无尽分上报失败');
+});
+
+test('V6.0 B：无尽榜与关卡榜数据隔离', async () => {
+  // 已上报 1-1 / 1-9 / endless 混合成绩
+  const endless = await api('/api/leaderboard/fetch?type=endless', { token });
+  const endlessEntries = endless.data.entries as { score: number; stageId?: unknown }[];
+  if (endlessEntries.length !== 1 || endlessEntries[0]!.score !== 2500) {
+    throw new Error('无尽榜未按 stageId=endless 聚合');
+  }
+  // 关卡榜不得混入无尽分
+  const high = await api('/api/leaderboard/fetch?type=high_score&stageId=1-1', { token });
+  const highEntries = high.data.entries as { score: number }[];
+  if (highEntries.some((e) => e.score > 9000 && e.score !== 9000 && e.score !== 5200)) {
+    throw new Error('关卡榜混入无尽分');
+  }
+  if (highEntries.some((e) => e.score === 2500)) {
+    throw new Error('关卡榜混入无尽分（2500）');
+  }
+});
+
 test('上报成绩可附带幽灵轨迹（high_score 榜回传）', async () => {
   const replay = {
     stageId: '1-9',

@@ -1345,9 +1345,9 @@ function showResult(vm: {
     setSection(true, 'battle');
     // V4.0 F4：无尽模式无幽灵对比
     resultGhost.classList.add('hidden');
-    // V4.2.1：无尽模式无星级/得分卡，隐藏「分享成绩」按钮（点击原本无效）
+    // V6.0 B：无尽结算也支持分享卡（无尽分/波数专属卡片），不再隐藏分享按钮
     const shareBtn = document.getElementById('btn-share') as HTMLButtonElement | null;
-    if (shareBtn) shareBtn.classList.add('hidden');
+    if (shareBtn) shareBtn.classList.remove('hidden');
     resultEndless.classList.remove('hidden');
     if (endlessScoreEl) endlessScoreEl.textContent = String(vm.endless.score);
     if (endlessWavesEl) endlessWavesEl.textContent = String(vm.endless.waves);
@@ -1449,6 +1449,8 @@ let lastShareVm: {
   stats: { elapsed: number; kills: number };
   /** V4.0 F4：本关名次（null = 未上榜，不展示） */
   rank: number | null;
+  /** V6.0 B：无尽模式专用数据（存在时无星级/幽灵对比，展示无尽分/波数） */
+  endless?: { score: number; waves: number; elapsed: number; kills: number };
 } | null = null;
 
 /** 绘制分享卡片到 #share-canvas（模板化文案，无外部图片依赖） */
@@ -1476,6 +1478,39 @@ function drawShareCard(vm: NonNullable<typeof lastShareVm>): void {
   g.fillStyle = '#4ee0ff';
   g.font = 'bold 34px sans-serif';
   g.fillText('STAR WARS · 战绩卡', W / 2, 90);
+
+  // V6.0 B：无尽模式专属战绩卡（无星级/幽灵对比，展示无尽分/波数）
+  if (vm.endless) {
+    g.fillStyle = '#4ade80';
+    g.font = 'bold 26px sans-serif';
+    g.fillText(`${vm.stageName} · 生存 ${vm.endless.waves} 波`, W / 2, 150);
+    g.fillStyle = '#7fa8d8';
+    g.font = '18px sans-serif';
+    g.fillText(vm.shipName, W / 2, 182);
+    // 无尽分
+    g.fillStyle = '#e8f0ff';
+    g.font = 'bold 72px sans-serif';
+    g.fillText(String(vm.endless.score), W / 2, 330);
+    g.fillStyle = '#7fa8d8';
+    g.font = '20px sans-serif';
+    g.fillText('无尽分', W / 2, 365);
+    // 明细
+    g.fillStyle = '#b8c8e8';
+    g.font = '22px sans-serif';
+    g.fillText(`存活 ${vm.endless.elapsed}s · 击杀 ${vm.endless.kills}`, W / 2, 430);
+    // 名次（无尽榜；未上榜则不展示）
+    if (vm.rank !== null) {
+      g.fillStyle = '#ffd75e';
+      g.font = 'bold 22px sans-serif';
+      g.fillText(`无尽榜第 ${vm.rank} 名`, W / 2, 466);
+    }
+    // 底部口号
+    g.fillStyle = '#5a7aa8';
+    g.font = '18px sans-serif';
+    g.fillText('在无尽深空，你能撑到第几波？', W / 2, H - 60);
+    return;
+  }
+
   // 关卡名
   g.fillStyle = vm.victory ? '#4ade80' : '#f87171';
   g.font = 'bold 26px sans-serif';
@@ -2481,7 +2516,7 @@ async function renderLeaderboard(): Promise<void> {
   const note = document.getElementById('leaderboard-note');
   const select = document.getElementById('board-type') as HTMLSelectElement | null;
   if (!container || !select) return;
-  const type = select.value as 'total_score' | 'high_score';
+  const type = select.value as 'total_score' | 'high_score' | 'endless';
   container.textContent = '';
   if (note) note.textContent = '正在加载榜单…';
 
@@ -3389,7 +3424,35 @@ async function boot(): Promise<void> {
   // V4.0 F4：分享成绩卡片（PRD §11.5）
   document.getElementById('btn-share')!.addEventListener('click', () => {
     const vm = pendingResult;
-    if (!vm || vm.endless) return; // 无尽模式无星级/得分卡
+    if (!vm) return;
+    // V6.0 B：无尽模式专属分享卡（无尽分/波数/存活/击杀，无星级无幽灵对比）
+    if (vm.endless) {
+      lastShareVm = {
+        victory: false,
+        stageName: vm.stageName,
+        shipName: vm.shipName,
+        stars: { value: 0, max: 3 },
+        score: { total: vm.endless.score },
+        stats: { elapsed: vm.endless.elapsed, kills: vm.endless.kills },
+        rank: null,
+        endless: {
+          score: vm.endless.score,
+          waves: vm.endless.waves,
+          elapsed: vm.endless.elapsed,
+          kills: vm.endless.kills,
+        },
+      };
+      drawShareCard(lastShareVm);
+      shareOverlay.classList.remove('hidden');
+      // 异步补无尽榜名次（拉到后重绘）
+      void session.fetchLeaderboard('endless').then((entries) => {
+        if (!lastShareVm || !lastShareVm.endless) return;
+        const self = entries.find((e) => e.isSelf);
+        lastShareVm.rank = self ? self.rank : null;
+        if (!shareOverlay.classList.contains('hidden')) drawShareCard(lastShareVm);
+      });
+      return;
+    }
     lastShareVm = {
       victory: vm.victory,
       stageName: vm.stageName,
@@ -3435,7 +3498,10 @@ async function boot(): Promise<void> {
   }
   document.getElementById('btn-share-send')!.addEventListener('click', async () => {
     if (!lastShareVm) return;
-    const text = `我在《星际大战》${lastShareVm.stageName}拿下 ${lastShareVm.stars} 星，得分 ${lastShareVm.score}！`;
+    // V6.0 B：无尽模式分享文案走波数/无尽分分支（无星级语义）
+    const text = lastShareVm.endless
+      ? `我在《星际大战》无尽生存撑到第 ${lastShareVm.endless.waves} 波，无尽分 ${lastShareVm.endless.score}！`
+      : `我在《星际大战》${lastShareVm.stageName}拿下 ${lastShareVm.stars.value} 星，得分 ${lastShareVm.score.total}！`;
     try {
       const blob = await new Promise<Blob | null>((resolve) => shareCanvas.toBlob((b) => resolve(b), 'image/png'));
       if (blob && typeof navigator.share === 'function' && typeof File !== 'undefined') {

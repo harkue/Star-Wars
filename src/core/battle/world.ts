@@ -869,7 +869,8 @@ export class BattleWorld {
 
   /**
    * 无尽模式：追加下一波（V4.0 F3）
-   * 难度递增：基础数量 +2/波，每 5 波追加 striker 混合波；波次无上限。
+   * 难度递增：基础数量 +2/波；V6.0 B：敌人池按波数分层解锁（威胁爬坡），
+   * 5 波数解锁一档，避免后期敌人构成固化。
    */
   private spawnNextEndlessWave(): void {
     if (!this.endlessWaves) return;
@@ -892,6 +893,23 @@ export class BattleWorld {
         interval: 1.1,
         path: 'hover' as const,
         enemyType: 'striker' as const,
+      });
+    }
+    // V6.0 B：无尽专属敌人池按波数分层解锁（每 5 波一档）
+    const endlessPool: Array<{ from: number; enemyType: WaveEntry['enemyType']; path: WaveEntry['path']; count: number; interval: number; delay: number }> = [
+      { from: 10, enemyType: 'interceptor', path: 'arc', count: 6, interval: 1.4, delay: 3 },
+      { from: 15, enemyType: 'bomber', path: 'straight_dive', count: 4, interval: 1.6, delay: 4 },
+      { from: 20, enemyType: 'elite', path: 'hover', count: 2, interval: 2.2, delay: 5 },
+      { from: 25, enemyType: 'phantom', path: 'flank', count: 3, interval: 1.8, delay: 6 },
+    ];
+    for (const tier of endlessPool) {
+      if (n < tier.from || (n - tier.from) % 5 !== 0) continue;
+      entries.push({
+        delay: tier.delay,
+        count: tier.count,
+        interval: tier.interval,
+        path: tier.path,
+        enemyType: tier.enemyType,
       });
     }
     this.endlessWaves.push({ kind: 'trash', entries } as Wave);

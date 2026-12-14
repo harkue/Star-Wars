@@ -27,8 +27,9 @@ function entry(
 }
 
 describe('榜单类型（PRD §11.2）', () => {
-  it('覆盖 5 种榜单', () => {
+  it('覆盖 6 种榜单（V6.0 B 新增 endless）', () => {
     expect(Object.keys(BOARD_LABELS).sort()).toEqual([
+      'endless',
       'high_score',
       'progress',
       'region',

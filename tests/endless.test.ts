@@ -197,6 +197,27 @@ describe('无尽模式 · 世界波次递增', () => {
     expect(seenTypes.has('striker')).toBe(true);
   });
 
+  it('V6.0 B：敌人池按波数分层解锁（10 波 interceptor / 25 波 phantom）', () => {
+    const runner = new StageRunner('endless', 'falcon');
+    runner.skipBriefing();
+    const world = runner.battleWorld!;
+    const seenTypes = new Set<string>();
+    // 25 波解锁 phantom：每波约 20~40s（数量递增 + 分层追加波），留足窗口推进过第 25 波
+    for (let i = 0; i < 90000; i++) {
+      world.update(1 / 60, IDLE);
+      world.enemies.forEach((e) => {
+        seenTypes.add(e.typeId);
+        e.alive = false;
+      });
+    }
+    expect(world.waveProgress.current).toBeGreaterThanOrEqual(25);
+    // 分层爬坡：10 波解锁 interceptor，15 波 bomber，20 波 elite，25 波 phantom
+    expect(seenTypes.has('interceptor')).toBe(true);
+    expect(seenTypes.has('bomber')).toBe(true);
+    expect(seenTypes.has('elite')).toBe(true);
+    expect(seenTypes.has('phantom')).toBe(true);
+  });
+
   it('每推进一波发出 waveAnnounce 播报事件（波数递增）', () => {
     const runner = new StageRunner('endless', 'falcon');
     runner.skipBriefing();
@@ -361,5 +382,39 @@ describe('无尽模式 · 会话接线', () => {
     });
     expect(session.startEndless()).toBe(true);
     expect(session.currentRunner?.stage.id).toBe('endless');
+  });
+
+  it('V6.0 B：无尽结算以 stageId=endless 上报好友榜', async () => {
+    const save = makeSave();
+    clearVoid8(save);
+    const submitted: Array<{ stageId: string; score: number }> = [];
+    const session = new GameSession(save);
+    session.leaderboardApi = {
+      submit: async (_token, report) => {
+        submitted.push({ stageId: report.stageId, score: report.score });
+      },
+      fetch: async () => [],
+    };
+    session.storage = {
+      read: (key) => (key === 'token' ? 'test-token' : null),
+      write: () => {},
+    };
+    session.startEndless();
+    session.skipBriefing();
+    session.currentRunner!.battleWorld!.elapsed = 120;
+    killPlayer(session);
+    // 上报为异步，等待微任务队列排空
+    await new Promise((r) => setTimeout(r, 0));
+    expect(submitted).toHaveLength(1);
+    expect(submitted[0]!.stageId).toBe('endless');
+    expect(submitted[0]!.score).toBeGreaterThan(0);
+  });
+
+  it('V6.0 B：无尽模式不录制幽灵轨迹', () => {
+    const { session, save } = makeSession();
+    clearVoid8(save);
+    session.startEndless();
+    // 幽灵录制器仅普通关卡创建
+    expect((session as unknown as { ghostRecorder: unknown }).ghostRecorder).toBeNull();
   });
 });

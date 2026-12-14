@@ -93,7 +93,8 @@ export type LeaderboardType =
   | 'total_score'
   | 'high_score'
   | 'speed_run'
-  | 'region';
+  | 'region'
+  | 'endless'; // V6.0 B：无尽生存分榜
 
 export interface LeaderboardAdapter {
   /** 上报成绩（失败时本地缓存，下次联网补传） */

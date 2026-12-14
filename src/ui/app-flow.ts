@@ -286,6 +286,22 @@ export class GameSession {
       ];
     }
 
+    // V6.0 B：无尽榜离线回退——展示本地最佳无尽纪录
+    if (type === 'endless') {
+      const best = snapshot.stats.endlessBest;
+      if (!best) return [];
+      return [
+        {
+          rank: 1,
+          userId: 'self',
+          displayName: '我 · 无尽生存',
+          score: best.score,
+          stars: 0,
+          isSelf: true,
+        },
+      ];
+    }
+
     const entries = stageIds
       .filter((id) => snapshot.stages[id]?.cleared)
       .map((id) => ({
@@ -1142,6 +1158,16 @@ export class GameSession {
         stars: 0,
         score,
         failReason: outcome.failReason,
+      });
+
+      // V6.0 B：无尽分上报好友榜（stageId='endless'，服务端按无尽分聚合）
+      void this.reportScore('endless', {
+        score,
+        stars: 0,
+        elapsed: Math.round(outcome.elapsed),
+        kills: outcome.kills,
+        graze: outcome.graze,
+        shipId: this.shipId,
       });
 
       this.emit({ type: 'stageFinished', result: endlessVm });

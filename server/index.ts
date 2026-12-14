@@ -514,13 +514,16 @@ async function handleSubmit(req: import('node:http').IncomingMessage, res: impor
     return;
   }
 
+  // V6.0 B：无尽模式以 stageId='endless' 上报（无单关概念，服务端按无尽分聚合）
+  const isEndless = body.stageId === 'endless';
+
   // 异常分数拦截（PRD §15 上线质量门槛：准确率 ≥ 95%）
   const score = body.score;
   if (!Number.isFinite(score) || score < 0 || score > 5_000_000) {
     json(res, 400, { ok: false, error: '分数非法' });
     return;
   }
-  if (body.elapsed !== undefined && (body.elapsed <= 0 || body.elapsed > 3600)) {
+  if (body.elapsed !== undefined && !isEndless && (body.elapsed <= 0 || body.elapsed > 3600)) {
     json(res, 400, { ok: false, error: '用时非法' });
     return;
   }
@@ -588,6 +591,10 @@ function handleFetch(req: import('node:http').IncomingMessage, res: import('node
       if (region) {
         pool = pool.filter((s) => s.stageId.startsWith(region));
       }
+      break;
+    case 'endless':
+      // V6.0 B：无尽分榜（stageId='endless' 的记录，按用户取最高分）
+      pool = pool.filter((s) => s.stageId === 'endless');
       break;
     default:
       break;

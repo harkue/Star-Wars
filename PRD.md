@@ -1096,7 +1096,7 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 | **V3.0** | 晶体消耗出口（突破/体力）、僚舰角色与扩展位、主炮模式、精英小 Boss、活动专属关卡与材料兑换、活动主题装饰、皮肤购买闭环、扫荡、周挑战领取 UI、突破配置展示 | 养成轴与经济闭环收口 |
 | **V4.0** | 成就系统、赛季通行证、无尽生存模式、好友幽灵竞速、护送/据点防守目标实装 | 长期留存与异步社交深化 | ✅ 已完成（F1–F5 五批次全部交付，存档 schema v12） |
 | **V5.0** | 弱点打击可视化（程序化高亮替代覆盖图，双端渲染 + 按部位判定）、双端功能对等（Cocos 兑换码并入设置）、文档与测试补强、音频台账同步 | 补齐表现缺口与工程债，弱点玩法从「只有数值」变为「可感知」 | ✅ 已完成（A1/A2/A3 三批次全部交付；音频台账采购/试听属外部环境，不列入本轮） |
-| **V6.0（规划中）** | 数值平衡调优（胜率分层/难度曲线/§5.8 时长核验）、无尽模式闭环（好友榜上榜/敌人爬坡/分享卡）、发布收口（真机性能/编辑器清单/皮肤美术） | 难度曲线达标，无尽模式从单机玩法升级为可竞争玩法，发布前工程债清零 | 📋 规划中（A/B/C 三批次） |
+| **V6.0（进行中）** | 数值平衡调优（胜率分层/难度曲线/§5.8 时长核验）、无尽模式闭环（好友榜上榜/敌人爬坡/分享卡）、发布收口（真机性能/编辑器清单/皮肤美术） | 难度曲线达标，无尽模式从单机玩法升级为可竞争玩法，发布前工程债清零 | 🚧 A/B 已完成，C 待外部环境 |
 
 ### V5.0 任务规划（2026-12 制定）
 
@@ -1116,9 +1116,9 @@ MVP 只实现下列战斗要素，其余延后，避免范围失控：
 
 | 批次 | 目标 | 内容 | 可实施性 |
 | --- | --- | --- | --- |
-| **A 数值平衡调优** | 胜率分层与难度曲线达标 | ① `tools/simulate.ts` 增加按星区分层胜率报告（太阳系 ≥90% 引导 / 近域 80–90% / 银河 70–85% / 深空 60–80%），当前总体 98.6% 偏平；② 按报告调难度系数（伤害/弹速/密度）与敌舰 HP，重点拉高深空容错下限；③ §5.8 时长达标核验：各目标类型关卡实测时长对照 60–120s 预期，偏差 >50% 的关卡调波次密度；④ 平衡结论回写 PRD A.7 | 纯代码 + 配置 |
-| **B 无尽模式闭环** | 无尽从「单机玩法」升级为「可竞争玩法」 | ① 无尽分接入好友排行榜（`endlessBest` 上榜，与关卡榜分榜展示）；② 无尽专属敌人池与难度爬坡曲线（按波数解锁高威胁敌舰，避免无尽后期敌人构成固化）；③ 无尽结算分享卡（复用 F4 分享模板，补无尽分/波数）；④ 测试 +4 条（上榜/爬坡/分享/分榜隔离） | 纯代码 + 配置 |
-| **C 发布收口** | 发布前工程债清零 | ① 真机性能基线（iOS/Android Cocos 性能面板实测 FPS/内存，headless 基线已达标，真机数据回写 §16.4）；② Cocos 编辑器接线清单化（`assets/scripts/README.md` 补「一键搭建后剩余手工步骤」逐项 checklist：贴图绑定/按钮连线/UI 布局）；③ 8 套皮肤美术缺口补齐（AI 生成管线 `tools/process-assets.py` 重跑）；④ 音频台账采购/试听（外部） | 代码 + 外部环境 |
+| **A 数值平衡调优** | 胜率分层与难度曲线达标 | ① `tools/simulate.ts` 增加按星区分层胜率报告（太阳系 ≥90% 引导 / 近域 80–90% / 银河 70–85% / 深空 60–80%），当前总体 98.6% 偏平；② 按报告调难度系数（伤害/弹速/密度）与敌舰 HP，重点拉高深空容错下限；③ §5.8 时长达标核验：各目标类型关卡实测时长对照 60–120s 预期，偏差 >50% 的关卡调波次密度；④ 平衡结论回写 PRD A.7 | 纯代码 + 配置（✅ 已完成：分层胜率 solar 99.3% / near 85.3% / galaxy 84.0% / void 82.0%，详见 §16.6 台账） |
+| **B 无尽模式闭环** | 无尽从「单机玩法」升级为「可竞争玩法」 | ① 无尽分接入好友排行榜（`endlessBest` 上榜，与关卡榜分榜展示）；② 无尽专属敌人池与难度爬坡曲线（按波数解锁高威胁敌舰，避免无尽后期敌人构成固化）；③ 无尽结算分享卡（复用 F4 分享模板，补无尽分/波数）；④ 测试 +4 条（上榜/爬坡/分享/分榜隔离） | 纯代码 + 配置（✅ 已完成：无尽榜上报/敌人分层爬坡/无尽分享卡/分榜隔离详见 §16.6 台账） |
+| **C 发布收口** | 发布前工程债清零 | ① 真机性能基线（iOS/Android Cocos 性能面板实测 FPS/内存，headless 基线已达标，真机数据回写 §16.4）；② Cocos 编辑器接线清单化（`assets/scripts/README.md` 补「一键搭建后剩余手工步骤」逐项 checklist：贴图绑定/按钮连线/UI 布局）；③ 8 套皮肤美术缺口补齐（AI 生成管线 `tools/process-assets.py` 重跑）；④ 音频台账采购/试听（外部） | 代码 + 外部环境（📋 待外部环境） |
 
 **待外部环境（不列入本轮批次）**：微信真机验收（任务 #68：真实登录/支付/开放数据域子工程）、Cocos 编辑器内 UI 布局实操、音频授权采购、真机性能实测（A/C 批次产出清单后由用户在编辑器/设备完成）。
 
@@ -1300,8 +1300,10 @@ src/
 | 技能附加伤害机制（V5.0 B1） | `src/core/battle/world.ts` + `web/main.ts` + `tests/battle.test.ts` | ✅ 完成（根因：PRD A.3 定义 6 技能完整效果，但代码仅实现 4 技能的基础部分，配置中的 `collisionDamage`/`reflectDamage`/`contactDamage` 等附加伤害参数全部未消费——用户「点技能没伤害」的主因；本次补齐：① 猎隼相位闪避冲刺撞击小型敌人 40 伤害 + 期间停火；② 铁砧护盾展开反弹敌弹（反弹弹伤害 15，追踪最近敌人）；③ 幽影相位隐身接触敌人造成致命伤害；④ 碰撞判定从无敌帧外层条件中独立出来，避免闪避/隐身无敌反而屏蔽撞击伤害；测试 +2 条；调试钩子暴露 kills/skillUses；浏览器实测技能成功释放，逻辑层撞击/反弹伤害断言通过） |
 | 舰船坞编队预览（V5.0 B2） | `web/index.html` + `web/main.ts` + `web/style.css` + `tests/web-flow.test.ts` | ✅ 完成（舰船坞从单一纵向列表升级为「左僚机—当前出战舰—右僚机」三卡编队预览：中间高亮当前舰，展示舰名/定位/技能/承伤·移速·DPS；左右僚舰位可点击在已解锁舰船间循环切换，自动排除主舰与另一侧僚舰并写回存档 `escorts`/`escortRoles`；点击下方列表把已编队舰船选为主舰时自动移出僚位；原选舰/突破列表保留；窄屏 390px 仍三卡横排且文字不溢出；浏览器测试 +1 条，实测空位编入、循环切换、防重复与主舰冲突处理正常） |
 | 残影诱饵（V5.0 B3） | `src/core/battle/entities.ts` + `src/core/battle/world.ts` + `web/main.ts` + `assets/scripts/battle/BattleView.ts` + `tests/battle.test.ts` + `tests/web-flow.test.ts` | ✅ 完成（补齐 PRD A.3 蜂鸟技能此前只有配置无实现的缺口：新增 `Decoy` 实体与生成/命中/消散事件；释放技能在玩家两侧生成 2 个 HP20/4s 诱饵，敌人射击、Boss 瞄准与冲撞/蜂群追击优先锁定诱饵，敌弹与接触伤害由诱饵吸收（带 0.5s 接触冷却）；Web 程序化绘制半透明蜂鸟轮廓 + 脉动环 + 血条，Cocos 复用模板程序化染色（模板可选绑定）；调试钩子暴露 decoys；单测 +3 条（生成/吸弹/到期与 HP 归零）、浏览器流程 +1 条，实测两个诱饵左右分开显示且 4s 后消散） |
+| 数值平衡调优（V6.0 A） | `tools/simulate.ts` + `config/difficulty.json` + `src/core/types.ts` + `tests/endless.test.ts` | ✅ 完成（① simulate 新增按星区分层胜率报告：solar ≥90% / near 80–90% / galaxy 70–85% / void 60–80%；② 三轮调参后达标——近域主体 ×2.2/×2.2、银河 ×2.6/×2.5、深空 ×2.5/×2.4（void_1/2/6/8 轻档）、终章 void-8 容错下限回调 ×1.6/×1.7；最终分层胜率 solar 99.3% / near 85.3% / galaxy 84.0% / void 82.0%；③ EnemyKind 补 `ripper` 修复 typecheck；④ endless 帧数预算 5000→7000） |
+| 无尽模式闭环（V6.0 B） | `src/core/battle/world.ts` + `src/platform/index.ts` + `src/core/leaderboard/index.ts` + `server/index.ts` + `src/ui/app-flow.ts` + `web/index.html` + `web/main.ts` + `tests/endless.test.ts` + `tests/leaderboard.test.ts` + `server/test.ts` | ✅ 完成（① 无尽分接入好友榜：`LeaderboardType` 增 `endless`，服务端 submit 以 stageId='endless' 聚合（跳过用时校验）、fetch 按 stageId 过滤按用户取最高分，Web 榜单下拉新增「无尽生存榜」，离线回退本地 endlessBest；② 敌人池分层爬坡：10 波 interceptor / 15 波 bomber / 20 波 elite / 25 波 phantom，每档每 5 波追加；③ 无尽结算分享卡：`lastShareVm` 扩展 endless 分支（无星级/幽灵对比，展示无尽分/波数/存活/击杀 + 无尽榜名次），解除无尽结算分享按钮隐藏，系统分享文案适配；④ 测试 +4 条（无尽上报 stageId=endless/敌人分层解锁/无尽榜与关卡榜隔离/无尽跳过用时校验），leaderboard 断言更新为 6 榜） |
 
-**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（753 项通过）｜`npm run test:server`（38 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（180 组合 × 20 局，总体胜率 98.6%）｜`npm run bench`（全部指标在 §7.3 预算内）
+**验证基线**：`npm run typecheck`（0 错误）｜`npm run typecheck:cocos`（0 错误）｜`npm test`（765 项通过）｜`npm run test:server`（40 项通过）｜`npm run test:web`（浏览器端到端全通过）｜`npm run validate:config`（0 错误 0 警告）｜`npm run validate:assets`（215 个资源 0 错误）｜`npm run validate:paths`（124 条路径 0 错误）｜`npm run simulate`（分层胜率 solar 99.3% / near 85.3% / galaxy 84.0% / void 82.0%）｜`npm run bench`（全部指标在 §7.3 预算内）
 
 **运行验证**：`npm run demo` 可在终端完整跑一遍「启动→主菜单→舰船坞→选舰→关卡准备→战斗→结算→奖励入账→存档→返回」，并用 ASCII 画面实时显示战斗；`npm run build:web && cd dist-web && python3 -m http.server 8080` 可在浏览器实际游玩。
 
@@ -1605,12 +1607,12 @@ interface DailyTask {
 | 项 | 规则 |
 | --- | --- |
 | 入口 | 主菜单「无尽生存」入口（Web `btn-endless` / Cocos `endlessButton`），通关深空终章（void-8）后解锁；未解锁时入口置灰/隐藏并提示 |
-| 规则 | 波次无限生成、难度递增（基础数量 +2/波、封顶 40，生成间隔随波数缩短；每 5 波追加 striker 混合波），无通关概念，死亡即结算；V4.2.1 起无尽模式不消耗体力（高频重复挑战不受体力墙限制）、不触发新手引导（解锁者必然早已完成引导） |
+| 规则 | 波次无限生成、难度递增（基础数量 +2/波、封顶 40，生成间隔随波数缩短；每 5 波追加 striker 混合波；**V6.0 B** 敌人池按波数分层解锁：10 波 interceptor / 15 波 bomber / 20 波 elite / 25 波 phantom，每档每 5 波追加一次），无通关概念，死亡即结算；V4.2.1 起无尽模式不消耗体力（高频重复挑战不受体力墙限制）、不触发新手引导（解锁者必然早已完成引导） |
 | 计分 | 无尽分 = 存活秒 ×10 + 击杀 ×5（`endlessScore`），独立纪录存存档 `stats.endlessBest`（波数/存活/击杀一并记录） |
 | 结算 | 死亡结算只更新最高纪录（`settleEndless`），不发货币、不推进关卡进度/首通/图鉴；结算面板展示无尽分/波数/存活/击杀 + 最高纪录对比（新纪录高亮），「再来一局」重开无尽；V4.2.2 起无尽击杀/擦弹/使用舰船累计进成就统计（`totalKills`/`totalGraze`/`shipsUsed`；`noDamageStages` 不记——无尽无「无伤通关」语义） |
 | 配置 | `stages.json` 锚点关卡 `endless`（objective type `endless`，region void，难度 void_8），不计入 `stageOrder` 线性顺序；`ObjectiveType` 扩展 `endless` |
-| 表现 | Web 主菜单入口 + 无尽结算块 + 波次播报（「波次 N」居中大字渐隐 + 生成音效，`waveAnnounce` 事件双端消费）；Cocos MainMenuView 入口 + ResultView 无尽块 + 波次播报（程序化 Label 节点，无需场景绑定）；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示）；V4.2.2 起 Web HUD 得分与结算同口径（存活×10+击杀×5），结算面板隐藏「分享成绩」按钮（无尽无星级/得分卡） |
-| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/波次播报事件/会话接线/主菜单视图模型/体力与成就统计 24 条） |
+| 表现 | Web 主菜单入口 + 无尽结算块 + 波次播报（「波次 N」居中大字渐隐 + 生成音效，`waveAnnounce` 事件双端消费）；Cocos MainMenuView 入口 + ResultView 无尽块 + 波次播报（程序化 Label 节点，无需场景绑定）；双端复用 `ResultViewModel.endless`；主菜单展示最高无尽分（`MainMenuViewModel.endlessBest`：分数/波数/存活/击杀，解锁且有纪录时显示）；V4.2.2 起 Web HUD 得分与结算同口径（存活×10+击杀×5）；**V6.0 B**：无尽结算分享卡（无尽分/波数/存活/击杀 + 无尽榜名次，无星级/幽灵对比）+ 好友榜「无尽生存榜」分榜（服务端 stageId='endless' 聚合，离线回退本地纪录） |
+| 验证 | `tests/endless.test.ts`（解锁/计分/纪录/波次递增/波次播报事件/会话接线/主菜单视图模型/体力与成就统计/无尽上报与分层爬坡 27 条）＋ `server/test.ts`（无尽上报跳过用时校验/无尽榜与关卡榜隔离 2 条） |
 
 ### F4 好友幽灵竞速
 

@@ -155,6 +155,7 @@ export const BOARD_LABELS: Record<BoardType, { label: string; description: strin
   high_score: { label: '最高分榜', description: '单关最高得分' },
   speed_run: { label: '速通榜', description: '单关最短通关时间' },
   region: { label: '星域榜', description: '每个星域独立排行' },
+  endless: { label: '无尽榜', description: '无尽生存最高分（存活×10 + 击杀×5）' },
 };
 
 /**
