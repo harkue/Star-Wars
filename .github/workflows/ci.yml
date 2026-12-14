@@ -41,5 +41,11 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Server tests
+        run: npm run test:server
+
+      - name: Performance baseline (PRD §7.3 预算)
+        run: npm run bench
+
       - name: Browser E2E tests
         run: npm run test:web
