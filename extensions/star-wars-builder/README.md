@@ -50,7 +50,8 @@ Canvas                     ← 挂 GameApp + InputController
 │   ├── BulletRoot
 │   ├── PickupRoot
 │   ├── PlayerNode
-│   └── TargetUnitNode
+│   ├── TargetUnitNode
+│   └── DecoyRoot          ← V5.0 B3：诱饵节点（绑定 decoyTemplate）
 ├── ResultLayer            ← 挂 ResultView
 └── AudioSources
     ├── BgmSource          ← 挂 cc.AudioSource

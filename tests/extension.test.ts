@@ -156,3 +156,19 @@ describe('扩展不依赖 Node 环境无法提供的能力', () => {
     expect(main).not.toContain("require('cc')");
   });
 });
+
+describe('V5.0 诱饵节点接入扩展', () => {
+  const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+
+  it('战斗层包含 DecoyRoot 子节点', () => {
+    expect(main).toContain("'DecoyRoot'");
+  });
+
+  it('DecoyRoot 绑定到 BattleView.decoyTemplate', () => {
+    expect(main).toContain("DecoyRoot: 'decoyTemplate'");
+  });
+
+  it('预制体表包含 DecoyTemplate', () => {
+    expect(main).toContain("{ name: 'DecoyTemplate'");
+  });
+});
