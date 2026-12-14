@@ -266,3 +266,44 @@ describe('精英护卫：保持中距离（PRD §4.2）', () => {
     expect(dist).toBeGreaterThan(150);
   });
 });
+
+describe('界外新敌舰（V7.0）', () => {
+  it('回声死亡后分裂为 2 个碎片，碎片不再二次分裂', () => {
+    const w = worldWith('echo', 1);
+    const echo = findByType(w, 'echo')!;
+    // 直接注入命中子弹（echo 绕圈保持距离，玩家自动开火不稳定）
+    w.playerBullets.add({
+      kind: 'playerBullet', alive: true,
+      x: echo.x, y: echo.y, vx: 0, vy: 0, radius: 6,
+      damage: echo.hp + echo.shield + 1, pierce: 1, hitIds: new Set(),
+      splashRadius: 0, splashFactor: 0, homingTarget: 0, homingTurn: 0, life: 10,
+    });
+    run(w, 0.1);
+    let shards = 0;
+    w.enemies.forEach((e) => {
+      if (e.typeId === 'echo_shard') shards += 1;
+    });
+    expect(shards, '回声死亡应分裂出 2 个碎片').toBe(2);
+    // 碎片死亡不应再分裂——碎片 behavior=swarm，分裂只在 typeId=echo 触发
+    const cfg = config.enemies.get('echo_shard' as never)!;
+    expect(cfg.behavior).toBe('swarm');
+    expect(cfg.hp).toBeLessThan(config.enemies.get('echo' as never)!.hp);
+  });
+
+  it('寂灭者无弹幕冲撞（配置无弹幕 + 高速 + 高接触伤害）', () => {
+    const cfg = config.enemies.get('warpless' as never)!;
+    expect(cfg.firePattern).toBe('none');
+    expect(cfg.bulletSpeed).toBeNull();
+    expect(cfg.speed).toBeGreaterThan(400);
+    expect(cfg.contactDamage).toBeGreaterThan(30);
+    const w = worldWith('warpless', 1);
+    let sawWarning = false;
+    for (let i = 0; i < 180; i++) {
+      w.update(1 / 60, { moveX: 0, moveY: 0, skillPressed: false });
+      w.enemies.forEach((e) => {
+        if (e.behavior === 'silent_charge' && e.warnTimer > 0) sawWarning = true;
+      });
+    }
+    expect(sawWarning, '冲撞前应发出视觉预警').toBe(true);
+  });
+});

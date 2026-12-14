@@ -251,6 +251,62 @@
       "alloy": 3400,
       "crystal": 29,
       "skinShard": 33
+    },
+    {
+      "stageId": "beyond-1",
+      "starCoin": 108000,
+      "alloy": 4000,
+      "crystal": 32,
+      "skinShard": 38
+    },
+    {
+      "stageId": "beyond-2",
+      "starCoin": 112500,
+      "alloy": 4100,
+      "crystal": 33,
+      "skinShard": 39
+    },
+    {
+      "stageId": "beyond-3",
+      "starCoin": 117000,
+      "alloy": 4200,
+      "crystal": 34,
+      "skinShard": 40
+    },
+    {
+      "stageId": "beyond-4",
+      "starCoin": 121500,
+      "alloy": 4300,
+      "crystal": 35,
+      "skinShard": 41
+    },
+    {
+      "stageId": "beyond-5",
+      "starCoin": 126000,
+      "alloy": 4400,
+      "crystal": 36,
+      "skinShard": 42
+    },
+    {
+      "stageId": "beyond-6",
+      "starCoin": 130500,
+      "alloy": 4500,
+      "crystal": 37,
+      "skinShard": 43
+    },
+    {
+      "stageId": "beyond-7",
+      "starCoin": 135000,
+      "alloy": 4600,
+      "crystal": 38,
+      "skinShard": 44
+    },
+    {
+      "stageId": "beyond-8",
+      "starCoin": 139500,
+      "alloy": 4700,
+      "crystal": 39,
+      "skinShard": 45
     }
   ],
   "repeatRewards": [

@@ -73,6 +73,7 @@ export const REGION_LABELS: Record<string, string> = {
   near: '近域星区',
   galaxy: '银河系',
   void: '深空',
+  beyond: '界外',
 };
 
 // ── 舰船摘要 ──────────────────────────────────────────────

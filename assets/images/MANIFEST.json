@@ -1,5 +1,5 @@
 {
-  "processed": 105,
+  "processed": 109,
   "mapping": {
     "falcon_battle": "player_falcon_battle_01",
     "falcon_idle": "player_falcon_idle_01",
@@ -105,6 +105,10 @@
     "missile_salvo": "icon_missile_salvo_common_01",
     "phase_cloak": "icon_phase_cloak_common_01",
     "titan_wall": "icon_titan_wall_common_01",
-    "ripper": "enemy_ripper_void_01"
+    "ripper": "enemy_ripper_void_01",
+    "echo": "enemy_echo_void_01",
+    "echo_shard": "enemy_echo_shard_void_01",
+    "warpless": "enemy_warpless_void_01",
+    "abyss": "boss_abyss_hive_01"
   }
 }

@@ -352,8 +352,8 @@ describe('结算页数据', () => {
 describe('图鉴数据', () => {
   it('列出全部敌舰与 Boss', () => {
     const vm = buildCollection(saveWith());
-    expect(vm.enemies).toHaveLength(13);
-    expect(vm.bosses).toHaveLength(5);
+    expect(vm.enemies).toHaveLength(16); // V7.0：界外 echo / echo_shard / warpless
+    expect(vm.bosses).toHaveLength(6); // V7.0：第 6 Boss abyss
     expect(vm.counts.enemies.collected).toBe(0);
   });
 

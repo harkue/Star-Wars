@@ -11,11 +11,11 @@ describe('配置表加载', () => {
 
   it('全部配置表加载成功且通过结构校验', () => {
     expect(config.ships.size).toBe(6);
-    expect(config.enemies.size).toBe(13);
-    expect(config.bosses.size).toBe(5);
-    // 36 个线性关卡 + 1 个无尽模式锚点（不计入 stageOrder）
-    expect(config.stages.size).toBe(37);
-    expect(config.stageOrder).toHaveLength(36);
+    expect(config.enemies.size).toBe(16);
+    expect(config.bosses.size).toBe(6);
+    // 44 个线性关卡 + 1 个无尽模式锚点（不计入 stageOrder）
+    expect(config.stages.size).toBe(45);
+    expect(config.stageOrder).toHaveLength(44);
     expect(config.difficulty.size).toBeGreaterThan(0);
   });
 
@@ -29,6 +29,8 @@ describe('配置表加载', () => {
       'galaxy-6', 'galaxy-7', 'galaxy-8', 'galaxy-9',
       'void-1', 'void-2', 'void-3', 'void-4',
       'void-5', 'void-6', 'void-7', 'void-8',
+      'beyond-1', 'beyond-2', 'beyond-3', 'beyond-4',
+      'beyond-5', 'beyond-6', 'beyond-7', 'beyond-8',
     ]);
   });
 
@@ -151,7 +153,9 @@ describe('敌舰数值与附录 A.4 一致', () => {
       );
       const isEliteBoss = enemy.id === 'elite_boss';
       // V5.0：撕裂者为深空高威胁普通敌舰，击杀分 300
-      const score = enemy.id === 'ripper' ? 300 : isEliteBoss ? 1500 : isElite ? 500 : 100;
+      // V7.0：界外 echo / warpless 为高威胁普通敌舰（420 / 480），echo_shard 为低分碎片（80）
+      const highThreat: Record<string, number> = { ripper: 300, echo: 420, echo_shard: 80, warpless: 480 };
+      const score = highThreat[enemy.id] ?? (isEliteBoss ? 1500 : isElite ? 500 : 100);
       expect(enemy.score).toBe(score);
     }
   });

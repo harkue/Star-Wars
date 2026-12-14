@@ -1,6 +1,6 @@
 {
-  "total": 105,
-  "totalBytes": 8905063,
+  "total": 110,
+  "totalBytes": 9162600,
   "bundles": {
     "common": {
       "count": 31,
@@ -651,6 +651,30 @@
       "path": "resources/ui/ui_stage_map_bg_01",
       "size": 269829,
       "bundle": "main"
+    },
+    {
+      "file": "ships/enemy_echo_void_01.png",
+      "path": "resources/ships/enemy_echo_void_01",
+      "size": 17476,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_echo_shard_void_01.png",
+      "path": "resources/ships/enemy_echo_shard_void_01",
+      "size": 19789,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/enemy_warpless_void_01.png",
+      "path": "resources/ships/enemy_warpless_void_01",
+      "size": 64551,
+      "bundle": "solar"
+    },
+    {
+      "file": "ships/boss_abyss_hive_01.png",
+      "path": "resources/ships/boss_abyss_hive_01",
+      "size": 86122,
+      "bundle": "solar"
     }
   ]
 }

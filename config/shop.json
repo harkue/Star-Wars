@@ -231,6 +231,18 @@
         "starCoin": 5000,
         "alloy": 200
       }
+    },
+    {
+      "code": "SVIP999",
+      "label": "界外至尊礼包",
+      "type": "once",
+      "rewards": {
+        "starCoin": 999000,
+        "alloy": 15000,
+        "crystal": 120,
+        "skinShard": 150,
+        "sweepTicket": 10
+      }
     }
   ]
 }

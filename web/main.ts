@@ -545,7 +545,9 @@ function enemyImage(typeId: string): HTMLImageElement | null {
   const path =
     typeId === 'seraph'
       ? RES.boss(typeId, 'hive')
-      : RES.enemyShip(typeId, enemyVariantOf(typeId));
+      : typeId === 'abyss'
+        ? RES.boss(typeId, 'hive') // V7.0：第 6 Boss 专属贴图
+        : RES.enemyShip(typeId, enemyVariantOf(typeId));
   const img = images.get(path) ?? null;
   enemyImages.set(typeId, img);
   return img;
@@ -568,6 +570,7 @@ async function preload(): Promise<void> {
     paths.add(RES.enemyShip(enemy.id, variant));
   }
   paths.add(RES.boss('seraph', 'hive'));
+  paths.add(RES.boss('abyss', 'hive'));
   for (const b of ['player_laser', 'enemy_direct', 'enemy_spread', 'player_missile']) {
     paths.add(RES.bullet(b));
   }

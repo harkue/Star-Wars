@@ -121,8 +121,8 @@ describe('Boss 专属技能（V3.0 C4）', () => {
     expect(w.drainEvents().some((ev) => ev.type === 'bossSkill')).toBe(true);
   });
 
-  it('五个 Boss 的技能都会发射弹幕（omega 终焉射线）', () => {
-    for (const bossId of ['seraph', 'magmion', 'archon', 'nyx', 'omega']) {
+  it('六个 Boss 的技能都会发射弹幕（abyss 虚空坍缩）', () => {
+    for (const bossId of ['seraph', 'magmion', 'archon', 'nyx', 'omega', 'abyss']) {
       const w = bossWorld(bossId, 2);
       const before = w.enemyBullets.countAlive();
       w.update(1 / 60, { moveX: 0, moveY: 0, skillPressed: false });

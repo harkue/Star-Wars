@@ -3,7 +3,8 @@
     "solar": 0,
     "near": 0.01,
     "galaxy": 0.02,
-    "void": 0.03
+    "void": 0.03,
+    "beyond": 0.04
   },
   "rareDrops": {
     "skin_shard": {

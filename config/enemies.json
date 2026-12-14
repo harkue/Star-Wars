@@ -276,6 +276,69 @@
       "weakPoint": "hull",
       "firstAppear": "void-2",
       "assetVariant": "void"
+    },
+    {
+      "id": "echo",
+      "name": "回声 Echo",
+      "faction": "void",
+      "hp": 160,
+      "shield": 0,
+      "speed": 320,
+      "radius": 26,
+      "contactDamage": 22,
+      "bulletSpeed": 420,
+      "bulletDamage": 10,
+      "score": 420,
+      "behavior": "echo_split",
+      "path": "arc",
+      "firePattern": "direct",
+      "fireCount": 1,
+      "fireInterval": 1.5,
+      "weakPoint": "core",
+      "firstAppear": "beyond-2",
+      "assetVariant": "void"
+    },
+    {
+      "id": "echo_shard",
+      "name": "回声碎片 Echo Shard",
+      "faction": "void",
+      "hp": 45,
+      "shield": 0,
+      "speed": 440,
+      "radius": 16,
+      "contactDamage": 16,
+      "bulletSpeed": null,
+      "bulletDamage": 0,
+      "score": 80,
+      "behavior": "swarm",
+      "path": "flank",
+      "firePattern": "none",
+      "fireCount": 0,
+      "fireInterval": 0,
+      "weakPoint": "hull",
+      "firstAppear": "beyond-2",
+      "assetVariant": "void"
+    },
+    {
+      "id": "warpless",
+      "name": "寂灭者 Warpless",
+      "faction": "void",
+      "hp": 240,
+      "shield": 0,
+      "speed": 520,
+      "radius": 30,
+      "contactDamage": 38,
+      "bulletSpeed": null,
+      "bulletDamage": 0,
+      "score": 480,
+      "behavior": "silent_charge",
+      "path": "straight_dive",
+      "firePattern": "none",
+      "fireCount": 0,
+      "fireInterval": 0,
+      "weakPoint": "armor",
+      "firstAppear": "beyond-3",
+      "assetVariant": "void"
     }
   ],
   "bosses": [
@@ -355,6 +418,22 @@
       "stageId": "void-8",
       "weakPoint": "core",
       "assetVariant": "hive"
+    },
+    {
+      "id": "abyss",
+      "name": "界外之主 Abyss",
+      "faction": "void",
+      "hp": 10000,
+      "phaseThresholds": [
+        0.75,
+        0.5,
+        0.25
+      ],
+      "pattern": "螺旋环弹 + 裂缝齐射 + 虚空裂隙分裂体",
+      "mechanics": "每阶段新增一种机制，阶段切换 1s 无敌 + 演出；阶段 3 召唤回声分裂体",
+      "stageId": "beyond-8",
+      "weakPoint": "core",
+      "assetVariant": "void"
     }
   ]
 }

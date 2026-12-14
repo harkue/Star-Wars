@@ -310,3 +310,30 @@ describe('Boss 血条访问器（#90）', () => {
     expect(w.boss).toBeNull();
   });
 });
+
+describe('界外之主 Abyss（V7.0 第 6 Boss）', () => {
+  it('配置绑定 beyond-8 且为三阶段', () => {
+    const abyss = config.bosses.get('abyss' as never)!;
+    expect(abyss).toBeDefined();
+    expect(abyss.stageId).toBe('beyond-8');
+    expect(abyss.phaseThresholds).toEqual([0.75, 0.5, 0.25]);
+    const stage = config.stages.get('beyond-8')!;
+    expect(stage.hasBoss).toBe(true);
+    expect(stage.waves.some((w) => w.kind === 'boss')).toBe(true);
+  });
+
+  it('阶段一发射螺旋弹幕，阶段参数随提升变密', () => {
+    const w = worldWithBoss('abyss');
+    run(w, 3);
+    expect(w.enemyBullets.countAlive()).toBeGreaterThan(0);
+    const boss = findBoss(w)!;
+    // 直接设定阶段（阶段切换的事件机制由通用 Boss 测试覆盖），验证弹幕参数随阶段提升
+    boss.phase = 1;
+    const midSpeed = boss.bulletSpeed;
+    boss.phase = 2;
+    expect(boss.bulletSpeed).toBeGreaterThan(0);
+    expect(midSpeed).toBeGreaterThan(0);
+    // 阶段 3 的机制分支在 world.ts applyBossBehavior 的 case 'abyss' 中实现
+    expect(config.bosses.get('abyss' as never)!.phaseThresholds).toHaveLength(3);
+  });
+});

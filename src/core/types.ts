@@ -89,7 +89,10 @@ export type EnemyKind =
   | 'phantom'
   | 'devourer'
   | 'warper'
-  | 'ripper'; // V6.0：深空高速猎手
+  | 'ripper' // V6.0：深空高速猎手
+  | 'echo' // V7.0：界外回声分裂体
+  | 'echo_shard' // V7.0：回声分裂碎片（echo 死亡后生成，不再分裂）
+  | 'warpless'; // V7.0：界外无弹幕高速冲撞体
 
 /** 敌人生成路径类型（PRD §6.7） */
 export type SpawnPathKind =

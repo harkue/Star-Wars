@@ -1225,6 +1225,39 @@ export class BattleWorld {
         return true;
       }
 
+      case 'abyss': {
+        // V7.0 第 6 Boss：三阶段——阶段 1 螺旋环弹 → 阶段 2 裂缝齐射 + 召唤 → 阶段 3 螺旋 + 环弹高频
+        e.behaviorTimer += dt;
+        if (e.phase === 0) {
+          if (e.behaviorTimer >= 1.8) {
+            e.behaviorTimer = 0;
+            this.fireBossSpiral(e, 10);
+          }
+        } else if (e.phase === 1) {
+          if (e.behaviorTimer >= 1.5) {
+            e.behaviorTimer = 0;
+            this.fireBossFan(e, 12, 330);
+          }
+          e.summonTimer += dt;
+          if (e.summonTimer >= 6) {
+            e.summonTimer = 0;
+            this.summonMinions(e, 2);
+          }
+        } else {
+          if (e.behaviorTimer >= 1.0) {
+            e.behaviorTimer = 0;
+            this.fireBossRing(e, 16, 320);
+            this.fireBossSpiral(e, 8);
+          }
+          e.summonTimer += dt;
+          if (e.summonTimer >= 5) {
+            e.summonTimer = 0;
+            this.summonMinions(e, 2);
+          }
+        }
+        return true;
+      }
+
       default:
         return false;
     }
@@ -1317,6 +1350,7 @@ export class BattleWorld {
    * | Archon 机械泰坦 | 激光阵列 | 双段 12 发扇形 + 炮塔齐射 |
    * | Nyx 噬星者 | 引力坍缩 | 20 发螺旋 + 12 发环弹交叉 |
    * | Omega 终焉造物 | 终焉射线 | 24 发大环 + 16 发扇形全覆盖 |
+   * | Abyss 界外之主 | 虚空坍缩 | 20 发大环 + 16 发螺旋 + 2 回声 |
    */
   private fireBossSkill(e: Enemy): void {
     switch (e.bossId) {
@@ -1339,6 +1373,11 @@ export class BattleWorld {
       case 'omega':
         this.fireBossRing(e, 24, 360);
         this.fireBossFan(e, 16, 340);
+        break;
+      case 'abyss':
+        this.fireBossRing(e, 20, 350);
+        this.fireBossSpiral(e, 16);
+        this.summonMinions(e, 2);
         break;
     }
   }
@@ -1521,6 +1560,9 @@ export class BattleWorld {
       // ── 突击者：锁定 → 预警 → 冲撞 → 滑行 ──
       // 关键：**冲撞时锁定方向而非持续追踪**，
       // 否则玩家无法躲避（一堆追踪冲撞 = 必死）。
+      // V7.0：界外寂灭者——无弹幕冲撞，复用锁定→预警→冲撞→滑行节奏
+      // 差异由配置承载（firePattern=none / 高速 / 高接触伤害）
+      case 'silent_charge':
       case 'charge_and_shoot': {
         e.behaviorTimer += dt;
         if (e.behaviorPhase === 0) {
@@ -1585,6 +1627,25 @@ export class BattleWorld {
           e.vx = 0;
           e.vy = e.speed;
         }
+        return true;
+      }
+
+      // ── 回声分裂体（V7.0）：绕玩家游走，死亡时分裂为 2 个碎片 ──
+      // 分裂在 damageEnemy 的死亡分支触发；此处只负责机动（避免与 swarm 完全同质，速度更慢、半径更大）
+      case 'echo_split': {
+        e.behaviorTimer += dt;
+        const angle = e.behaviorTimer * 1.6 + (e.id % 5) * 1.2;
+        const radius = 240 + (e.id % 3) * 60;
+        const targetX = focus.x + Math.cos(angle) * radius;
+        const targetY = focus.y + Math.sin(angle) * radius * 0.6;
+        const tdx = targetX - e.x;
+        const tdy = targetY - e.y;
+        const td = Math.hypot(tdx, tdy) || 1;
+        const step = Math.min(e.speed * dt, td);
+        e.x += (tdx / td) * step;
+        e.y += (tdy / td) * step;
+        e.vx = (tdx / td) * e.speed;
+        e.vy = (tdy / td) * e.speed;
         return true;
       }
 
@@ -1775,6 +1836,61 @@ export class BattleWorld {
       this.damagePlayer(Math.round(damage * falloff));
     }
     this.events.push({ type: 'enemyKilled', x: e.x, y: e.y, kind: 'enemy' });
+  }
+
+  /** V7.0：回声分裂——死亡时生成 2 个回声碎片（碎片 behavior=swarm，不再触发分裂） */
+  private splitEcho(parent: Enemy): void {
+    const shard = this.opts.enemyConfigs.get('echo_shard');
+    if (!shard) return;
+    for (let i = 0; i < 2; i++) {
+      const hp = Math.max(1, Math.round(shard.hp * this.opts.enemyHpMultiplier));
+      const offset = i === 0 ? -46 : 46;
+      const y = Math.min(parent.y, SCREEN.height - 80);
+      this.enemies.add({
+        kind: 'enemy',
+        alive: true,
+        id: nextEntityId++,
+        typeId: shard.id,
+        x: clamp(parent.x + offset, 40, SCREEN.width - 40),
+        y,
+        hp,
+        maxHp: hp,
+        shield: 0,
+        radius: shard.radius,
+        speed: shard.speed,
+        pathT: 0,
+        pathKind: 'flank',
+        pathStart: { x: parent.x + offset, y },
+        pathEnd: { x: parent.x + offset, y: ENEMY_EXIT_Y },
+        vx: 0,
+        vy: 0,
+        fireTimer: 0,
+        fireInterval: 0,
+        fireCount: 0,
+        firePattern: 'none',
+        bulletSpeed: 0,
+        bulletDamage: 0,
+        contactDamage: Math.round(shard.contactDamage * this.opts.enemyDamageMultiplier),
+        behavior: shard.behavior,
+        behaviorTimer: 0,
+        behaviorPhase: 0,
+        summonsMade: 0,
+        stealth: false,
+        stealthTimer: 0,
+        warnTimer: 0,
+        warnDuration: 0,
+        score: shard.score,
+        elite: false,
+        phase: 0,
+        phaseThresholds: [],
+        bossId: null,
+        invincibleTimer: 0,
+        summonTimer: 0,
+        gateSegment: -1,
+        lifetime: 0,
+        maxLifetime: 12,
+      });
+    }
   }
 
   /** 母舰召唤僚机 */
@@ -2326,6 +2442,8 @@ export class BattleWorld {
               ? 'elite'
               : 'enemy',
       });
+      // V7.0：回声分裂体死亡后分裂为 2 个碎片（碎片不再分裂，避免指数膨胀）
+      if (e.typeId === 'echo') this.splitEcho(e);
       // 击杀回能（PRD 附录 A.6：普通 +4 / 精英 +15 / 精英小 Boss +30 / Boss +60）
       const gain = isBoss ? 60 : isMiniBoss ? 30 : e.elite ? 15 : 4;
       this.player.energy = Math.min(this.player.maxEnergy, this.player.energy + gain);

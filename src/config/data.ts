@@ -4,7 +4,7 @@
  * 由 tools/sync-config.ts 从 config/*.json 生成。
  * 修改数值请改 config/ 下的 JSON，然后运行 `npm run sync:config`。
  *
- * 生成时间：2026-12-14T10:16:21.284Z
+ * 生成时间：2026-12-14T12:59:22.252Z
  */
 
 /** 来自 config/ships.json */
@@ -492,6 +492,69 @@ export const enemiesData = {
       "weakPoint": "hull",
       "firstAppear": "void-2",
       "assetVariant": "void"
+    },
+    {
+      "id": "echo",
+      "name": "回声 Echo",
+      "faction": "void",
+      "hp": 160,
+      "shield": 0,
+      "speed": 320,
+      "radius": 26,
+      "contactDamage": 22,
+      "bulletSpeed": 420,
+      "bulletDamage": 10,
+      "score": 420,
+      "behavior": "echo_split",
+      "path": "arc",
+      "firePattern": "direct",
+      "fireCount": 1,
+      "fireInterval": 1.5,
+      "weakPoint": "core",
+      "firstAppear": "beyond-2",
+      "assetVariant": "void"
+    },
+    {
+      "id": "echo_shard",
+      "name": "回声碎片 Echo Shard",
+      "faction": "void",
+      "hp": 45,
+      "shield": 0,
+      "speed": 440,
+      "radius": 16,
+      "contactDamage": 16,
+      "bulletSpeed": null,
+      "bulletDamage": 0,
+      "score": 80,
+      "behavior": "swarm",
+      "path": "flank",
+      "firePattern": "none",
+      "fireCount": 0,
+      "fireInterval": 0,
+      "weakPoint": "hull",
+      "firstAppear": "beyond-2",
+      "assetVariant": "void"
+    },
+    {
+      "id": "warpless",
+      "name": "寂灭者 Warpless",
+      "faction": "void",
+      "hp": 240,
+      "shield": 0,
+      "speed": 520,
+      "radius": 30,
+      "contactDamage": 38,
+      "bulletSpeed": null,
+      "bulletDamage": 0,
+      "score": 480,
+      "behavior": "silent_charge",
+      "path": "straight_dive",
+      "firePattern": "none",
+      "fireCount": 0,
+      "fireInterval": 0,
+      "weakPoint": "armor",
+      "firstAppear": "beyond-3",
+      "assetVariant": "void"
     }
   ],
   "bosses": [
@@ -571,6 +634,22 @@ export const enemiesData = {
       "stageId": "void-8",
       "weakPoint": "core",
       "assetVariant": "hive"
+    },
+    {
+      "id": "abyss",
+      "name": "界外之主 Abyss",
+      "faction": "void",
+      "hp": 10000,
+      "phaseThresholds": [
+        0.75,
+        0.5,
+        0.25
+      ],
+      "pattern": "螺旋环弹 + 裂缝齐射 + 虚空裂隙分裂体",
+      "mechanics": "每阶段新增一种机制，阶段切换 1s 无敌 + 演出；阶段 3 召唤回声分裂体",
+      "stageId": "beyond-8",
+      "weakPoint": "core",
+      "assetVariant": "void"
     }
   ]
 } as const;
@@ -3946,6 +4025,800 @@ export const stagesData = {
       ]
     },
     {
+      "id": "beyond-1",
+      "name": "界外之门",
+      "region": "beyond",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "beyond_1",
+      "backgroundLocation": "neptune",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.6,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.7,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 2.8,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "beyond-2",
+      "name": "失重走廊",
+      "region": "beyond",
+      "objective": {
+        "type": "traverse",
+        "params": {
+          "corridorInterval": 0.36,
+          "corridorLanes": 6,
+          "segments": 30,
+          "corridorTopY": 20,
+          "ambushRadius": 420
+        }
+      },
+      "difficultyKey": "beyond_2",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 12,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 10,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 6,
+              "interval": 0.5,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            },
+            {
+              "delay": 1.6,
+              "count": 4,
+              "interval": 1.1,
+              "path": "straight_dive",
+              "enemyType": "ripper"
+            },
+            {
+              "delay": 2.2,
+              "count": 2,
+              "interval": 2.2,
+              "path": "arc",
+              "enemyType": "echo"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 14,
+              "interval": 0.38,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 12,
+              "interval": 0.38,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 8,
+              "interval": 0.45,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "elite_boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "graze_over",
+          "value": 80
+        },
+        {
+          "type": "graze_over",
+          "value": 120
+        }
+      ]
+    },
+    {
+      "id": "beyond-3",
+      "name": "静默废墟",
+      "region": "beyond",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "beyond_3",
+      "backgroundLocation": "asteroid",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.6,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.6,
+              "path": "arc",
+              "enemyType": "interceptor"
+            },
+            {
+              "delay": 2.4,
+              "count": 3,
+              "interval": 2.6,
+              "path": "straight_dive",
+              "enemyType": "warpless"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.6,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 2.8,
+              "path": "hover",
+              "enemyType": "carrier"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 140
+        },
+        {
+          "type": "graze_over",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "beyond-4",
+      "name": "残骸灯塔",
+      "region": "beyond",
+      "objective": {
+        "type": "escort",
+        "params": {
+          "escortHp": 900,
+          "escortShield": 400,
+          "escortSpeed": 110,
+          "checkpoints": 6,
+          "targetAttackProb": 0.65
+        }
+      },
+      "difficultyKey": "beyond_4",
+      "backgroundLocation": "cygnus",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 12,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 2,
+              "count": 10,
+              "interval": 1.7,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.8,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 4,
+              "interval": 2.2,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.4,
+              "path": "flank",
+              "enemyType": "phantom"
+            },
+            {
+              "delay": 2,
+              "count": 12,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "escort_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "beyond-5",
+      "name": "界外风暴",
+      "region": "beyond",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "beyond_5",
+      "backgroundLocation": "centauri",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.3,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            },
+            {
+              "delay": 2,
+              "count": 7,
+              "interval": 1.5,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 10,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 9,
+              "interval": 1.6,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 2,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 2,
+              "interval": 2.6,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 150
+        },
+        {
+          "type": "graze_over",
+          "value": 90
+        }
+      ]
+    },
+    {
+      "id": "beyond-6",
+      "name": "守望据点",
+      "region": "beyond",
+      "objective": {
+        "type": "hold",
+        "params": {
+          "outpostHp": 1100,
+          "outpostShield": 500,
+          "targetAttackProb": 0.68,
+          "waves": 5
+        }
+      },
+      "difficultyKey": "beyond_6",
+      "backgroundLocation": "jupiter",
+      "hasBoss": false,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 7,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 7,
+              "interval": 1.9,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.8,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 7,
+              "interval": 1.9,
+              "path": "hover",
+              "enemyType": "turret"
+            },
+            {
+              "delay": 2,
+              "count": 8,
+              "interval": 1.6,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 3,
+              "interval": 2.4,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.7,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 9,
+              "interval": 1.5,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "outpost_hp_above",
+          "value": 0.9
+        }
+      ]
+    },
+    {
+      "id": "beyond-7",
+      "name": "时空裂口",
+      "region": "beyond",
+      "objective": {
+        "type": "extract",
+        "params": {
+          "timeLimit": 140,
+          "eliteKillTimeBonus": 5,
+          "windPushSpeed": 80,
+          "segments": 22,
+          "corridorTopY": 40,
+          "gateRadius": 230,
+          "ambushRadius": 500,
+          "corridorInterval": 0.46,
+          "corridorLanes": 5,
+          "extractZoneY": 40
+        }
+      },
+      "difficultyKey": "beyond_7",
+      "backgroundLocation": "orion",
+      "hasBoss": false,
+      "timeLimit": 140,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 15,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.5,
+              "count": 13,
+              "interval": 0.4,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 1,
+              "count": 9,
+              "interval": 0.45,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.8,
+              "count": 4,
+              "interval": 1.7,
+              "path": "arc",
+              "enemyType": "elite"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0,
+              "count": 17,
+              "interval": 0.36,
+              "path": "straight_dive",
+              "enemyType": "scout"
+            },
+            {
+              "delay": 0.4,
+              "count": 15,
+              "interval": 0.36,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 0.8,
+              "count": 11,
+              "interval": 0.42,
+              "path": "side_cut",
+              "enemyType": "interceptor"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 20
+        },
+        {
+          "type": "time_remaining_over",
+          "value": 40
+        }
+      ]
+    },
+    {
+      "id": "beyond-8",
+      "name": "界外教团",
+      "region": "beyond",
+      "objective": {
+        "type": "exterminate",
+        "params": {}
+      },
+      "difficultyKey": "beyond_8",
+      "backgroundLocation": "neptune",
+      "hasBoss": true,
+      "timeLimit": null,
+      "waves": [
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 13,
+              "interval": 1.2,
+              "path": "straight_dive",
+              "enemyType": "swarmling"
+            },
+            {
+              "delay": 2,
+              "count": 11,
+              "interval": 1.3,
+              "path": "straight_dive",
+              "enemyType": "striker"
+            }
+          ]
+        },
+        {
+          "kind": "elite",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 4,
+              "interval": 2.0,
+              "path": "arc",
+              "enemyType": "elite"
+            },
+            {
+              "delay": 2,
+              "count": 3,
+              "interval": 2.4,
+              "path": "flank",
+              "enemyType": "phantom"
+            }
+          ]
+        },
+        {
+          "kind": "trash",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 11,
+              "interval": 1.4,
+              "path": "straight_dive",
+              "enemyType": "bomber"
+            },
+            {
+              "delay": 2,
+              "count": 9,
+              "interval": 1.5,
+              "path": "arc",
+              "enemyType": "interceptor"
+            }
+          ]
+        },
+        {
+          "kind": "boss",
+          "entries": [
+            {
+              "delay": 0.6,
+              "count": 1,
+              "interval": 0,
+              "path": "hover",
+              "enemyType": "boss"
+            }
+          ]
+        }
+      ],
+      "starConditions": [
+        {
+          "type": "clear",
+          "value": 0
+        },
+        {
+          "type": "time_under",
+          "value": 160
+        },
+        {
+          "type": "graze_over",
+          "value": 100
+        }
+      ]
+    },
+    {
       "id": "endless",
       "name": "无尽生存",
       "region": "void",
@@ -4258,6 +5131,70 @@ export const difficultyData = {
       "bulletSpeedMultiplier": 1.1,
       "countMultiplier": 1.7,
       "expectedDuration": 110
+    },
+    {
+      "key": "beyond_1",
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.0,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.9,
+      "expectedDuration": 115
+    },
+    {
+      "key": "beyond_2",
+      "hpMultiplier": 2.2,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 2.0,
+      "expectedDuration": 70
+    },
+    {
+      "key": "beyond_3",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 125
+    },
+    {
+      "key": "beyond_4",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.6,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.1,
+      "expectedDuration": 110
+    },
+    {
+      "key": "beyond_5",
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.0,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.9,
+      "expectedDuration": 130
+    },
+    {
+      "key": "beyond_6",
+      "hpMultiplier": 2.5,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 150
+    },
+    {
+      "key": "beyond_7",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.5,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 55
+    },
+    {
+      "key": "beyond_8",
+      "hpMultiplier": 2.6,
+      "damageMultiplier": 2.2,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 2.3,
+      "expectedDuration": 110
     }
   ],
   "playerDpsGrowth": [
@@ -4290,6 +5227,11 @@ export const difficultyData = {
       "stageRange": "void",
       "multiplier": 3.4,
       "source": "升级 + 改装 + 僚舰满配"
+    },
+    {
+      "stageRange": "beyond",
+      "multiplier": 3.6,
+      "source": "升级 + 改装 + 僚舰满配（界外）"
     }
   ]
 } as const;
@@ -4350,7 +5292,8 @@ export const dropProgressionData = {
     "solar": 0,
     "near": 0.01,
     "galaxy": 0.02,
-    "void": 0.03
+    "void": 0.03,
+    "beyond": 0.04
   },
   "rareDrops": {
     "skin_shard": {
@@ -4615,6 +5558,62 @@ export const economyData = {
       "alloy": 3400,
       "crystal": 29,
       "skinShard": 33
+    },
+    {
+      "stageId": "beyond-1",
+      "starCoin": 108000,
+      "alloy": 4000,
+      "crystal": 32,
+      "skinShard": 38
+    },
+    {
+      "stageId": "beyond-2",
+      "starCoin": 112500,
+      "alloy": 4100,
+      "crystal": 33,
+      "skinShard": 39
+    },
+    {
+      "stageId": "beyond-3",
+      "starCoin": 117000,
+      "alloy": 4200,
+      "crystal": 34,
+      "skinShard": 40
+    },
+    {
+      "stageId": "beyond-4",
+      "starCoin": 121500,
+      "alloy": 4300,
+      "crystal": 35,
+      "skinShard": 41
+    },
+    {
+      "stageId": "beyond-5",
+      "starCoin": 126000,
+      "alloy": 4400,
+      "crystal": 36,
+      "skinShard": 42
+    },
+    {
+      "stageId": "beyond-6",
+      "starCoin": 130500,
+      "alloy": 4500,
+      "crystal": 37,
+      "skinShard": 43
+    },
+    {
+      "stageId": "beyond-7",
+      "starCoin": 135000,
+      "alloy": 4600,
+      "crystal": 38,
+      "skinShard": 44
+    },
+    {
+      "stageId": "beyond-8",
+      "starCoin": 139500,
+      "alloy": 4700,
+      "crystal": 39,
+      "skinShard": 45
     }
   ],
   "repeatRewards": [
@@ -5139,6 +6138,18 @@ export const shopData = {
       "rewards": {
         "starCoin": 5000,
         "alloy": 200
+      }
+    },
+    {
+      "code": "SVIP999",
+      "label": "界外至尊礼包",
+      "type": "once",
+      "rewards": {
+        "starCoin": 999000,
+        "alloy": 15000,
+        "crystal": 120,
+        "skinShard": 150,
+        "sweepTicket": 10
       }
     }
   ]

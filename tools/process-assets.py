@@ -56,6 +56,11 @@ MAPPING: dict[str, tuple[str, int, str]] = {
     'turret':             ('enemy_turret_common_01', 192, 'sprite'),
     'swarmling':          ('enemy_swarmling_common_01', 192, 'sprite'),
     'seraph_boss':        ('boss_seraph_hive_01', 512, 'sprite'),
+    # V7.0 界外敌舰/Boss：程序化衍生贴图（同 elite_boss，无 generated 源图）
+    'echo':               ('enemy_echo_void_01', 192, 'sprite'),
+    'echo_shard':         ('enemy_echo_shard_void_01', 192, 'sprite'),
+    'warpless':           ('enemy_warpless_void_01', 192, 'sprite'),
+    'abyss_boss':         ('boss_abyss_hive_01', 256, 'sprite'),
     # ── 弹幕 ──
     'bullet_player_laser':    ('bullet_player_laser_01', 256, 'sprite'),
     'bullet_enemy_direct':   ('bullet_enemy_direct_01', 256, 'sprite'),

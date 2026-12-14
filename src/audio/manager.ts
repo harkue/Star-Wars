@@ -188,7 +188,7 @@ export function bgmForStage(stageId: string): BgmId {
   if (stageId.startsWith('1-')) return 'solar_battle';
   if (stageId.startsWith('near-')) return 'near_battle';
   if (stageId.startsWith('galaxy-')) return 'galaxy_battle';
-  if (stageId.startsWith('void-')) return 'void_battle';
+  if (stageId.startsWith('void-') || stageId.startsWith('beyond-')) return 'void_battle';
   return 'solar_battle';
 }
 
@@ -200,6 +200,7 @@ export function bgmForResult(region: string): BgmId {
     case 'galaxy':
       return 'galaxy_result';
     case 'void':
+    case 'beyond': // V7.0：界外复用深空 BGM（专属音频随美术批次接入）
       return 'void_result';
     default:
       return 'solar_result';

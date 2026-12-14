@@ -129,6 +129,7 @@ const DPS_BY_REGION: Record<string, number> = {
   near: 2.0,
   galaxy: 2.6,
   void: 3.4,
+  beyond: 3.6, // V7.0：界外承接深空成长
 };
 /** 与 PRD 附录 A.5「Boss 战时长校验」逐行对应（V2.0 Nyx 下调目标 20–35s） */
 const BOSS_DURATION_TARGET: Record<string, [number, number]> = {
@@ -168,6 +169,7 @@ const CODES: { code: string; starCoin: number; region: string }[] = [
   { code: 'VIP888', starCoin: 88000, region: 'near' },
   { code: 'VIP999', starCoin: 199000, region: 'galaxy' },
   { code: 'SVIP666', starCoin: 666000, region: 'void' },
+  { code: 'SVIP999', starCoin: 999000, region: 'beyond' },
 ];
 for (const code of CODES) {
   const stages = [...config.stages.values()].filter((s) => s.region === code.region);

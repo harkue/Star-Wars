@@ -462,6 +462,7 @@ export function verifyRedeemTierBalance(): {
     VIP888: 'near',
     VIP999: 'galaxy',
     SVIP666: 'void',
+    SVIP999: 'beyond',
   };
 
   const result: {

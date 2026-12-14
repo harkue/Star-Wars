@@ -279,6 +279,70 @@
       "bulletSpeedMultiplier": 1.1,
       "countMultiplier": 1.7,
       "expectedDuration": 110
+    },
+    {
+      "key": "beyond_1",
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.0,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.9,
+      "expectedDuration": 115
+    },
+    {
+      "key": "beyond_2",
+      "hpMultiplier": 2.2,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.1,
+      "countMultiplier": 2.0,
+      "expectedDuration": 70
+    },
+    {
+      "key": "beyond_3",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 125
+    },
+    {
+      "key": "beyond_4",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.6,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.1,
+      "expectedDuration": 110
+    },
+    {
+      "key": "beyond_5",
+      "hpMultiplier": 2.3,
+      "damageMultiplier": 2.0,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 1.9,
+      "expectedDuration": 130
+    },
+    {
+      "key": "beyond_6",
+      "hpMultiplier": 2.5,
+      "damageMultiplier": 2.1,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 150
+    },
+    {
+      "key": "beyond_7",
+      "hpMultiplier": 2.4,
+      "damageMultiplier": 2.5,
+      "bulletSpeedMultiplier": 1.15,
+      "countMultiplier": 2.0,
+      "expectedDuration": 55
+    },
+    {
+      "key": "beyond_8",
+      "hpMultiplier": 2.6,
+      "damageMultiplier": 2.2,
+      "bulletSpeedMultiplier": 1.2,
+      "countMultiplier": 2.3,
+      "expectedDuration": 110
     }
   ],
   "playerDpsGrowth": [
@@ -311,6 +375,11 @@
       "stageRange": "void",
       "multiplier": 3.4,
       "source": "升级 + 改装 + 僚舰满配"
+    },
+    {
+      "stageRange": "beyond",
+      "multiplier": 3.6,
+      "source": "升级 + 改装 + 僚舰满配（界外）"
     }
   ]
 }
