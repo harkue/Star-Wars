@@ -187,6 +187,38 @@ export class SettingsView extends Component {
     this.messageTimer = 3;
   }
 
+  // ── 编辑器连线便捷入口（clickEvents 无法携带方向参数） ──
+
+  /** 画质上一档 */
+  onQualityPrev(): void {
+    this.cycleQuality(-1);
+  }
+
+  /** 画质下一档 */
+  onQualityNext(): void {
+    this.cycleQuality(1);
+  }
+
+  /** 帧率 30 FPS */
+  onFps30(): void {
+    this.setFps(30);
+  }
+
+  /** 帧率 60 FPS */
+  onFps60(): void {
+    this.setFps(60);
+  }
+
+  /** 辅助瞄准上一档 */
+  onAimPrev(): void {
+    this.cycleAimAssist(-1);
+  }
+
+  /** 辅助瞄准下一档 */
+  onAimNext(): void {
+    this.cycleAimAssist(1);
+  }
+
   // ── 内部 ──
 
   private applyAndRefresh(patch: Partial<SaveSettings>): void {

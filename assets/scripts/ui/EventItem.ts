@@ -3,7 +3,7 @@
  *
  * Cocos 3.x 要求一个脚本文件只定义一个 Component。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { EventDisplay, EventState } from '../../../src/core/event/index.ts';
 import { buildEventExchangeView } from '../../../src/ui/view-models.ts';
 
@@ -54,6 +54,11 @@ export class EventItem extends Component {
           : '活动未开始';
     }
     if (this.giftButton) this.giftButton.active = !display.giftClaimed;
+    // 登录赠送领取接线（克隆后运行时补线）
+    if (this.giftButton) {
+      this.giftButton.off('click');
+      this.giftButton.on('click', () => this.onClaimGift?.(this.eventId));
+    }
 
     if (this.skinLabel) {
       const skins = display.config.skins.map((s) => s.name).join(' / ');
@@ -75,7 +80,7 @@ export class EventItem extends Component {
     this.exchangeContainer.active = true;
 
     while (this.exchangeItems.length < items.length) {
-      const node = this.exchangeTemplate.clone();
+      const node = instantiate(this.exchangeTemplate);
       if (!node) break;
       node.active = true;
       this.exchangeContainer.addChild(node);

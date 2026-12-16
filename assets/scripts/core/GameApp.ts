@@ -8,7 +8,18 @@
  *
  * 挂载方式：在入口场景的根节点上挂载本脚本。
  */
-import { _decorator, Component, Node, director, game } from 'cc';
+import {
+  _decorator,
+  Component,
+  Node,
+  director,
+  game,
+  screen,
+  view,
+  ResolutionPolicy,
+  Sprite,
+  SpriteFrame,
+} from 'cc';
 import { GameSession } from '../../../src/ui/app-flow.ts';
 import { SaveManager } from '../../../src/core/save/index.ts';
 import { loadConfig } from '../../../src/config/index.ts';
@@ -21,6 +32,7 @@ import { WechatShareAdapter } from '../../../src/platform/wechat/index.ts';
 import type { GhostReplay } from '../../../src/core/ghost/index.ts';
 import { calculateLiveScore } from '../../../src/core/score/index.ts';
 import { BattleView } from '../battle/BattleView.ts';
+import { loadSpriteFrame } from './SpriteLoader.ts';
 import { HudView } from '../ui/HudView.ts';
 import { MainMenuView } from '../ui/MainMenuView.ts';
 import { ShipyardView } from '../ui/ShipyardView.ts';
@@ -66,6 +78,8 @@ export class GameApp extends Component {
   @property(SettingsView) settingsView: SettingsView | null = null;
   @property(LeaderboardView) leaderboardView: LeaderboardView | null = null;
   @property(SignInView) signInView: SignInView | null = null;
+  /** 每日挑战界面（与签到共用 SignInView，mode 区分） */
+  @property(SignInView) dailyView: SignInView | null = null;
   @property(EventsView) eventsView: EventsView | null = null;
   /** V4.0 F1：成就界面（可选绑定） */
   @property(AchievementView) achievementView: AchievementView | null = null;
@@ -86,6 +100,8 @@ export class GameApp extends Component {
   @property(Node) signinRoot: Node | null = null;
   @property(Node) dailyRoot: Node | null = null;
   @property(Node) eventsRoot: Node | null = null;
+  @property(Node) achievementRoot: Node | null = null;
+  @property(Node) battlePassRoot: Node | null = null;
 
   // ── 运行时状态 ──
   private session!: GameSession;
@@ -102,6 +118,8 @@ export class GameApp extends Component {
   private cloudStorage: { read(key: string): string | null } | null = null;
   /** V4.0 F4：当前竞速对手幽灵（进关时预取；结算对比用） */
   private rivalGhost: GhostReplay | null = null;
+  /** 当前关卡准备页对应的关卡 ID（开始战斗 / 扫荡共用） */
+  private briefingStageId = '';
   /** V4.0 F4：分享适配（微信小游戏真实分享，其余环境静默失败） */
   private shareAdapter: WechatShareAdapter | null = null;
   /** V4.0 F3：上一帧无尽波数（波数推进时触发播报；进战斗时重置） */
@@ -110,6 +128,10 @@ export class GameApp extends Component {
   private lastBossId = '';
 
   override onLoad(): void {
+    this.fitPreviewCanvas();
+    this.adaptDesignResolution();
+    void this.applySceneUiTextures();
+
     const storage = this.createStorage();
     this.save = new SaveManager(storage);
     this.cloudStorage = storage;
@@ -243,25 +265,145 @@ export class GameApp extends Component {
     }
   }
 
+  /** Creator 3.x 的 Node 只有 active 属性，没有 setActive() */
+  private setNodeActive(node: Node | null, active: boolean): void {
+    if (node) node.active = active;
+  }
+
+  /**
+   * 设计分辨率自适应（竖屏 1080×1920）：
+   * 窗口比设计更宽（桌面预览）用 FIXED_HEIGHT 看全纵向内容，
+   * 窗口比设计更窄（手机竖屏）用 FIXED_WIDTH 保住横向内容。
+   */
+  private adaptDesignResolution(): void {
+    const frame = screen.windowSize;
+    if (!frame || frame.width <= 0 || frame.height <= 0) return;
+    const designAspect = 1080 / 1920;
+    const policy =
+      frame.width / frame.height > designAspect
+        ? ResolutionPolicy.FIXED_HEIGHT
+        : ResolutionPolicy.FIXED_WIDTH;
+    view.setDesignResolutionSize(1080, 1920, policy);
+  }
+
+  /**
+   * 预览竖屏信箱适配（仅 Web DOM 环境）：
+   * 项目为竖屏 1080×1920，桌面浏览器 / Creator 预览窗口通常远宽于竖屏比例，
+   * 直接按窗口适配会把画面压成中间窄条，与 web 端及微信真机观感不一致。
+   * 此处检测到窗口宽于设计比例时，用 view.setFrameSize 把游戏画面限制为
+   * 竖屏比例居中（信箱模式）；引擎随后按 FIXED_WIDTH 重算，竖屏满屏效果
+   * 与 web 一致。微信小游戏无 DOM（document 不存在），直接跳过，真机不受影响。
+   */
+  private fitPreviewCanvas(): void {
+    const g = globalThis as unknown as {
+      document?: { getElementById(id: string): unknown };
+      ResizeObserver?: new (callback: () => void) => { observe(target: unknown): void };
+    };
+    const doc = g.document;
+    if (!doc || typeof doc.getElementById !== 'function') return;
+    // 仅 Web 预览/构建（有 GameDiv 容器）才做信箱适配
+    const gameDiv = doc.getElementById('GameDiv');
+    if (!gameDiv) return;
+    const apply = (): void => {
+      const frame = view.getFrameSize();
+      if (!frame.width || !frame.height) return;
+      const designAspect = 1080 / 1920;
+      if (frame.width / frame.height <= designAspect) return;
+      const h = Math.round(frame.height);
+      const w = Math.round(h * designAspect);
+      view.setFrameSize(w, h);
+    };
+    apply();
+    // 预览工具栏（Rotate / 设备模拟 / 全屏切换）会直接改 GameDiv 的 CSS
+    // 尺寸，不触发 window resize；用 ResizeObserver 监听 GameDiv 尺寸变化
+    // 兜底重新信箱化。信箱状态本身满足比例条件，回调内直接返回，无死循环；
+    // 窗口拖拽 / 全屏切换引起的 GameDiv 尺寸变化同样由 observer 覆盖。
+    // 注意：apply 内 setFrameSize 会同步改 GameDiv 尺寸，若在 observer
+    // 回调里同步执行会触发浏览器的 "ResizeObserver loop" 警告（预览模板
+    // 的全局错误处理器还会连环抛 TypeError），故推迟到下一帧执行。
+    if (typeof g.ResizeObserver === 'function') {
+      const raf = (g as unknown as { requestAnimationFrame?: (cb: () => void) => void }).requestAnimationFrame;
+      const schedule = (cb: () => void): void => {
+        if (typeof raf === 'function') raf.call(g, cb);
+        else cb();
+      };
+      const observer = new g.ResizeObserver(() => schedule(apply));
+      observer.observe(gameDiv);
+    }
+  }
+
+  /**
+   * 场景 UI 贴图运行时绑定（项目约定：贴图为 texture 类型，SpriteFrame 经
+   * SpriteLoader 从 resources 按路径加载，不依赖场景静态 uuid 引用）。
+   * 规则：按钮类节点用按钮贴图，装饰线用高亮线，其余用面板底图。
+   */
+  private async applySceneUiTextures(): Promise<void> {
+    const cache = new Map<string, Promise<SpriteFrame | null>>();
+    const load = (name: string): Promise<SpriteFrame | null> => {
+      if (!cache.has(name)) {
+        cache.set(name, loadSpriteFrame(`resources/ui/${name}`));
+      }
+      return cache.get(name)!;
+    };
+    const walk = (node: Node): void => {
+      for (const comp of node.components) {
+        if (comp instanceof Sprite && comp.spriteFrame === null) {
+          const name = node.name;
+          // 节点命名 → 贴图映射（与 Main.scene 生成约定一致）
+          let tex = 'ui_menu_panel_01';
+          if (name.startsWith('UI_Icon_')) {
+            tex = `icon_${name.slice('UI_Icon_'.length)}`;
+          } else if (name.startsWith('UI_Dot_')) {
+            tex = 'ui_dot_white';
+          } else if (name === 'UI_CTA_Icon') {
+            tex = 'icon_play';
+          } else if (name === 'UI_CTA_Play') {
+            tex = 'ui_play_cta_02';
+          } else if (name.startsWith('UI_Profile')) {
+            tex = 'ui_profile_card_01';
+          } else if (/^UI_(Cell|Back|Btn|Skill|Result_retryButton|Result_homeButton|Result_shareButton)/.test(name)) {
+            tex = 'ui_menu_button_01';
+          } else if (/Bar/.test(name)) {
+            tex = 'ui_hpbar_default_01';
+          } else if (/Line/.test(name)) {
+            tex = 'ui_accent_line_01';
+          }
+          void load(tex).then((frame) => {
+            if (frame && comp.spriteFrame === null) {
+              comp.spriteFrame = frame;
+            }
+          });
+        }
+      }
+      for (const child of node.children) walk(child);
+    };
+    walk(this.node);
+  }
+
   /** 界面切换时刷新对应视图 */
   private refreshScreen(
     screen: string,
     stageId?: string,
   ): void {
     // 界面层显隐切换（PRD §8 界面清单）
-    this.battleRoot?.setActive(screen === 'battle');
-    this.mainMenuRoot?.setActive(screen === 'main_menu');
-    this.stageMapRoot?.setActive(screen === 'stage_map');
-    this.briefingRoot?.setActive(screen === 'stage_briefing');
-    this.shipyardRoot?.setActive(screen === 'shipyard');
-    this.collectionRoot?.setActive(screen === 'collection');
-    this.shopRoot?.setActive(screen === 'shop');
-    this.redeemRoot?.setActive(screen === 'redeem');
-    this.settingsRoot?.setActive(screen === 'settings');
-    this.leaderboardRoot?.setActive(screen === 'leaderboard');
-    this.signinRoot?.setActive(screen === 'signin');
-    this.dailyRoot?.setActive(screen === 'daily');
-    this.eventsRoot?.setActive(screen === 'events');
+    this.setNodeActive(this.battleRoot, screen === 'battle');
+    this.setNodeActive(this.mainMenuRoot, screen === 'main_menu');
+    this.setNodeActive(this.stageMapRoot, screen === 'stage_map');
+    this.setNodeActive(this.briefingRoot, screen === 'stage_briefing');
+    this.setNodeActive(this.shipyardRoot, screen === 'shipyard');
+    this.setNodeActive(this.collectionRoot, screen === 'collection');
+    this.setNodeActive(this.shopRoot, screen === 'shop');
+    this.setNodeActive(this.redeemRoot, screen === 'redeem');
+    this.setNodeActive(this.settingsRoot, screen === 'settings');
+    this.setNodeActive(this.leaderboardRoot, screen === 'leaderboard');
+    this.setNodeActive(this.signinRoot, screen === 'signin');
+    this.setNodeActive(this.dailyRoot, screen === 'daily');
+    this.setNodeActive(this.eventsRoot, screen === 'events');
+    this.setNodeActive(this.achievementRoot, screen === 'achievement');
+    this.setNodeActive(this.battlePassRoot, screen === 'battle_pass');
+    // 结算层没有独立 root 引用，通过视图所在节点显隐
+    this.setNodeActive(this.resultView?.node ?? null, screen === 'result');
+    this.setNodeActive(this.resultPanel?.node ?? null, screen === 'result');
 
     switch (screen) {
       case 'main_menu':
@@ -289,9 +431,13 @@ export class GameApp extends Component {
 
       case 'stage_briefing':
         if (stageId) {
+          this.briefingStageId = stageId;
           if (this.briefingView) {
             this.briefingView.onSweep = (sid) => {
               this.sweepStage(sid);
+            };
+            this.briefingView.onStart = () => {
+              this.onStartBattle(this.briefingStageId);
             };
           }
           this.briefingView?.render(this.session.briefing(stageId));
@@ -344,6 +490,18 @@ export class GameApp extends Component {
 
       case 'shop': {
         const vm = this.session.shop();
+        if (this.shopView) {
+          // 购买回调注入（条目克隆后运行时接线，携带商品 ID）
+          this.shopView.onBuy = (entryId) => {
+            const result = this.session.purchaseItem(entryId);
+            this.shopView?.showMessage(result);
+            if (result.success) {
+              const fresh = this.session.shop();
+              this.shopView?.render(fresh.currencies, fresh.entries);
+              this.mainMenuView?.render(this.session.mainMenu());
+            }
+          };
+        }
         this.shopView?.render(vm.currencies, vm.entries);
         this.audio.playBgm('menu');
         break;
@@ -380,7 +538,13 @@ export class GameApp extends Component {
       }
 
       case 'daily': {
-        this.signInView?.renderDaily(
+        if (this.dailyView) {
+          // 任务领取回调注入（任务条目克隆后运行时接线，携带任务序号）
+          this.dailyView.onClaimTask = (index) => {
+            this.claimDailyTask(index);
+          };
+        }
+        this.dailyView?.renderDaily(
           this.session.dailyChallengeState(),
           this.session.weeklyChallengeState(),
         );
@@ -409,6 +573,10 @@ export class GameApp extends Component {
       default:
         break;
     }
+
+    // 界面切换后重扫贴图：列表条目为运行时克隆，Sprite 帧为空，
+    // 靠节点命名映射补齐（applySceneUiTextures 内部有帧缓存，开销可忽略）
+    void this.applySceneUiTextures();
   }
 
   /** 领取今日签到奖励（编辑器连线调用） */
@@ -429,7 +597,7 @@ export class GameApp extends Component {
     if (!task) return;
     const result = this.session.claimDailyTask(task.id);
     if (result.success) {
-      this.signInView?.renderDaily(this.session.dailyChallengeState());
+      this.dailyView?.renderDaily(this.session.dailyChallengeState());
       this.mainMenuView?.render(this.session.mainMenu());
     }
   }
@@ -438,7 +606,7 @@ export class GameApp extends Component {
   claimWeekly(): void {
     const result = this.session.claimWeekly();
     if (result.success) {
-      this.signInView?.renderDaily(
+      this.dailyView?.renderDaily(
         this.session.dailyChallengeState(),
         this.session.weeklyChallengeState(),
       );
@@ -504,6 +672,10 @@ export class GameApp extends Component {
     if (this.battlePassView) {
       this.battlePassView.onPurchase = () => {
         this.purchaseBattlePass();
+      };
+      // 领取回调注入（轨道条目克隆后运行时接线，携带等级与轨道）
+      this.battlePassView.onClaim = (level, track) => {
+        this.claimBattlePassLevel(level, track);
       };
       this.battlePassView.render(this.session.battlePassState());
     }
@@ -571,6 +743,12 @@ export class GameApp extends Component {
     const eventSummaries = listActiveEventStages()
       .map(({ stage }) => buildStageSummary(stage.id, this.save.snapshot))
       .filter((s): s is NonNullable<typeof s> => s !== null);
+    if (this.stageMapView) {
+      // 条目点击进入关卡准备页（条目克隆后运行时接线）
+      this.stageMapView.onStageClick = (sid) => {
+        this.onOpenBriefing(sid);
+      };
+    }
     this.stageMapView?.refresh([...summaries, ...eventSummaries]);
   }
 
@@ -613,6 +791,56 @@ export class GameApp extends Component {
     this.session.openShipyard();
   }
 
+  /** 进入关卡星图（编辑器主菜单按钮绑定） */
+  onOpenStageMap(): void {
+    this.session.openStageMap();
+  }
+
+  /** 进入商店（编辑器主菜单按钮绑定） */
+  onOpenShop(): void {
+    this.session.openShop();
+  }
+
+  /** 进入排行榜（编辑器按钮绑定） */
+  onOpenLeaderboard(): void {
+    this.session.openLeaderboard();
+  }
+
+  /** 进入签到（编辑器主菜单按钮绑定） */
+  onOpenSignIn(): void {
+    this.session.openSignIn();
+  }
+
+  /** 进入活动（编辑器主菜单按钮绑定） */
+  onOpenEvents(): void {
+    this.session.openEvents();
+  }
+
+  /** 进入设置（编辑器主菜单按钮绑定） */
+  onOpenSettings(): void {
+    this.session.openSettings();
+  }
+
+  /** 进入敌舰图鉴（主菜单图标按钮绑定） */
+  onOpenCollection(): void {
+    this.session.openCollection();
+  }
+
+  /** 进入每日挑战（主菜单图标按钮绑定） */
+  onOpenDaily(): void {
+    this.session.openDailyChallenge();
+  }
+
+  /** 进入成就（主菜单图标按钮绑定） */
+  onOpenAchievement(): void {
+    this.session.openAchievement();
+  }
+
+  /** 进入赛季通行证（主菜单图标按钮绑定） */
+  onOpenBattlePass(): void {
+    this.session.openBattlePass();
+  }
+
   /** 返回主菜单 */
   onBackToMenu(): void {
     // 战斗中 → 先弹确认浮层（#90 对齐 Web #88 语义），避免误触丢局
@@ -631,6 +859,34 @@ export class GameApp extends Component {
   /** V5.0 A2：设置界面 → 兑换码（编辑器按钮绑定；对齐 Web V4.1.7） */
   onOpenRedeem(): void {
     this.session.openRedeem();
+  }
+
+  /** 兑换码提交（编辑器按钮绑定；读取输入组件当前文本） */
+  onRedeemSubmit(): void {
+    this.submitRedeem(this.redeemView?.inputCode ?? '');
+  }
+
+  /** 兑换码快捷选择（编辑器连线，customEventData 携带兑换码） */
+  onRedeemCodePick(_btn: unknown, code: string): void {
+    this.redeemView?.setCode(code);
+    this.submitRedeem(code);
+  }
+
+  /** 执行兑换并刷新记录与提示 */
+  private submitRedeem(code: string): void {
+    if (!code) return;
+    const result = this.session.redeem(code);
+    this.redeemView?.showMessage(result);
+    if (result.success) {
+      this.redeemView?.render(
+        this.save.snapshot.redeemHistory.map((r) => ({
+          code: r.code,
+          rewardText: r.rewards,
+          timeText: new Date(r.timestamp).toLocaleString(),
+        })),
+      );
+      this.mainMenuView?.render(this.session.mainMenu());
+    }
   }
 
   /** 战斗中请求退出（编辑器按钮 / Esc 均可绑定到本方法） */
@@ -684,6 +940,17 @@ export class GameApp extends Component {
   /** 刷新舰船坞（突破后立即更新列表） */
   private refreshShipyard(): void {
     const vm = this.session.shipyard();
+    if (this.shipyardView) {
+      // 条目点击选舰 + 确认返回（条目克隆后运行时接线）
+      this.shipyardView.onShipClick = (shipId) => {
+        if (this.session.selectShip(shipId as never)) {
+          this.refreshShipyard();
+        }
+      };
+      this.shipyardView.onConfirm = () => {
+        this.onConfirmShip(this.save.snapshot.selectedShip);
+      };
+    }
     this.shipyardView?.renderList(vm.ships, vm.selectedShipId, this.save.snapshot.ships);
   }
 

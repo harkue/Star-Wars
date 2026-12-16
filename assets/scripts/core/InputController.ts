@@ -40,7 +40,7 @@ export class InputController extends Component {
   private screenScale = 1;
 
   override onLoad(): void {
-    this.joystickRoot?.setActive(false);
+    if (this.joystickRoot) this.joystickRoot.active = false;
     input.on(Input.EventType.TOUCH_START, this.onTouchStart, this);
     input.on(Input.EventType.TOUCH_MOVE, this.onTouchMove, this);
     input.on(Input.EventType.TOUCH_END, this.onTouchEnd, this);
@@ -138,7 +138,7 @@ export class InputController extends Component {
   /** 切换输入模式 */
   setMode(mode: InputMode): void {
     this.mode = mode;
-    this.joystickRoot?.setActive(mode === 'joystick');
+    if (this.joystickRoot) this.joystickRoot.active = mode === 'joystick';
     if (mode === 'joystick') {
       this.joystickVec = { x: 0, y: 0 };
     }

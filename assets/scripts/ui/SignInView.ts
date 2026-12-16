@@ -6,7 +6,7 @@
  * - 签到：28 格奖励表、今日状态、连续天数、补签入口
  * - 每日挑战：3 个任务、难度档位、连续达成天数
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { SignInStatus } from '../../../src/core/stage/signin.ts';
 import type { DailyChallengeState, WeeklyChallengeState } from '../../../src/core/stage/daily-challenge.ts';
 import { SignInCell } from './SignInCell.ts';
@@ -42,6 +42,9 @@ export class SignInView extends Component {
   @property(Label) weeklyDescLabel: Label | null = null;
   @property(Node) weeklyClaimButton: Node | null = null;
 
+  /** 领取每日任务奖励回调（由宿主注入；参数为任务序号） */
+  onClaimTask: ((index: number) => void) | null = null;
+
   // ── 运行时 ──
   private cells: SignInCell[] = [];
   private tasks: DailyTaskItem[] = [];
@@ -71,7 +74,7 @@ export class SignInView extends Component {
     // 28 格
     if (this.cellContainer && this.cellTemplate) {
       while (this.cells.length < status.rewards.length) {
-        const node = this.cellTemplate.clone();
+        const node = instantiate(this.cellTemplate);
         if (!node) break;
         node.active = true;
         this.cellContainer.addChild(node);
@@ -100,7 +103,7 @@ export class SignInView extends Component {
 
     if (this.taskContainer && this.taskTemplate) {
       while (this.tasks.length < state.tasks.length) {
-        const node = this.taskTemplate.clone();
+        const node = instantiate(this.taskTemplate);
         if (!node) break;
         node.active = true;
         this.taskContainer.addChild(node);
@@ -108,6 +111,13 @@ export class SignInView extends Component {
         if (item) this.tasks.push(item);
       }
       state.tasks.forEach((task, i) => this.tasks[i]?.bind(task));
+      // 任务领取按钮接线（克隆后补线；序号对应任务下标）
+      this.tasks.forEach((item, i) => {
+        if (item.claimButton) {
+          item.claimButton.off('click');
+          item.claimButton.on('click', () => this.onClaimTask?.(i));
+        }
+      });
     }
 
     // 周挑战区块（V3.0 E2）

@@ -421,6 +421,22 @@ export class GameSession {
     this.screens.navigate('events');
   }
 
+  /** 进入敌舰图鉴（Cocos 主菜单入口） */
+  openCollection(): void {
+    this.screens.navigate('collection');
+  }
+
+  /** 进入成就（Cocos 主菜单入口） */
+  openAchievement(): void {
+    track(EVENTS.ACHIEVEMENT_SHOW, {});
+    this.screens.navigate('achievement');
+  }
+
+  /** 进入赛季通行证（Cocos 主菜单入口） */
+  openBattlePass(): void {
+    this.screens.navigate('battle_pass');
+  }
+
   // ── 节日活动操作 ─────────────────────────────────────
 
   /** 当前可见活动列表（预告 + 进行中，界面渲染用） */

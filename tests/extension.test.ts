@@ -191,3 +191,74 @@ describe('V5.0 B2 舰船坞编队槽接入扩展', () => {
     expect(scene).toContain("'create-child'(parentUuid, name, width, height, x = 0, y = 0)");
   });
 });
+
+describe('Cocos 场景引用序列化', () => {
+  const scenePath = join(process.cwd(), 'assets', 'scenes', 'Main.scene');
+  const objects = JSON.parse(readFileSync(scenePath, 'utf8')) as Array<
+    Record<string, any>
+  >;
+
+  it('业务属性里没有裸 UUID 字符串引用', () => {
+    objects.forEach((obj, index) => {
+      for (const [key, value] of Object.entries(obj)) {
+        if (key.startsWith('_') || key === '__type__' || key === 'node') continue;
+        expect(
+          typeof value === 'string' && value.length >= 20,
+          `对象 ${index} 的 ${key} 是裸 UUID 引用`,
+        ).toBe(false);
+      }
+    });
+  });
+
+  it('GameApp.battleRoot 指向 BattleLayer，battleView 指向 BattleView 组件', () => {
+    const gameApp = objects.find((obj) => String(obj.__type__).startsWith('a1521'));
+    expect(gameApp).toBeDefined();
+    const rootIndex = gameApp!.battleRoot.__id__ as number;
+    const viewIndex = gameApp!.battleView.__id__ as number;
+    expect(objects[rootIndex]).toBeDefined();
+    expect(objects[viewIndex]).toBeDefined();
+    expect(objects[rootIndex]!._name).toBe('BattleLayer');
+    expect(String(objects[viewIndex]!.__type__).startsWith('76421')).toBe(true);
+  });
+
+  it('扩展把引用描述符解析成真实 Node/Component', () => {
+    const main = readFileSync(join(EXT_DIR, 'main.js'), 'utf8');
+    const scene = readFileSync(join(EXT_DIR, 'scene.js'), 'utf8');
+    expect(main).toContain('componentRef(');
+    expect(scene).toContain('function resolveReference');
+    expect(scene).toContain('comp[propName] = resolveReference(value)');
+  });
+});
+
+describe('Cocos 预览占位界面', () => {
+  const source = readFileSync(
+    join(process.cwd(), 'assets', 'scripts', 'ui', 'MainMenuView.ts'),
+    'utf8',
+  );
+
+  it('未绑定真实 UI 时创建可见背景与标题', () => {
+    expect(source).toContain('createPreviewPlaceholder');
+    expect(source).toContain('PreviewTitle');
+    expect(source).toContain('addComponent(Graphics)');
+  });
+});
+
+describe('Cocos Node API 兼容 3.8', () => {
+  const dir = join(process.cwd(), 'assets', 'scripts');
+  const files: string[] = [];
+  const walk = (d: string): void => {
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, entry.name);
+      if (entry.isDirectory()) walk(p);
+      else if (entry.name.endsWith('.ts')) files.push(p);
+    }
+  };
+  walk(dir);
+
+  it('不使用 Creator 3.x 已移除的 Node.setActive()', () => {
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8');
+      expect(source, `${file} 仍在调用 setActive()`).not.toContain('.setActive(');
+    }
+  });
+});

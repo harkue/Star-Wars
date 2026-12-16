@@ -41,6 +41,7 @@ BUNDLE_RULES = [
     ('main', lambda n: n.startswith(('ui_logo_', 'ui_main_menu_bg_', 'ui_stage_map_bg_',
                                      'ui_shipyard_bg_', 'ui_result_bg_', 'ui_button_',
                                      'ui_panel_', 'ui_hpbar_', 'ui_battle_hud_',
+                                     'ui_menu_button_', 'ui_menu_panel_', 'ui_accent_line_',
                                      'icon_', 'player_falcon_battle_', 'player_anvil_battle_',
                                      'enemy_scout_', 'enemy_interceptor_',
                                      'bullet_player_laser_', 'effect_explode_small_',

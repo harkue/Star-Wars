@@ -91,6 +91,9 @@ MAPPING: dict[str, tuple[str, int, str]] = {
     'ui_panel':           ('ui_panel_default_01', 512, 'ui'),
     'ui_hp_bar':          ('ui_hpbar_default_01', 512, 'ui'),
     'ui_battle_hud':      ('ui_battle_hud_01', 512, 'ui'),
+    'menu_button':       ('ui_menu_button_01', 512, 'ui'),
+    'menu_panel':        ('ui_menu_panel_01', 512, 'ui'),
+    'accent_line':       ('ui_accent_line_01', 512, 'ui'),
     # ── 背景（不抠底）──
     'bg_venus_far':       ('bg_venus_far_01', 1920, 'opaque'),
     'bg_venus_mid':       ('bg_venus_mid_01', 1920, 'opaque'),

@@ -4,7 +4,7 @@
  *
  * 5 种榜单切换 + 榜单列表 + 好友筛选 + 无好友降级提示。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { LeaderboardEntry, LeaderboardType } from '../../../src/platform/index.ts';
 import { BOARD_LABELS, computeRank, trimBoard } from '../../../src/core/leaderboard/index.ts';
 import { LeaderboardItem } from './LeaderboardItem.ts';
@@ -91,7 +91,7 @@ export class LeaderboardView extends Component {
     // 列表
     if (this.listRoot && this.itemTemplate) {
       while (this.items.length < shown.length) {
-        const node = this.itemTemplate.clone();
+        const node = instantiate(this.itemTemplate);
         if (!node) break;
         node.active = true;
         this.listRoot.addChild(node);

@@ -4,7 +4,7 @@
  *
  * 展示已解锁/未解锁舰船列表、属性对比、当前选择。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { ShipSummary } from '../../../src/ui/view-models.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
 import { loadPlayerSprite } from '../core/SpriteLoader.ts';
@@ -36,6 +36,11 @@ export class ShipyardView extends Component {
   private currentShips: ShipSummary[] = [];
   private selectedId = '';
 
+  /** 舰船条目点击回调（由宿主注入；选为出战舰） */
+  onShipClick: ((shipId: string) => void) | null = null;
+  /** 确认按钮回调（由宿主注入；返回主菜单） */
+  onConfirm: (() => void) | null = null;
+
   override onLoad(): void {
     this.items = [];
   }
@@ -53,7 +58,7 @@ export class ShipyardView extends Component {
     // 按需创建条目节点
     if (this.listRoot && this.itemTemplate) {
       while (this.items.length < ships.length) {
-        const node = this.itemTemplate.clone();
+        const node = instantiate(this.itemTemplate);
         if (!node) break;
         node.active = true;
         this.listRoot.addChild(node);
@@ -71,6 +76,9 @@ export class ShipyardView extends Component {
       const item = this.items[i];
       if (!item) return;
       item.bind(ship);
+      // 条目点击选舰（克隆后运行时接线）
+      item.node.off('click');
+      item.node.on('click', () => this.onShipClick?.(item.shipId));
       // 条目预览同步当前涂装（#52）：皮肤优先，缺资源回退默认涂装
       if (shipsMap && item.shipSprite) {
         void loadPlayerSprite(shipsMap, ship.id).then((frame) => {
@@ -78,6 +86,12 @@ export class ShipyardView extends Component {
         });
       }
     });
+
+    // 确认按钮接线（克隆与编辑器连线均无法携带当前选中舰船）
+    if (this.confirmButton) {
+      this.confirmButton.off('click');
+      this.confirmButton.on('click', () => this.onConfirm?.());
+    }
 
     // 详情面板显示当前选中舰船
     const selected = ships.find((s) => s.id === selectedId) ?? ships[0];

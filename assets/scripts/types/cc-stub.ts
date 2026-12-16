@@ -66,12 +66,23 @@ export class Vec3 {
 }
 
 /** 颜色 */
-export interface Color {
-  r: number;
-  g: number;
-  b: number;
-  a: number;
+export class Color {
+  constructor(
+    public r = 255,
+    public g = 255,
+    public b = 255,
+    public a = 255,
+  ) {}
+
+  static readonly WHITE = new Color(255, 255, 255, 255);
 }
+
+/** 渲染层级 */
+export const Layers = {
+  Enum: {
+    UI_2D: 1073741824,
+  },
+} as const;
 
 /** 尺寸 */
 export class Size {
@@ -109,9 +120,10 @@ export class UITransform {
 export class Node {
   name = '';
   active = true;
+  layer = 0;
   parent: Node | null = null;
   children: Node[] = [];
-  private readonly components: unknown[] = [];
+  components: unknown[] = [];
 
   constructor(name = '') {
     this.name = name;
@@ -155,10 +167,6 @@ export class Node {
 
   getComponentInChildren<T>(cls: new (...args: never[]) => T): T | null {
     return this.getComponent(cls);
-  }
-
-  setActive(active: boolean): void {
-    this.active = active;
   }
 
   // ── 事件（镜像 Cocos Node.on/off，供代码层动态绑定点击） ──
@@ -221,18 +229,35 @@ export class Component {
   onDestroy(): void {}
 }
 
+/**  Graphics：无需贴图即可绘制纯色矩形（预览占位背景用） */
+export class Graphics extends Component {
+  fillColor: Color = { r: 255, g: 255, b: 255, a: 255 };
+
+  rect(_x: number, _y: number, _width: number, _height: number): void {}
+  fill(): void {}
+  clear(): void {}
+}
+
 /** 精灵 */
 export class Sprite extends Component {
   spriteFrame: SpriteFrame | null = null;
   color: Color = { r: 255, g: 255, b: 255, a: 255 };
   sizeMode: number = 0;
-  /** 真实 Cocos 的 Sprite.SizeMode 枚举（TRIMMED=1 / CUSTOM=2 / RAW=0） */
-  static readonly SizeMode = { CUSTOM: 2, TRIMMED: 1, RAW: 0 } as const;
+  /** 真实 Cocos 的 Sprite.SizeMode 枚举（实测 3.8.8：CUSTOM=0 / TRIMMED=1 / RAW=2） */
+  static readonly SizeMode = { CUSTOM: 0, TRIMMED: 1, RAW: 2 } as const;
 }
 
 /** 精灵帧 */
 export class SpriteFrame {
   name = '';
+  texture: Texture2D | null = null;
+}
+
+/** 纹理（真实引擎可由 ImageAsset 包装而来） */
+export class Texture2D {
+  image: unknown = null;
+  width = 0;
+  height = 0;
 }
 
 /** 进度条 */
@@ -316,7 +341,10 @@ export const input = {
 /** 资源管理 */
 interface ResourceLoader {
   getAllWithPath(path: string): unknown[];
-  load<T>(path: string, onComplete?: (asset: T) => void): void;
+  load<T>(
+    path: string,
+    onComplete?: (err: Error | null, asset: T | null) => void,
+  ): void;
   load<T>(
     path: string,
     type: new (...args: never[]) => T,
@@ -338,6 +366,10 @@ export const resources: ResourceLoader = {
 
 /** 视图 */
 export class View {
+  /** 窗口帧尺寸（像素，真实引擎 API 名） */
+  getFrameSize(): Size {
+    return new Size(1080, 1920);
+  }
   getFrameSizeInPixels(): Size {
     return new Size(1080, 1920);
   }
@@ -352,6 +384,28 @@ export class View {
     void h;
     void policy;
   }
+
+  /** 设置窗口帧尺寸（真实引擎经 screenAdapter 更新 GameDiv 与设计适配） */
+  setFrameSize(w: number, h: number): void {
+    void w;
+    void h;
+  }
+}
+
+/** 屏幕信息（真实引擎 windowSize 为窗口像素尺寸） */
+export const screen = {
+  windowSize: new Size(0, 0),
+};
+
+/** 分辨率适配策略（实测引擎常量：FIXED_WIDTH=4 / FIXED_HEIGHT=3） */
+export const ResolutionPolicy = {
+  FIXED_WIDTH: 4,
+  FIXED_HEIGHT: 3,
+} as const;
+
+/** 克隆节点（对齐真实引擎 cc.instantiate；stub 内复用 Node.clone） */
+export function instantiate<T extends Node>(node: T): T {
+  return node.clone() as T;
 }
 
 /** 全局视图实例 */

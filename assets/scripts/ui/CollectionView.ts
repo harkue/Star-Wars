@@ -4,7 +4,7 @@
  *
  * 展示已收集与未收集的敌舰 / Boss。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { CollectionViewModel } from '../../../src/ui/view-models.ts';
 import { CollectionEntry } from './CollectionEntry.ts';
 
@@ -38,7 +38,7 @@ export class CollectionView extends Component {
     // 敌舰
     if (this.enemyListRoot && this.enemyEntryTemplate) {
       while (this.enemyEntries.length < vm.enemies.length) {
-        const node = this.enemyEntryTemplate.clone();
+        const node = instantiate(this.enemyEntryTemplate);
         if (!node) break;
         node.active = true;
         this.enemyListRoot.addChild(node);
@@ -55,7 +55,7 @@ export class CollectionView extends Component {
     // Boss
     if (this.bossListRoot && this.bossEntryTemplate) {
       while (this.bossEntries.length < vm.bosses.length) {
-        const node = this.bossEntryTemplate.clone();
+        const node = instantiate(this.bossEntryTemplate);
         if (!node) break;
         node.active = true;
         this.bossListRoot.addChild(node);

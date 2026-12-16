@@ -4,7 +4,18 @@
  *
  * 数据来源：src/ui/view-models.ts 的 MainMenuViewModel（由 GameSession 提供）
  */
-import { _decorator, Component, Node, Label, Sprite, ProgressBar } from 'cc';
+import {
+  _decorator,
+  Color,
+  Component,
+  Graphics,
+  Label,
+  Layers,
+  Node,
+  Sprite,
+  ProgressBar,
+  UITransform,
+} from 'cc';
 import type { MainMenuViewModel } from '../../../src/ui/view-models.ts';
 
 const { ccclass, property } = _decorator;
@@ -44,6 +55,66 @@ export class MainMenuView extends Component {
   @property(Label) endlessLockedLabel: Label | null = null;
   /** V4.0 F3：最高无尽分（解锁且有纪录时显示；可选绑定） */
   @property(Label) endlessBestLabel: Label | null = null;
+
+  override onLoad(): void {
+    // 一键搭建的 Main.scene 只有空节点；未绑定真实 UI 时给预览加一层可见占位，
+    // 便于在 Cocos Creator 浏览器预览里确认组件已挂载、GameApp 正常运行。
+    if (this.playerNameLabel || this.node.getChildByName('PreviewTitle')) return;
+    this.createPreviewPlaceholder();
+  }
+
+  private createPreviewPlaceholder(): void {
+    const background = new Node('PreviewBackground');
+    background.layer = Layers.Enum.UI_2D;
+    background.addComponent(UITransform).setContentSize(1080, 1920);
+    const graphics = background.addComponent(Graphics);
+    graphics.fillColor = new Color(8, 14, 32, 255);
+    graphics.rect(-540, -960, 1080, 1920);
+    graphics.fill();
+    this.node.addChild(background);
+
+    this.addPreviewLabel('PreviewTitle', '星际大战', 0, 520, 80, new Color(255, 214, 102, 255));
+    this.addPreviewLabel(
+      'PreviewSubtitle',
+      'Cocos 预览占位界面 · 组件已挂载',
+      0,
+      420,
+      34,
+      new Color(127, 232, 255, 255),
+    );
+    const entries = ['闯关', '舰船坞', '商店', '签到', '活动', '设置'];
+    entries.forEach((text, index) => {
+      this.addPreviewLabel(`PreviewEntry_${index}`, text, 0, 240 - index * 90, 40, Color.WHITE);
+    });
+    this.addPreviewLabel(
+      'PreviewHint',
+      '真实 UI 需在编辑器中绑定 Label / Button / Sprite',
+      0,
+      -420,
+      28,
+      new Color(127, 146, 173, 255),
+    );
+  }
+
+  private addPreviewLabel(
+    name: string,
+    text: string,
+    x: number,
+    y: number,
+    fontSize: number,
+    color: Color,
+  ): void {
+    const node = new Node(name);
+    node.layer = Layers.Enum.UI_2D;
+    node.addComponent(UITransform).setContentSize(900, fontSize + 24);
+    node.setPosition(x, y, 0);
+    const label = node.addComponent(Label);
+    label.string = text;
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 8;
+    label.color = color;
+    this.node.addChild(node);
+  }
 
   /** 更新主菜单 */
   render(vm: MainMenuViewModel): void {

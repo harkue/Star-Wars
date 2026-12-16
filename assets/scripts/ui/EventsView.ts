@@ -6,7 +6,7 @@
  * - 当前可见活动列表（预告 / 进行中），含登录赠送领取
  * - 往期商店条目（已结束活动的限定皮肤）
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { EventDisplay } from '../../../src/core/event/index.ts';
 import type { EventState } from '../../../src/core/event/index.ts';
 import { EventItem } from './EventItem.ts';
@@ -53,7 +53,7 @@ export class EventsView extends Component {
 
     if (this.activeContainer && this.activeTemplate) {
       while (this.activeItems.length < list.length) {
-        const node = this.activeTemplate.clone();
+        const node = instantiate(this.activeTemplate);
         if (!node) break;
         node.active = true;
         this.activeContainer.addChild(node);
@@ -75,7 +75,7 @@ export class EventsView extends Component {
 
     if (this.pastShopContainer && this.pastShopTemplate) {
       while (this.pastItems.length < pastShop.length) {
-        const node = this.pastShopTemplate.clone();
+        const node = instantiate(this.pastShopTemplate);
         if (!node) break;
         node.active = true;
         this.pastShopContainer.addChild(node);

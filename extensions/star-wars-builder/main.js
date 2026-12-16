@@ -158,6 +158,17 @@ async function waitSceneReady() {
 
 /** 创建主场景 */
 async function createScene() {
+  // 已含手工/脚本生成的可见 UI 时拒绝重建，避免覆盖精美界面（见 PRD Cocos 预览灰屏修复）
+  const fs = require('node:fs');
+  const scenePath = require('node:path').join(
+    Editor.Project.path,
+    'assets',
+    'scenes',
+    'Main.scene',
+  );
+  if (fs.existsSync(scenePath) && fs.readFileSync(scenePath, 'utf8').includes('UI_Title_')) {
+    throw new Error('Main.scene 已包含生成的 UI（UI_Title_*），为避免覆盖未重建；如确需重建请先手动删除 UI 节点');
+  }
   // Creator 3.8 没有 scene:new-scene 消息，create-asset 也不接受 .scene 内容：
   // 直接写入默认场景模板，等资源库索引后打开。
   const sceneUuid = await ensureSceneAsset();
@@ -225,74 +236,92 @@ async function createScene() {
   return { root: rootUuid, nodeCount: Array.isArray(nodes) ? nodes.length : 0 };
 }
 
-/** 界面层 → GameApp 的属性名 */
-function propOf(layerName) {
-  switch (layerName) {
-    case 'MainMenuLayer':
-      return 'mainMenuView';
-    case 'ShipyardLayer':
-      return 'shipyardView';
-    case 'StageBriefingLayer':
-      return 'briefingView';
-    case 'BattleLayer':
-      return 'battleView';
-    case 'ResultLayer':
-      return 'resultView';
-    case 'LeaderboardLayer':
-      return 'leaderboardView';
-    case 'ShopLayer':
-      return 'shopView';
-    case 'RedeemLayer':
-      return 'redeemView';
-    case 'SettingsLayer':
-      return 'settingsView';
-    case 'SignInLayer':
-      return 'signInView';
-    case 'DailyLayer':
-      return 'dailyRoot';
-    case 'EventsLayer':
-      return 'eventsView';
-    default:
-      return 'battleRoot';
-  }
-}
+/** 界面层节点上的视图组件 → GameApp 的 @property 名 */
+const VIEW_PROP = {
+  MainMenuLayer: 'mainMenuView',
+  ShipyardLayer: 'shipyardView',
+  StageBriefingLayer: 'briefingView',
+  BattleLayer: 'battleView',
+  ResultLayer: 'resultView',
+  LeaderboardLayer: 'leaderboardView',
+  ShopLayer: 'shopView',
+  RedeemLayer: 'redeemView',
+  SettingsLayer: 'settingsView',
+  SignInLayer: 'signInView',
+  EventsLayer: 'eventsView',
+};
+
+/** 界面层节点 → GameApp 的显隐根节点 @property 名 */
+const ROOT_PROP = {
+  MainMenuLayer: 'mainMenuRoot',
+  StageMapLayer: 'stageMapRoot',
+  ShipyardLayer: 'shipyardRoot',
+  StageBriefingLayer: 'briefingRoot',
+  CollectionLayer: 'collectionRoot',
+  ShopLayer: 'shopRoot',
+  RedeemLayer: 'redeemRoot',
+  SettingsLayer: 'settingsRoot',
+  LeaderboardLayer: 'leaderboardRoot',
+  SignInLayer: 'signinRoot',
+  DailyLayer: 'dailyRoot',
+  EventsLayer: 'eventsRoot',
+  BattleLayer: 'battleRoot',
+};
+
+/** 节点引用描述：scene.js 会把它解析成真实 Node */
+const nodeRef = (nodeUuid) => ({ nodeUuid });
+
+/** 组件引用描述：scene.js 会把它解析成该节点上的真实组件 */
+const componentRef = (nodeUuid, componentName) => ({ nodeUuid, componentName });
 
 /** 绑定组件属性 */
 async function bindProperties(rootUuid) {
   const find = async (name) => scene('find-child', [rootUuid, name]);
 
-  // GameApp 的界面引用
-  for (const name of LAYERS.map((l) => l.name)) {
-    const uuid = await find(name);
-    if (uuid) {
-      await scene('set-property', [rootUuid, 'GameApp', propOf(name), uuid]);
+  for (const layer of LAYERS) {
+    const uuid = await find(layer.name);
+    if (!uuid) continue;
+
+    const viewProp = VIEW_PROP[layer.name];
+    if (layer.script && viewProp) {
+      await scene('set-property', [
+        rootUuid,
+        'GameApp',
+        viewProp,
+        componentRef(uuid, layer.script),
+      ]);
+    }
+
+    const rootProp = ROOT_PROP[layer.name];
+    if (rootProp) {
+      await scene('set-property', [rootUuid, 'GameApp', rootProp, nodeRef(uuid)]);
     }
   }
-  // SignInLayer 同时绑定 signinRoot（GameApp 显隐切换用）
-  const signinLayerUuid = await find('SignInLayer');
-  if (signinLayerUuid) {
-    await scene('set-property', [rootUuid, 'GameApp', 'signinRoot', signinLayerUuid]);
+
+  const battleUuid = await find('BattleLayer');
+  if (battleUuid) {
+    await scene('set-property', [
+      rootUuid,
+      'GameApp',
+      'hudView',
+      componentRef(battleUuid, 'HudView'),
+    ]);
   }
+
   // V5.0 B2：舰船坞编队槽绑定到 ShipyardView.formationSlots
   const shipyardLayerUuid = await find('ShipyardLayer');
   if (shipyardLayerUuid) {
     const slots = [];
     for (const name of ['FormationSlot_Left', 'FormationSlot_Center', 'FormationSlot_Right']) {
       const slotUuid = await scene('find-child', [shipyardLayerUuid, name]);
-      if (slotUuid) slots.push(slotUuid);
+      if (slotUuid) slots.push(nodeRef(slotUuid));
     }
     if (slots.length) {
       await scene('set-property', [shipyardLayerUuid, 'ShipyardView', 'formationSlots', slots]);
     }
   }
-  // EventsLayer 同时绑定 eventsRoot（GameApp 显隐切换用）
-  const eventsLayerUuid = await find('EventsLayer');
-  if (eventsLayerUuid) {
-    await scene('set-property', [rootUuid, 'GameApp', 'eventsRoot', eventsLayerUuid]);
-  }
 
   // BattleView 的节点模板引用
-  const battleUuid = await find('BattleLayer');
   if (battleUuid) {
     const templateMap = {
       EnemyRoot: 'enemyTemplate',
@@ -305,7 +334,7 @@ async function bindProperties(rootUuid) {
     for (const [nodeName, prop] of Object.entries(templateMap)) {
       const childUuid = await scene('find-child', [battleUuid, nodeName]);
       if (childUuid) {
-        await scene('set-property', [battleUuid, 'BattleView', prop, childUuid]);
+        await scene('set-property', [battleUuid, 'BattleView', prop, nodeRef(childUuid)]);
       }
     }
   }

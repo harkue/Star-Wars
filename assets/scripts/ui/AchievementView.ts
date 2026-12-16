@@ -6,7 +6,7 @@
  * - 分组（战斗/收集/养成/日常）标题 + 条目列表
  * - 条目：标题/描述/进度/奖励，完成且未领取显示领取按钮
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import { AchievementItem } from './AchievementItem.ts';
 import type { AchievementView as AchievementViewData } from '../../../src/core/achievement/index.ts';
 
@@ -37,7 +37,7 @@ export class AchievementView extends Component {
   render(views: AchievementViewData[]): void {
     if (this.listRoot && this.itemTemplate) {
       while (this.items.length < views.length) {
-        const node = this.itemTemplate.clone();
+        const node = instantiate(this.itemTemplate);
         if (!node) break;
         node.active = true;
         this.listRoot.addChild(node);
@@ -46,6 +46,10 @@ export class AchievementView extends Component {
           item.onClaim = () => {
             this.onClaim?.(item);
           };
+          // 领取按钮点击（克隆后接线）
+          if (item.claimButton) {
+            item.claimButton.on('click', () => item.onClaim?.());
+          }
           this.items.push(item);
         }
       }

@@ -5,7 +5,7 @@
  * 与试玩页（web/router.ts 的 renderStageList）保持一致的信息结构：
  * 关卡序号、名称、目标类型标签、Boss 标记、限时标记、波次数、星级、锁定状态。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { StageSummary } from '../../../src/ui/view-models.ts';
 import { StageMapItem } from './StageMapItem.ts';
 
@@ -25,6 +25,9 @@ export class StageMapView extends Component {
   // ── 运行时条目 ──
   private items: StageMapItem[] = [];
 
+  /** 关卡条目点击回调（由宿主注入；参数为关卡 ID） */
+  onStageClick: ((stageId: string) => void) | null = null;
+
   override onLoad(): void {
     this.items = [];
   }
@@ -36,7 +39,7 @@ export class StageMapView extends Component {
   refresh(stages: StageSummary[]): void {
     if (this.listRoot && this.itemTemplate) {
       while (this.items.length < stages.length) {
-        const node = this.itemTemplate.clone();
+        const node = instantiate(this.itemTemplate);
         if (!node) break;
         node.active = true;
         this.listRoot.addChild(node);
@@ -50,7 +53,12 @@ export class StageMapView extends Component {
     }
 
     stages.forEach((stage, i) => {
-      this.items[i]?.bind(stage);
+      const item = this.items[i];
+      if (!item) return;
+      item.bind(stage);
+      // 条目点击进入关卡准备页（克隆后运行时接线）
+      item.node.off('click');
+      item.node.on('click', () => this.onStageClick?.(item.stageId));
     });
 
     const cleared = stages.filter((s) => s.cleared).length;

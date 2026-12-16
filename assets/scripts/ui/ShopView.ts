@@ -10,7 +10,7 @@
  * 交互说明：购买按钮为 Node，点击事件由编辑器连线到 GameApp 层，
  * GameApp 调用 appFlow.purchase/equipSkin 后把 PurchaseResult 回传给 showMessage。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { ShopEntry, PurchaseResult } from '../../../src/core/shop/index.ts';
 import type { SaveData } from '../../../src/core/save/index.ts';
 import { ShopItem } from './ShopItem.ts';
@@ -38,6 +38,9 @@ export class ShopView extends Component {
 
   // ── 结果提示 ──
   @property(Label) messageLabel: Label | null = null;
+
+  /** 购买回调（由宿主注入；参数为条目绑定的商品 ID） */
+  onBuy: ((entryId: string) => void) | null = null;
 
   // ── 运行时 ──
   private items: ShopItem[] = [];
@@ -88,12 +91,18 @@ export class ShopView extends Component {
     // 按需克隆条目节点
     if (this.listRoot && this.itemTemplate) {
       while (this.items.length < entries.length) {
-        const node = this.itemTemplate.clone();
+        const node = instantiate(this.itemTemplate);
         if (!node) break;
         node.active = true;
         this.listRoot.addChild(node);
         const item = node.getComponent(ShopItem);
-        if (item) this.items.push(item);
+        if (item) {
+          // 购买按钮点击（克隆后接线；entryId 由 bind 时更新，点击时读取）
+          if (item.buyButton) {
+            item.buyButton.on('click', () => this.onBuy?.(item.entryId));
+          }
+          this.items.push(item);
+        }
       }
       for (let i = entries.length; i < this.items.length; i++) {
         this.items[i]!.node.active = false;

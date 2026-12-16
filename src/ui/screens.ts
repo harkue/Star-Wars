@@ -25,6 +25,7 @@ export type ScreenId =
   | 'daily' // 每日挑战
   | 'events' // 节日活动
   | 'achievement' // 成就（V4.0 F1）
+  | 'battle_pass' // 赛季通行证（V4.0 F2）
   | 'settings'; // 设置
 
 /** 界面上下文 */

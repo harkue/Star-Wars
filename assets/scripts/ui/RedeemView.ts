@@ -11,7 +11,7 @@
  * 兑换按钮点击事件由编辑器连线到 GameApp 层；GameApp 调用 appFlow.redeem
  * 后把 PurchaseResult 回传给 showMessage。
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { PurchaseResult } from '../../../src/core/shop/index.ts';
 import { RedeemHistoryItem } from './RedeemHistoryItem.ts';
 
@@ -71,7 +71,7 @@ export class RedeemView extends Component {
     // 按需克隆记录节点
     if (this.historyRoot && this.historyTemplate) {
       while (this.items.length < history.length) {
-        const node = this.historyTemplate.clone();
+        const node = instantiate(this.historyTemplate);
         if (!node) break;
         node.active = true;
         this.historyRoot.addChild(node);

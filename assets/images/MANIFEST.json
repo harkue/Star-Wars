@@ -1,5 +1,5 @@
 {
-  "processed": 109,
+  "processed": 112,
   "mapping": {
     "falcon_battle": "player_falcon_battle_01",
     "falcon_idle": "player_falcon_idle_01",
@@ -109,6 +109,21 @@
     "echo": "enemy_echo_void_01",
     "echo_shard": "enemy_echo_shard_void_01",
     "warpless": "enemy_warpless_void_01",
-    "abyss": "boss_abyss_hive_01"
+    "abyss": "boss_abyss_hive_01",
+    "menu_button": {
+      "file": "ui_menu_button_01.png",
+      "size": 512,
+      "category": "ui"
+    },
+    "menu_panel": {
+      "file": "ui_menu_panel_01.png",
+      "size": 512,
+      "category": "ui"
+    },
+    "accent_line": {
+      "file": "ui_accent_line_01.png",
+      "size": 512,
+      "category": "ui"
+    }
   }
 }

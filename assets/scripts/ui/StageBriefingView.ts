@@ -64,14 +64,21 @@ export class StageBriefingView extends Component {
   // ── V3.0 E1：扫荡 ──
   @property(Node) sweepButton: Node | null = null;
   @property(Label) sweepButtonLabel: Label | null = null;
+  /** 开始战斗按钮（运行时接线到宿主注入的 onStart） */
+  @property(Node) startButton: Node | null = null;
   /** V4.1.3：扫荡奖励 chip（重复绑定时清理） */
   private sweepChips: Node[] = [];
 
   /** V3.0 E1：扫荡回调（由宿主注入） */
   onSweep: ((stageId: string) => void) | null = null;
+  /** 开始战斗回调（由宿主注入） */
+  onStart: (() => void) | null = null;
+  /** 当前准备页对应的关卡 ID（render 时记录） */
+  private stageId = '';
 
   /** 更新关卡准备页 */
   render(data: StageBriefingData): void {
+    this.stageId = data.id;
     if (this.stageNameLabel) this.stageNameLabel.string = data.name;
     if (this.regionLabel) this.regionLabel.string = data.regionLabel;
 
@@ -136,6 +143,15 @@ export class StageBriefingView extends Component {
       }
     } else if (this.sweepButton) {
       this.sweepButton.active = false;
+    }
+    // 扫荡 / 开始战斗：运行时接线（克隆与编辑器连线均无法携带每关参数）
+    if (this.sweepButton) {
+      this.sweepButton.off('click');
+      this.sweepButton.on('click', () => this.onSweep?.(this.stageId));
+    }
+    if (this.startButton) {
+      this.startButton.off('click');
+      this.startButton.on('click', () => this.onStart?.());
     }
   }
 }

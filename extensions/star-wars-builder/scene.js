@@ -56,6 +56,41 @@ function findNodeByName(name, parentUuid) {
   return parent.getChildByName(name);
 }
 
+/** 按 uuid 查找组件（场景里序列化的是 comp.uuid） */
+function findComponentByUuid(uuid) {
+  const scene = currentScene();
+  if (!scene) return null;
+  let found = null;
+  scene.walk((node) => {
+    for (const comp of node.components) {
+      if (comp.uuid === uuid) {
+        found = comp;
+        return false;
+      }
+    }
+    return true;
+  });
+  return found;
+}
+
+/**
+ * 把 IPC 传来的引用描述解析成真实场景对象。
+ * - { nodeUuid } → Node
+ * - { nodeUuid, componentName } → 该节点上的组件
+ * - 裸 UUID 字符串 → 先按节点 uuid、再按组件 uuid 查找
+ * - 其他值（如 'daily'）原样返回
+ */
+function resolveReference(value) {
+  if (Array.isArray(value)) return value.map(resolveReference);
+  if (value && typeof value === 'object' && typeof value.nodeUuid === 'string') {
+    const node = findNodeByUuid(value.nodeUuid);
+    if (!node) return value;
+    return value.componentName ? node.getComponent(value.componentName) ?? value : node;
+  }
+  if (typeof value !== 'string') return value;
+  return findNodeByUuid(value) ?? findComponentByUuid(value) ?? value;
+}
+
 /** 给节点添加组件（内置组件与自定义脚本都按 @ccclass 类名添加） */
 function attachComponent(nodeUuid, componentName) {
   const node = findNodeByUuid(nodeUuid);
@@ -68,13 +103,14 @@ function attachComponent(nodeUuid, componentName) {
   return comp.uuid ?? true;
 }
 
-/** 设置组件属性 */
+/** 设置组件属性（引用必须解析为真实 Node/Component，不能写裸 UUID 字符串） */
 function setProperty(nodeUuid, componentName, propName, value) {
   const node = findNodeByUuid(nodeUuid);
   if (!node) throw new Error(`找不到节点: ${nodeUuid}`);
   const comp = node.getComponent(componentName);
   if (!comp) throw new Error(`节点上没有组件: ${componentName}`);
-  comp[propName] = value;
+  comp[propName] = resolveReference(value);
+  if (comp.__changed__) comp.__changed__ = true;
   return true;
 }
 

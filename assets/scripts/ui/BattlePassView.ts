@@ -7,7 +7,7 @@
  * - 免费轨与付费轨两列奖励条目（完成且连续可领）
  * - 购买通行证按钮（星币）
  */
-import { _decorator, Component, Node, Label } from 'cc';
+import { _decorator, Component, Node, Label, instantiate } from 'cc';
 import type { BattlePassView as BattlePassViewData } from '../../../src/core/battlepass/index.ts';
 import { appendRewardChips, createCurrencyChip, CURRENCY_ICON_IDS } from './CurrencyChip.ts';
 
@@ -37,6 +37,8 @@ export class BattlePassView extends Component {
 
   /** 购买回调（由宿主注入） */
   onPurchase: (() => void) | null = null;
+  /** 领取等级奖励回调（由宿主注入） */
+  onClaim: ((level: number, track: 'free' | 'paid') => void) | null = null;
 
   private freeItems: Node[] = [];
   private paidItems: Node[] = [];
@@ -88,6 +90,7 @@ export class BattlePassView extends Component {
         canClaim: e.affordable && e.level <= view.level,
         locked: false,
       })),
+      'free',
     );
     this.renderTrack(
       this.paidTrackContainer,
@@ -100,6 +103,7 @@ export class BattlePassView extends Component {
         canClaim: view.paid && e.level <= view.level,
         locked: !view.paid,
       })),
+      'paid',
     );
   }
 
@@ -109,10 +113,11 @@ export class BattlePassView extends Component {
     template: Node | null,
     items: Node[],
     entries: PassEntryData[],
+    track: 'free' | 'paid',
   ): void {
     if (!container || !template) return;
     while (items.length < entries.length) {
-      const node = template.clone();
+      const node = instantiate(template);
       if (!node) break;
       node.active = true;
       container.addChild(node);
@@ -141,7 +146,12 @@ export class BattlePassView extends Component {
         holder.addChild(chipHost);
         appendRewardChips(chipHost, entry.rewardsRaw);
       }
-      if (claimNode) claimNode.active = entry.canClaim && !entry.claimed;
+      if (claimNode) {
+        claimNode.active = entry.canClaim && !entry.claimed;
+        // 领取点击（模板克隆后接线，携带轨道与等级）
+        claimNode.off('click');
+        claimNode.on('click', () => this.onClaim?.(entry.level, track));
+      }
     }
     for (let i = entries.length; i < items.length; i++) {
       items[i]!.active = false;
